@@ -2,6 +2,8 @@
 
 상태: 검토용 초안. 초기 배포는 모듈형 Spring Boot 애플리케이션, 내부 FastAPI, 별도 Python worker를 사용한다.
 
+현재4단계는 [AI_BASIC_DESIGN](AI_BASIC_DESIGN.md)의 개발 검증용 동기 경로다. React→Spring→인증된 내부 FastAPI→LangGraph/ChatOllama를 연결한다. 질문/turn/요청 Outbox와 최종 답변/완료 Outbox는 각각 짧은 DB 트랜잭션에 저장하고 모델 호출 중 DB 잠금을 유지하지 않는다. 현재 AI Outbox는 DB 기록만 수행하며 아래 worker/Streams·취소·preview 흐름은5단계 이후 목표다. 일반 채팅은 기존3단계 relay를 유지한다.
+
 ```mermaid
 flowchart LR
   U[React / TypeScript] -->|REST / STOMP TLS| B[Spring Boot]

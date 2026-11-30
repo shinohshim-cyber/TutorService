@@ -1,6 +1,8 @@
 # 데이터베이스 설계
 
-상태: 단계별 구현 중. V1은 확장·schema·권한, V2는 회원/관계, V3는 chat.chat_rooms/chat_members/chat_messages와 common.outbox_events/processed_events/notifications를 생성한다. AI·기억/RAG 테이블은 이후 단계다. PostgreSQL은 업무·게시 상태의 단일 원본이다. PK는 서버 생성 UUID, 시간은 timestamptz를 사용한다.
+상태: 단계별 구현 중. V1은 확장·schema·권한, V2는 회원/관계, V3는 일반 채팅·공통 Outbox/알림, V4는 aichat.ai_sessions/ai_turns/ai_messages/ai_outbox_events를 생성한다. 기억/RAG 및 비동기 jobs는 이후 단계다. PostgreSQL은 업무·게시 상태의 단일 원본이다. PK는 서버 생성 UUID, 시간은 timestamptz를 사용한다.
+
+4단계 AI 기본 테이블은 [AI_BASIC_DESIGN](AI_BASIC_DESIGN.md)을 따른다. ai_sessions는 학생·서버 thread·OPEN/CLOSED·next_seq·active_turn·fence·lease_until을 소유한다. ai_turns는 `(session_id,client_message_id)` UNIQUE와 요청 hash, RUNNING/SUCCEEDED/FAILED, fence를 가진다. ai_messages는 `(session_id,message_seq)` 및 `(turn_id,role)` UNIQUE로 질문/답변 중복을 막는다. ai_outbox_events는 `(turn_id,type,fence)` UNIQUE의 요청·완료·실패 메타데이터이며4단계에는 DB 기록만 수행한다. 아래 jobs/세대/기억 관련 열은5단계 이후 목표 모델이며 V4 적용 완료와 혼동하지 않는다.
 
 ## PostgreSQL 엔티티
 

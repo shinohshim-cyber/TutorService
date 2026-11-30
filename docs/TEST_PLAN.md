@@ -127,3 +127,23 @@ CI 필수 `build-and-integration`은 Java/프런트/AI 테스트, Compose 기동
 중간 검증에서 발견한 simple broker 구독 receipt 부재, 인증 GET의 CSRF cookie 삭제 경합, 오프라인 연결 갱신 예외, 모바일 버튼 넘침·복구 후 잔여 오류를 보완하고 해당 실제 프로토콜/인증/브라우저 테스트를 다시 통과했다. CSRF와 Origin 검증은 유지했다. 첫 Linux 의존성 다운로드 실패는 refresh-dependencies와 BuildKit Gradle cache로 복구했고 lock/SHA 검증을 해제하지 않았다.
 
 브라우저 검증은 로컬에서 수행했으며 필수 CI에는 재현 가능한 Java·frontend·Python·환경·인증·채팅 스크립트를 실행한다. 50명 부하·다중 Spring replica·운영 보관/백업·전체 접근성은 미실행이며 완료로 계산하지 않는다. AI Agent·기억/RAG는 이번 단계의 구현·검증 대상이 아니다.
+
+## 4단계 실제 검증 기록
+
+2026-11-30, TUT-7/TUT-47~52. [AI_BASIC_DESIGN](AI_BASIC_DESIGN.md) 및 [PHASE_04_REPORT](PHASE_04_REPORT.md)의 범위로 수행했다. 필수 원격 CI·최종 merge 근거는 해당 PR/Jira에 별도 연결한다.
+
+| 검증 | 실제 결과 |
+| --- | --- |
+| Java21 Gradle build/JUnit | PASS,7개 실패0. AI 질문/답변 UTF-8 한도·정규화·제어문자 정책1개 추가 |
+| Python pytest | PASS,13개. 내부 JWT aud/sub/scope/hash/만료·수명 한도·미인증 거절, schema/16KB/오류 비노출, LangGraph 한국어 응답, 모델 오류·timeout·빈 출력, 생성1개·정리·digest 불일치 |
+| Frontend·Docker build | PASS, TypeScript/Vite 및 Spring/FastAPI/Nginx Linux 이미지, dependency lock/SHA 유지 |
+| `python scripts/verify-ai.py` | PASS, 실제 DB/서비스와 가상 Ollama 프로토콜 연결. 아래9그룹 |
+| AI 통합9그룹 | 학생/타 학생/교사·thread 범위, 질문/turn/요청 Outbox rollback, 완료 원본/Outbox/멱등·cursor, 모델 오류/빈 출력/timeout, 같은 thread 중복·CLOSED 진행 중 수락, 서비스 복구 후 같은 키 재시도, lease 만료/새 fence의 stale 응답 거절, 탈퇴 후 저장 거절·로그, AI DB 계정의 원본 SELECT 거절·일반 chat Outbox 분리 |
+| `python scripts/verify-ai.py --live` | PASS, 실제 gemma4:e2b digest 일치·CPU·context4096, 한국어 통분/덧셈/최종3/4. 최종 REST11.203초·답변288바이트, Ollama 적재 보고1,083,032,206바이트·VRAM0. 표본1개이며 p95/peak RSS/학습효과 검증 아님 |
+| 기존 회귀 | PASS, verify-environment·verify-auth·verify-chat 순차 실행.7서비스/비공개 포트·pgvector/DB역할/Redis/Neo4j·재시작 Flyway1~4 각1건, 인증·CSRF/Refresh·Redis 장애·일반 채팅10그룹 |
+| Chrome 실제 AI UI | PASS, 학생 새 상담·실제 답변, 교사 화면 제외,503 재현 후 같은 clientMessageId 재시도, 새로고침 이력·상담 종료, JS 오류0·Web Storage 미사용 |
+| 시각·민감정보 | PASS,1440px/390px·가로 넘침 없음·수식 텍스트·모바일 제목/버튼 간격. 소스142파일에서 비밀정보9개 원문 미포함, Markdown23개 UTF-8/상대 링크/코드블록·diff check. fixture 자격정보 제거 |
+
+초기 실제 모델의 힌트만 반환하는 답변은 최종 결과 기준 불충족으로 기록하고 질문/튜터 안내를 보완해 다시 통과했다. LaTeX 원문 표시·모바일 버튼 간격은 텍스트 지침/CSS로 보완 후 브라우저를 재검증했다. 컨테이너 교체 중 초기 검증의502/JSON 파싱 오류는 기동 완료 순서를 확인하고 Nginx DNS 재조회로 보완했다. 로컬 pytest cache 경로 권한 경고는 `-p no:cacheprovider`로 실행하여 실제13개 테스트를 경고 없이 통과했다.
+
+가상 Ollama는 CI 재현용이며 실제 모델 평가를 대체하지 않는다. 브라우저와 실제 모델은 로컬 검증이다. 비동기 worker·취소/삭제·preview/final·자동 재개·기억/RAG·운영 보관/백업·50명 부하는 미실행이며 후속 단계다. AI Outbox는4단계에서 DB에만 기록하고 커밋 후 REST 이력을 제공한다.

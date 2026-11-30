@@ -4,7 +4,7 @@
 
 ## 인증·토큰
 
-2단계 구체 계약과 운영자 선생님 초대 절차는 [AUTH_DESIGN](AUTH_DESIGN.md)을 따른다. JWT/Refresh/회원·관계 상태 검사는 Spring 외부 API에서 공통 적용한다. WS 종료는 3단계 WS 구현 시 연동하며 현재 WS 기능이 있는 것으로 계산하지 않는다.
+2단계 구체 계약과 운영자 선생님 초대 절차는 [AUTH_DESIGN](AUTH_DESIGN.md)을 따른다. JWT/Refresh/회원·관계 상태 검사는 Spring 외부 API에서 공통 적용한다. 3단계부터 WS 토큰 만료·로그아웃·탈퇴·관계 회수 종료를 구현·검증했다.
 
 - 비밀번호는 Spring BCrypt로 저장한다. 초기 cost 12 후보를 하드웨어에서 측정한다. BCrypt의 72바이트 제한을 UTF-8 기준으로 검증하고 조용한 절단을 금지한다. 최소 길이·로그인 rate limit·일반화된 오류를 적용한다.
 - Access JWT 초기 수명 15분, refresh family 절대 수명 14일은 후보다. JWT 서명 알고리즘 allowlist, iss/aud/exp/nbf/sub/jti/kid를 검증한다. 키는 환경변수 또는 배포 secret 주입으로 관리하며 코드·이미지·로그에 넣지 않는다.
@@ -27,6 +27,8 @@ TLS, handshake Origin allowlist, STOMP CONNECT JWT, frame 최대 크기·SEND ra
 FastAPI/Redis/PostgreSQL/Neo4j/Ollama는 외부 공개하지 않는다. 내부 JWT는 외부와 다른 audience/scope/서명 키를 사용한다. Docker private network는 인증을 대신하지 않는다. DB/Redis 최소 권한·서비스별 계정·내부 인증·필요 시 TLS를 적용한다.
 
 ## AI 및 RAG 보안
+
+4단계 AI 기본 계약은 [AI_BASIC_DESIGN](AI_BASIC_DESIGN.md)을 따른다. Spring은 현재 DB의 학생 역할·세션 소유권으로 범위를 결정한다. 별도32바이트 서비스 키와 최대30초 HS256 JWT의 issuer/audience/sub/scope/시간/jti/bodyHash를 FastAPI에서 확인하며 외부 Access를 재사용하지 않는다. FastAPI와 Ollama의 호스트 포트는 새로 공개하지 않는다. LangSmith tracing은 비활성화하고 Agent에 도구·일반 채팅·기억/RAG를 연결하지 않는다. React는 답변을 일반 텍스트로 escape하여 표시하며 HTML을 직접 렌더링하지 않는다. 질문2,000바이트·완료 원본2쌍/600바이트·출력8,000바이트를 제한하고 실제 모델 digest를 검사한다. 모델 대기 중 계정 탈퇴·실행 lease 만료/새 fence가 발생하면 최종 저장을 거절한다. 세션 삭제/취소·파생 기억 정리는5단계 이후이며 현재 완료로 주장하지 않는다.
 
 프롬프트·자료·기억은 신뢰할 수 없는 데이터다. prompt injection으로 지침이나 검색 필터를 변경할 수 없게 server scope를 고정한다. 파라미터화 SQL/Cypher와 고정 tool schema만 사용한다. 모델 출력은 HTML sanitize 및 안전한 Markdown 렌더링을 거친다. 임의 파일·shell·네트워크 도구를 제공하지 않는다.
 체크포인트 serializer는 임의 코드 실행 가능한 객체 복원을 허용하지 않으며 라이브러리 보안 공지·safe serializer 지원을 확인한다. 사용자 입력을 checkpoint namespace/filter key로 직접 쓰지 않는다. 요약·추출 후보는 schema, 출처, generation, memory_epoch 검증 후만 게시한다.

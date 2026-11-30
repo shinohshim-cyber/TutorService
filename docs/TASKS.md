@@ -1,6 +1,6 @@
 # 단계별 구현 계획 및 현재 상태
 
-2026-11-30 기준: 1단계 환경은 PR #2, 2단계 회원·인증은 [PR #3](https://github.com/shinohshim-cyber/TutorService/pull/3)으로 develop에 병합했다. 사용자가 승인한 **3단계 일반 채팅 WBS03.01~03.10(TUT-37~46)**을 `feature/TUT-37-general-chat`에서 구현·검증한다. 에픽은 [TUT-6](https://gad03302.atlassian.net/browse/TUT-6)이다. 필수 CI·develop 병합 후 완료 처리하며 AI 기능은 이번 범위에 포함하지 않는다.
+2026-11-30 기준: 1단계 환경 PR #2, 2단계 회원·인증 PR #3, 3단계 일반 채팅 [PR #4](https://github.com/shinohshim-cyber/TutorService/pull/4)를 develop에 병합했다(324e88e). 사용자가 승인한 **4단계 AI 기본 채팅 WBS04.01~04.06(TUT-47~52)**을 `feature/TUT-47-ai-basic-chat`에서 구현·검증한다. 에픽은 [TUT-7](https://gad03302.atlassian.net/browse/TUT-7)이다. 필수 CI·develop 병합 후 완료 처리하며 AI 비동기 큐·취소·기억/RAG는 이번 범위에 포함하지 않는다.
 
 별도 협업 설정 작업은 [TUT-1](https://gad03302.atlassian.net/browse/TUT-1)에서 관리한다. GitHub 기본 브랜치 develop 및 보호 ruleset을 확인했으며 1인 개발에 맞게 필수 타인 승인 0명, PR 경유·리뷰 대화 해결·강제 push/삭제 차단을 적용했다. Jira 흐름은 `할 일 → 진행 중 → 체크 → 완료`이며 CONTRIBUTING.md와 PR 템플릿으로 작업·검증·병합 절차를 정의한다. 이 협업 설정은 애플리케이션 1단계 완료를 의미하지 않는다.
 
@@ -48,6 +48,12 @@ JDK21·로컬 Docker Desktop을 준비하고 버전·의존성을 고정했으�
 방·메시지·읽음 V3 migration, 인증 주체 기반 REST/STOMP, PostgreSQL Outbox와 Redis Streams, cursor 복구, presence·알림 및 최소 React 화면을 구현했다. 실제 DB/Redis/WS의 중복·동시성·rollback·게시 장애·pending 재시작·토큰 만료/관계 회수·로그 및 AI 분리 검증을 수행한다. [CHAT_IMPLEMENTATION](CHAT_IMPLEMENTATION.md), [PHASE_03_REPORT](PHASE_03_REPORT.md), [TEST_PLAN](TEST_PLAN.md)에 계약·결과를 기록한다. 필수 CI와 develop 병합 전에는 완료 처리하지 않는다.
 
 다음은 4단계 AI 기본 채팅이다. 학생 전용 session/thread와 내부 FastAPI/LangGraph/Ollama 경로, 원본 이력·권한·timeout 및 최소 상담 UI를 사용자 확인 후 진행한다. 비동기 작업·취소/직렬화는5단계, 기억/RAG는6단계 이후다.
+
+## 4단계 AI 기본 채팅
+
+3단계 완료 보고 후 사용자 승인을 받았다. 학생 소유 세션/thread·동기 turns·DB lease/fence·멱등 원본/요청·완료 Outbox와 내부 JWT, LangGraph/ChatOllama 및 최소 화면을 구현한다. [AI_BASIC_DESIGN](AI_BASIC_DESIGN.md)을 코드 전에 작성했고 실제 결과는 [PHASE_04_REPORT](PHASE_04_REPORT.md)와 TEST_PLAN에 기록한다. 가상 모델 CI와 실제 Ollama 한국어 질의·설정/자원 측정을 구분한다.
+
+다음은5단계 AI 비동기 응답 처리다. Redis Streams worker·jobs seq/lease/fence·취소/삭제·preview/final·재시도/DLQ를 사용자 확인 후 구현한다. 4단계 동기 검증 경로를 운영 비동기 완료로 해석하지 않는다.
 
 ## 단계 보고 양식
 

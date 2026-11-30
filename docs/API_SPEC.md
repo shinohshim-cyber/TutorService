@@ -10,7 +10,7 @@ Access JWT는 `Authorization: Bearer`로 전달한다. pagination은 `limit` 기
 
 ## REST
 
-공개 환경 endpoint는 `GET /api/v1/system/status`와 `GET /actuator/health`다. 전자는 `{service:"TutorService",status:"UP",phase:"environment"}`, 후자는 상세 정보 없는 health 상태를 반환한다. 2단계 auth/users/relationships와 3단계 일반 chat/presence/notifications 및 STOMP를 구현했다. AI 채팅·기억/RAG는 이후 단계다. 내부 AI 서비스는 호스트 포트를 공개하지 않고 `/internal/v1/health/live`, `/internal/v1/health/ready`만 제공한다. ready는 실제 DB 연결 실패 시 비밀정보 없이 503을 반환한다.
+공개 환경 endpoint는 `GET /api/v1/system/status`와 `GET /actuator/health`다. 전자는 `{service:"TutorService",status:"UP",phase:"environment"}`, 후자는 상세 정보 없는 health 상태를 반환한다. 2단계 auth/users/relationships, 3단계 일반 chat/presence/notifications 및 STOMP, 4단계 AI sessions/turns/messages와 내부 tutor API를 구현한다. AI 비동기 jobs·기억/RAG는 이후 단계다. 내부 AI 서비스는 호스트 포트를 공개하지 않는다. `/internal/v1/health/ready`는 실제 DB 연결 실패 시 비밀정보 없이503이며 모델 준비 상태와 구분한다.
 
 | Method / path | 입력·결과 | 권한/조건 |
 | --- | --- | --- |
@@ -36,8 +36,10 @@ Access JWT는 `Authorization: Bearer`로 전달한다. pagination은 `limit` 기
 | PATCH /chat/rooms/{id}/read | lastReadSeq → read position | 실제 방 상한 이하, 단조 증가 |
 | POST /ai/sessions | title? → sessionId,threadId,status | 학생 본인, thread 서버 발급 |
 | GET /ai/sessions | 세션 목록 | 학생 본인 |
+| GET /ai/sessions/{id} | 세션 상태 | 학생 본인, 4단계 구현 |
 | GET /ai/sessions/{id}/messages | cursor → 완성 원본 목록 | 학생 본인 |
-| POST /ai/sessions/{id}/messages | clientMessageId,body → 202 {messageId,jobId,status} | OPEN만, 질문/job/outbox 원자 등록 |
+| POST /ai/sessions/{id}/turns | clientMessageId,body → 200 {turnId,status,messages} | 4단계 개발 검증용 동기 요청, OPEN만 신규 등록 |
+| POST /ai/sessions/{id}/messages | clientMessageId,body → 202 {messageId,jobId,status} | 5단계 예정, OPEN만 질문/job/outbox 원자 등록 |
 | GET /ai/jobs/{id} | status,attempt,answerMessageId?,errorCode? | 세션 소유 학생 |
 | POST /ai/jobs/{id}/cancel | → terminal job | 이미 SUCCEEDED이면 기존 상태, CANCELLED이면 멱등 |
 | POST /ai/sessions/{id}/close | → CLOSED | 새 질문 금지, 활성 작업은 유지 |
@@ -75,6 +77,8 @@ WebSocket endpoint `/ws`. 브라우저는 STOMP CONNECT header에 access token�
 이벤트 envelope: `{eventId,type,resourceId,occurredAt,version,payload}`. 일반 메시지 payload는 `{id,roomId,roomSeq,senderId,body,replyToId,createdAt}`. AI preview는 `{jobId,attempt,seq,delta,provisional:true}`, final은 `{jobId,messageId,messageSeq,status:"SUCCEEDED"}`다. final 수신 시 DB 메시지를 기준으로 임시 조각을 치환한다. STOMP RECEIPT는 DB 저장 확인으로 취급하지 않는다.
 
 ## 내부 서비스·큐 계약
+
+4단계 구현은 [AI_BASIC_DESIGN](AI_BASIC_DESIGN.md)을 따른다. `POST FastAPI /internal/v1/ai/tutor`는 별도 HS256 서비스 JWT의 iss/aud/sub/scope/exp와 bodyHash를 검증하고 `{sessionId,threadId,turnId,fence,history,question}`을 받는다. `{turnId,fence,answer,elapsedMs}`를 반환하며 원본 저장은 Spring만 수행한다. 모델 설정 조회는 인증된 `GET /internal/v1/ai/model`이다. 아래 jobs/heartbeat/result/control/cleanup과 Redis 비동기 큐 계약은5단계 이후이며 아직 구현하지 않았다.
 
 서비스 인증은 별도 짧은 수명 JWT(aud/iss/scope 확인) 또는 mTLS다. 외부 access token을 내부 권한으로 재사용하지 않는다.
 

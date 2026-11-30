@@ -2,6 +2,8 @@
 
 LangGraph가 학습 상담 흐름을 실행하고 LangChain Ollama 어댑터가 모델을 호출한다. Spring은 작업·세션·게시의 권위를 소유한다. Python worker는 생성 실행자다.
 
+4단계 현재 구현 범위는 [AI_BASIC_DESIGN](AI_BASIC_DESIGN.md)이다. 동기 turns 요청과 짧은 트랜잭션·DB lease/fence, 내부 서비스 JWT, 기본 LangGraph/Ollama 및 원본 이력을 구현한다. 아래 비동기 jobs/큐·취소·삭제·preview·체크포인트/기억 설계는5단계 이후 목표이며4단계 완료로 보고하지 않는다.
+
 ## 세션·작업 상태
 
 세션은 `OPEN → CLOSED` 또는 `OPEN/CLOSED → DELETING → DELETED`로 전이한다. CLOSED는 신규 질문만 차단하고 진행 중 작업과 이력 조회를 허용한다. DELETING부터 조회·새 작업·결과·파생 게시를 차단한다. UI 이동·브라우저 종료는 상태 변경이 아니다.
