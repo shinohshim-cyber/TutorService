@@ -105,7 +105,7 @@ python scripts/create-teacher-invitation.py --email teacher@example.test --verif
 
 | 영역 | 잠금/검증 |
 | --- | --- |
-| frontend | React 19.3.1, TypeScript 7.0.2, Vite 8.4.0, npm package-lock.json |
+| frontend | React 19.3.1, TypeScript 7.0.2, Vite 8.4.0, @stomp/stompjs 7.5.0, npm package-lock.json |
 | backend | Java21, Boot4.0.10 BOM, Gradle8.14.3 Wrapper SHA256, gradle.lockfile 및 dependency verification SHA256 |
 | AI API | Python3.12, FastAPI0.162.7, Uvicorn0.54.0, SQLAlchemy2.1.9, psycopg3.3.9, Pydantic2.14.4, requirements.lock의 해시 |
 | AI 테스트 | pytest9.2.0, Starlette가 요구하는 httpx2로 맞춰 기존 httpx 폐기 경고 해소. requirements-dev.lock 별도 |
@@ -125,3 +125,17 @@ Redis의 배포 이미지에 모듈 파일이 포함되어 있어도 기본 `red
 통합 검증 스크립트는 실제 컨테이너의 healthy 상태·비공개 포트·API·pgvector·Flyway·DB 역할·Redis JSON/Query Engine·Neo4j 인증 및 Spring 재기동 후 migration 중복 방지를 확인한다.
 
 설치 기준: [Docker Desktop Windows 공식 설치 문서](https://docs.docker.com/desktop/setup/install/windows-install/).
+
+## 일반 채팅 실행 및 검증
+
+3단계는 단일 Spring replica 기준이다. Compose 재빌드 시 Flyway V3가 방·메시지·읽음·Outbox·알림 테이블을 추가한다. 기존 V1/V2를 수정하거나 볼륨을 초기화하지 않는다. frontend는 `/ws`를 Spring으로 upgrade proxy한다.
+
+학생/선생님이 로그인한 뒤 `내 정보·담당 관계`에서 초대·수락을 완료한다. 일반 채팅의 `연결된 선생님/학생과 대화 시작`으로 방을 만들고 두 브라우저 프로필에서 메시지를 주고받는다. 저장 확정·읽음, 답변 연결, 이전 대화, 알림, 실패 메시지의 같은 키 재시도를 제공한다. 새로고침·재접속은 DB 이력으로 복구한다. AI 상담은 아직 제공하지 않는다.
+
+```powershell
+python scripts/verify-chat.py
+```
+
+이 검증은 실제 RFC6455/STOMP 클라이언트와 가상 계정만 사용한다. 가상 방에 한정된 임시 DB trigger, 해당 개발 Redis의 XADD/XACK ACL 변경 및 backend 재시작으로 장애를 재현하고 finally에서 원복한다. 다른 테스트·개발 요청과 동시에 실행하지 않는다. 테스트 소유 UUID만 정리하며 FLUSHDB·전체 메시지 삭제·볼륨 제거는 사용하지 않는다. API별 계약은 [CHAT_IMPLEMENTATION](CHAT_IMPLEMENTATION.md)을 따른다.
+
+API 목록은 cursor로 페이지 처리한다. 현재 최소 화면의 방·담당 관계·알림 목록은 각각 첫100건이며 메시지는 이전 대화 및 after cursor 복구를 제공한다. 대규모 목록 UI·전체 접근성/E2E 자동화는11단계, 운영 부하·백업·보관 검증은12단계에서 확장한다.

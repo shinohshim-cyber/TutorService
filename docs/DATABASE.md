@@ -1,6 +1,6 @@
 # 데이터베이스 설계
 
-상태: 단계별 구현 중. V1은 확장·schema·권한, V2는 identity.users/teacher_signup_invitations/relationship_invitations/teacher_student_relations/account_deletions를 생성한다. 채팅·AI·기억/RAG 테이블은 이후 단계다. PostgreSQL은 업무·게시 상태의 단일 원본이다. PK는 서버 생성 UUID, 시간은 timestamptz를 사용한다.
+상태: 단계별 구현 중. V1은 확장·schema·권한, V2는 회원/관계, V3는 chat.chat_rooms/chat_members/chat_messages와 common.outbox_events/processed_events/notifications를 생성한다. AI·기억/RAG 테이블은 이후 단계다. PostgreSQL은 업무·게시 상태의 단일 원본이다. PK는 서버 생성 UUID, 시간은 timestamptz를 사용한다.
 
 ## PostgreSQL 엔티티
 
@@ -11,16 +11,16 @@
 | account_deletions | id, user_id, created_at | user UNIQUE, 회원 삭제 완료 기록; 대화 등 파생 데이터 정리는 후속 단계에서 연동 |
 | teacher_student_relations | id, teacher_id, student_id, status, invitation_id, accepted_at | 활성 쌍 partial UNIQUE, invitation UNIQUE/FK, ACTIVE/REVOKED, 역할 교차 검증 |
 | relationship_invitations | id, sender_id, recipient_id, expires_at, consumed_at | 수신 학생의 인증된 UUID로 단회 수락, 승인된 선생님만 발급; bearer 초대 토큰 없음 |
-| notifications | id, recipient_id, type, reference_id, read_at, source_event_id | (recipient_id, source_event_id) UNIQUE |
-| chat_rooms | id, teacher_id, student_id, relation_id, next_seq, status | 활성 참여자 쌍 UNIQUE |
+| notifications | id, recipient_id, type, room_id, message_id, read_at, source_event_id, created_at | (recipient_id, source_event_id) UNIQUE, 온라인 여부와 무관한 원본 |
+| chat_rooms | id, teacher_id, student_id, relation_id, next_seq, created_at | relation_id UNIQUE. 활성 관계 쌍 UNIQUE와 조합해 방 중복 방지. 재연결은 새 관계/방 |
 | chat_members | room_id, user_id, last_read_seq | (room_id,user_id) PK, 읽음 단조 증가 |
-| chat_messages | id, room_id, sender_id, client_message_id, request_hash, room_seq, reply_to_id, body, created_at, deleted_at | (room_id,sender_id,client_message_id) UNIQUE, (room_id,room_seq) UNIQUE, (room_id,id) UNIQUE, reply는 동일 room 복합 FK |
+| chat_messages | id, room_id, sender_id, client_message_id, request_hash, room_seq, reply_to_id, body, created_at | 멱등·seq UNIQUE, reply와sender는 같은 방 복합 FK, body UTF-8 8,000바이트 CHECK. 개별 수정/삭제 API 없음 |
 | ai_sessions | id, student_id, thread_id, status, generation, next_job_seq, next_message_seq, last_completed_at, deleted_at | thread_id UNIQUE, 상태 OPEN/CLOSED/DELETING/DELETED |
 | ai_messages | id, session_id, message_seq, role, body, job_id, client_message_id, request_hash, created_at | (session_id,message_seq) UNIQUE, assistant job_id partial UNIQUE, user (session_id,client_message_id) partial UNIQUE |
 | ai_jobs | id, session_id, seq, type, status, generation, context_memory_epoch, attempt, fence, lease_until, deadline_at, result_hash, error_code | (session_id,seq) UNIQUE, (session_id) active lease partial UNIQUE, 질문당 generation job UNIQUE |
 | ai_thread_leases | session_id, current_job_id, fence, lease_until | session_id PK, fence 단조 증가 |
 | ai_context_heads | session_id, generation, committed_attempt_ns, checkpoint_id, version | session_id PK, 결과 수락 때 CAS 게시 |
-| outbox_events | id, aggregate_id, type, payload, status, lease_until, available_at, attempts, published_at | 미발행 (available_at,id) 인덱스, 개인정보 payload 최소화 |
+| outbox_events | id, room_id, message_id?, actor_id, room_seq, type, status, lease_token, lease_until, available_at, attempts, published_at | 3단계 CHAT_MESSAGE/CHAT_READ 전용. PENDING/PUBLISHING/SENT/DELIVERED, SKIP LOCKED·lease 재시도. 본문 없음 |
 | processed_events | consumer, event_id, processed_at | (consumer,event_id) PK, 재전달 기간 이상 보관 |
 | long_term_memories | id, student_id, type, value, confidence, salience, status, revision, memory_epoch, valid_from, expires_at, deleted_at | (student_id,status,expires_at) 인덱스, 낙관적 잠금 revision |
 | memory_sources | memory_id, message_id, session_id, generation, source_revision | 출처 추적, 삭제 source 재참조 금지 |
@@ -44,6 +44,8 @@ Flyway가 전체 PostgreSQL 스키마를 관리한다. JPA와 SQLAlchemy는 생�
 로컬 서버 초기 부트스트랩은 `infra/postgres/001-create-roles.sh`가 runtime 로그인 계정만 생성한다. 업무 schema·확장·객체 권한과 이후 테이블 변경은 backend Flyway migration에서 관리한다. Spring 일반 datasource는 tutor_app, Python은 tutor_ai이며 migration용 관리자 연결과 분리한다.
 
 ## Redis
+
+일반 채팅은 `tutor:chat:events`에 eventId만 보낸다. consumer group `chat-v1`/고정 `spring-single`은 단일 replica용이며 DB DELIVERED/processed 기록 뒤 ACK하고 해당 entry만 삭제한다. AI 작업 stream·outbox는5단계에서 분리 설계하며 CHAT 스키마/체크 제약에 AI payload를 넣지 않는다.
 
 | 용도 | 키/정책 |
 | --- | --- |

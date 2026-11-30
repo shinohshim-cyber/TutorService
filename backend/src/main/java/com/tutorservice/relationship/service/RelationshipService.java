@@ -15,7 +15,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class RelationshipService {
     private final RelationshipRepository relationships; private final UserRepository users; private final RefreshStore sessions;
-    public RelationshipService(RelationshipRepository relationships, UserRepository users, RefreshStore sessions) { this.relationships=relationships; this.users=users; this.sessions=sessions; }
+    private final org.springframework.context.ApplicationEventPublisher events;
+    public RelationshipService(RelationshipRepository relationships, UserRepository users, RefreshStore sessions,org.springframework.context.ApplicationEventPublisher events) { this.relationships=relationships; this.users=users; this.sessions=sessions;this.events=events; }
     private Map<UUID,User> lock(AuthPrincipal auth,UUID... ids) {
         var result=new HashMap<UUID,User>(); for(var u:users.lockUsers(Arrays.asList(ids))) result.put(u.getId(),u);
         for(UUID id:ids) if(!result.containsKey(id)||!result.get(id).active()) throw ApiException.missing();
@@ -51,5 +52,6 @@ public class RelationshipService {
     public void revoke(AuthPrincipal auth,UUID id) {
         var r=relationships.relation(id).filter(x->x.teacherId().equals(auth.userId())||x.studentId().equals(auth.userId())).orElseThrow(ApiException::missing);
         lock(auth,r.teacherId(),r.studentId()); relationships.revoke(id);
+        events.publishEvent(new com.tutorservice.common.events.UsersRevoked(Set.of(r.teacherId(),r.studentId())));
     }
 }

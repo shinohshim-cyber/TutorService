@@ -3,6 +3,7 @@ import type { FormEvent } from 'react';
 import { createRoot } from 'react-dom/client';
 import { api, clearSession, login, logout, refresh, subscribe } from './api';
 import type { Profile } from './api';
+import { ChatPanel } from './ChatPanel';
 import './style.css';
 
 type Invitation = { id: string; senderId: string; recipientId: string; expiresAt: string };
@@ -21,6 +22,7 @@ function App() {
   const [inviteCursor, setInviteCursor] = useState<string | null>(null);
   const [relationCursor, setRelationCursor] = useState<string | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
   useEffect(() => subscribe(setUser), []);
   useEffect(() => { void refresh().catch((e: unknown) => setError(e instanceof Error ? e.message : '연결 오류')).finally(() => setLoading(false)); }, []);
   async function loadRelations() {
@@ -28,7 +30,7 @@ function App() {
     setInvitations(i.items); setRelations(r.items); setInviteCursor(i.nextCursor); setRelationCursor(r.nextCursor);
   }
   useEffect(() => {
-    setInvitations([]); setRelations([]); setInviteCursor(null); setRelationCursor(null); setDeleteOpen(false);
+    setInvitations([]); setRelations([]); setInviteCursor(null); setRelationCursor(null); setDeleteOpen(false); setAccountOpen(false);
     if (user) void loadRelations().catch((e: unknown) => setError(e instanceof Error ? e.message : '연결 오류'));
   }, [user?.id]);
   async function action(work: () => Promise<void>) {
@@ -48,7 +50,8 @@ function App() {
   }
   return <main>
     <header><a className="brand" href="/">TutorService</a><span>개인 맞춤형 학습도우미</span></header>
-    <div className="layout">
+    {user && <div className="user-toolbar"><strong>{user.name} 님의 학습 공간</strong><div><button onClick={() => setAccountOpen(!accountOpen)}>{accountOpen ? '내 정보 닫기' : '내 정보·담당 관계'}</button><button className="text-button" disabled={busy} onClick={() => void action(logout)}>로그아웃</button></div></div>}
+    <div className={user ? 'layout account-layout' : 'layout'} hidden={Boolean(user) && !accountOpen}>
       <aside><p className="eyebrow">배움의 시작을 함께</p><h1>나의 속도로,<br />한 걸음씩.</h1><p className="intro">학생과 선생님이 함께 배우는 공간입니다. 계정을 만들고 담당 선생님과 연결해 보세요.</p><div className="note"><strong>현재 이용할 수 있어요</strong><p>회원가입 · 로그인 · 내 정보 관리<br />선생님과 학생의 초대 및 연결</p></div></aside>
       <section className="card" aria-label={user ? '내 계정' : '회원 인증'}>
         {loading ? <p role="status">로그인 상태를 확인하고 있습니다.</p> : user ? <>
@@ -75,7 +78,7 @@ function App() {
         </form><p className="switch">{signup ? '이미 계정이 있나요?' : '처음 오셨나요?'} <button className="text-button" disabled={busy} onClick={() => { setSignup(!signup); setError(''); setMessage(''); }}>{signup ? '로그인' : '회원가입'}</button></p></>}
         {error && <p className="feedback error" role="alert">{error}</p>}{message && <p className="feedback" role="status">{message}</p>}
       </section>
-    </div><footer>일반 채팅과 AI 학습 상담은 다음 단계에서 제공됩니다.</footer>
+    </div>{user && <ChatPanel key={user.id} user={user} />}<footer>AI 학습 상담은 다음 단계에서 제공됩니다.</footer>
   </main>;
 }
 const root = document.getElementById('root');

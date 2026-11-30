@@ -21,6 +21,8 @@ REST path, WS SEND/SUBSCRIBE, 이벤트 fanout, 내부 job claim, DB 검색, gra
 
 ## WebSocket·내부 통신
 
+3단계 구현은 CONNECT JWT 원문을 인증 후 header에서 제거하고 본인 user queue만 구독시킨다. SEND/구독/outbound의 세션·범위를 검사하고 관계 해제/탈퇴 after-commit 및 family 폐기 이벤트로 기존 연결을 닫는다. 만료/저장소 장애는1초 주기 재검사로 회수한다. nginx 접근 로그는 query를 제외한 URI만 기록한다. 상태 없는 JWT 요청에서 매번 CSRF 인증 전략으로 쿠키를 교체하지 않도록 설정하며, CSRF 쿠키가 인증 GET 이후 유지되는 회귀와 누락/Origin 거절을 함께 검증한다.
+
 TLS, handshake Origin allowlist, STOMP CONNECT JWT, frame 최대 크기·SEND rate limit·heartbeat·연결 수 제한을 설정한다. 토큰 query 전달과 client 임의 sender/user destination 지정을 금지한다. 만료 시 연결을 종료한다. broker destination을 명시 allowlist로 제한한다.
 FastAPI/Redis/PostgreSQL/Neo4j/Ollama는 외부 공개하지 않는다. 내부 JWT는 외부와 다른 audience/scope/서명 키를 사용한다. Docker private network는 인증을 대신하지 않는다. DB/Redis 최소 권한·서비스별 계정·내부 인증·필요 시 TLS를 적용한다.
 

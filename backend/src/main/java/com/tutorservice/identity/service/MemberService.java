@@ -21,10 +21,12 @@ public class MemberService {
     private final RefreshStore sessions;
     private final JwtService jwt;
     private final String dummyHash;
+    private final org.springframework.context.ApplicationEventPublisher events;
     public record AuthResult(TokenResponse response, RefreshStore.Token refresh) {}
-    public MemberService(UserRepository users, IdentityCommandRepository commands, PasswordEncoder passwords, RefreshStore sessions, JwtService jwt) {
+    public MemberService(UserRepository users, IdentityCommandRepository commands, PasswordEncoder passwords, RefreshStore sessions, JwtService jwt,org.springframework.context.ApplicationEventPublisher events) {
         this.users=users; this.commands=commands; this.passwords=passwords; this.sessions=sessions; this.jwt=jwt;
         dummyHash=passwords.encode(UUID.randomUUID().toString());
+        this.events=events;
     }
     public static String email(String value) { return value.strip().toLowerCase(Locale.ROOT); }
     public static String sha256(String value) {
@@ -33,7 +35,7 @@ public class MemberService {
     }
     @Transactional
     public Profile signup(Signup input, String ip) {
-        sessions.rate("signup-ip",ip,30,3600);
+        sessions.rate("signup-ip",ip,100,3600);
         PasswordPolicy.check(input.password(),true);
         String normalized=email(input.email());
         User.Role role=input.requestedRole()==null?User.Role.STUDENT:input.requestedRole();
@@ -79,6 +81,7 @@ public class MemberService {
         if(!passwords.matches(input.password(),user.getPasswordHash())) throw ApiException.unauthorized();
         UUID deletion=commands.recordDeletion(user.getId());
         user.delete();
+        events.publishEvent(new com.tutorservice.common.events.UsersRevoked(Set.of(user.getId())));
         return new Deletion(deletion);
     }
     public void logout(String raw) { if(raw!=null&&!raw.isBlank()) sessions.revoke(raw); }

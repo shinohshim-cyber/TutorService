@@ -57,3 +57,4 @@ export async function api<T>(path: string, method = 'GET', body?: unknown): Prom
 export async function login(email: string, password: string) { const data = await api<Tokens>('/auth/login', 'POST', { email, password }); update(data); }
 export async function logout() { await api<void>('/auth/logout', 'POST'); update(null); }
 export function clearSession() { update(null); }
+export function accessToken() { return access; }

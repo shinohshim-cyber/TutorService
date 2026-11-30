@@ -48,6 +48,8 @@ jobs:
         run: python scripts/verify-environment.py
       - name: Verify member authentication and relationships
         run: python scripts/verify-auth.py
+      - name: Verify general chat and real STOMP delivery
+        run: python scripts/verify-chat.py
       - name: Stop CI services
         if: always()
         run: docker compose --env-file .env -f infra/compose.yml down

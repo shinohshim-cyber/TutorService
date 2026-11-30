@@ -4,7 +4,7 @@ COPY gradlew gradlew.bat build.gradle settings.gradle gradle.lockfile ./
 COPY gradle ./gradle
 RUN chmod +x gradlew
 COPY src ./src
-RUN ./gradlew --no-daemon bootJar
+RUN --mount=type=cache,target=/root/.gradle ./gradlew --no-daemon --refresh-dependencies bootJar
 
 FROM eclipse-temurin:21-jre-jammy@sha256:a8bff88f760e87e0c8844f8461f807c203fd5e8f78c951c843024647e965eaf5
 WORKDIR /app

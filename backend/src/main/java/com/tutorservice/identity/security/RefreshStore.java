@@ -18,6 +18,7 @@ public class RefreshStore {
     private static final org.slf4j.Logger LOG=org.slf4j.LoggerFactory.getLogger(RefreshStore.class);
     public static final long LIFETIME=14*24*60*60;
     private final StringRedisTemplate redis;
+    private final org.springframework.context.ApplicationEventPublisher events;
     private final byte[] hmacKey;
     private final SecureRandom random=new SecureRandom();
     private static final DefaultRedisScript<Long> CREATE=new DefaultRedisScript<>("""
@@ -39,8 +40,8 @@ public class RefreshStore {
         """,Long.class);
     public record Token(UUID family, String value) {}
     public record Session(UUID userId, long version, long expires) {}
-    public RefreshStore(StringRedisTemplate redis, AuthProperties props) {
-        this.redis=redis;
+    public RefreshStore(StringRedisTemplate redis, AuthProperties props,org.springframework.context.ApplicationEventPublisher events) {
+        this.redis=redis;this.events=events;
         if(props.refreshHmacKey()==null || !props.refreshHmacKey().matches("[0-9a-fA-F]{64}")) throw new IllegalArgumentException("Refresh HMAC key configuration is invalid");
         hmacKey=HexFormat.of().parseHex(props.refreshHmacKey());
     }
@@ -75,14 +76,14 @@ public class RefreshStore {
         UUID id=family(old); String raw=randomToken(id);
         try {
             Long result=redis.execute(ROTATE,List.of(key(id)),digest(old),digest(raw),Long.toString(Instant.now().getEpochSecond()));
-            if(Long.valueOf(-1).equals(result)) LOG.warn("auth_refresh_replay: session family revoked");
+            if(Long.valueOf(-1).equals(result)) { LOG.warn("auth_refresh_replay: session family revoked");events.publishEvent(new com.tutorservice.common.events.FamilyRevoked(id)); }
             if(!Long.valueOf(1).equals(result)) throw ApiException.unauthorized();
             return new Token(id,raw);
         } catch(DataAccessException e) { throw ApiException.unavailable(); }
     }
     public void revoke(String token) {
         UUID id=family(token);
-        try { redis.execute(REVOKE,List.of(key(id)),digest(token)); } catch(DataAccessException e) { throw ApiException.unavailable(); }
+        try { Long revoked=redis.execute(REVOKE,List.of(key(id)),digest(token));if(Long.valueOf(1).equals(revoked)) events.publishEvent(new com.tutorservice.common.events.FamilyRevoked(id)); } catch(DataAccessException e) { throw ApiException.unavailable(); }
     }
     public void rate(String scope, String value, int maximum, int seconds) {
         var script=new DefaultRedisScript<Long>("local n=redis.call('INCR',KEYS[1]); if n==1 then redis.call('EXPIRE',KEYS[1],ARGV[1]) end; return n",Long.class);

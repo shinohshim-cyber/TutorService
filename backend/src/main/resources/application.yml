@@ -60,3 +60,6 @@ logging:
     org.hibernate.orm.jdbc.error: "OFF"
     org.hibernate.orm.jdbc.bind: "OFF"
     org.hibernate.SQL: "OFF"
+    org.springframework.web.socket.messaging: "OFF"
+    org.springframework.messaging.simp.stomp: "OFF"
+    org.springframework.messaging.support.ExecutorSubscribableChannel: "OFF"
