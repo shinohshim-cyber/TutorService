@@ -139,3 +139,18 @@ python scripts/verify-chat.py
 이 검증은 실제 RFC6455/STOMP 클라이언트와 가상 계정만 사용한다. 가상 방에 한정된 임시 DB trigger, 해당 개발 Redis의 XADD/XACK ACL 변경 및 backend 재시작으로 장애를 재현하고 finally에서 원복한다. 다른 테스트·개발 요청과 동시에 실행하지 않는다. 테스트 소유 UUID만 정리하며 FLUSHDB·전체 메시지 삭제·볼륨 제거는 사용하지 않는다. API별 계약은 [CHAT_IMPLEMENTATION](CHAT_IMPLEMENTATION.md)을 따른다.
 
 API 목록은 cursor로 페이지 처리한다. 현재 최소 화면의 방·담당 관계·알림 목록은 각각 첫100건이며 메시지는 이전 대화 및 after cursor 복구를 제공한다. 대규모 목록 UI·전체 접근성/E2E 자동화는11단계, 운영 부하·백업·보관 검증은12단계에서 확장한다.
+
+## AI 기본 상담 실행 및 검증
+
+`Initialize-Environment.ps1`는 기존 값을 보존하며 누락된 `AI_SERVICE_JWT_KEY`를 생성한다. Compose 재빌드 후 Flyway V4가 별도 AI schema의 세션·turn·원본·Outbox 테이블을 추가한다. 설치된 Ollama는 localhost:11434를 유지하고 ai-service가 host.docker.internal로 연결한다. `OLLAMA_URL`은 신뢰할 수 있는 서버 설정이며 학생 입력으로 바꾸지 않는다. 모델은 gemma4:e2b와 AI_BASIC_DESIGN의 digest를 일치시킨다. 모델이 없어도 DB health는 유지되며 상담 요청은503으로 거절한다.
+
+학생 로그인 후 `AI 학습 상담 → 새 상담 시작`에서 질문한다. 선생님에게는 이 화면과 API를 허용하지 않는다. 요청 중 상태, 실패 시 같은 키 재시도, 이력 새로고침/페이지, 상담 종료를 제공한다. 4단계는 동기 turns 개발 검증용이며 최대95초의 내부 응답을 기다린다. 큐·취소·스트리밍·기억/RAG는 아직 없다.
+
+```powershell
+python scripts/verify-ai.py
+python scripts/verify-ai.py --live
+```
+
+기본 검증은 ai-service만 임시 환경변수로 재생성해 컨테이너 loopback의 결정적 가상 Ollama를 사용하고 finally에서 실제 설정으로 복원한다. 실제 DB에서 원자 저장 장애·동시 요청·lease/fence·모델 오류/timeout·탈퇴 경합과 가상 계정 정리를 수행한다. 다른 테스트/사용자 요청과 동시에 실행하지 않는다. `--live`는 실제 설치 모델의 한국어 수학 질의·digest·실제 context_length·적재 크기·지연을 별도로 측정하며 가상 결과로 대체하지 않는다. 임시 측정 파일은 ignored outputs/ai-verification에만 저장한다.
+
+Python 의존성은 LangChain1.5.2/core1.8.5, LangGraph1.2.24, langchain-ollama1.2.0, Ollama client0.6.3, PyJWT2.15.1과 공통3.12 조합으로 resolve했다. prod/dev 해시 lock을 사용한다. langgraph-checkpoint가 전이 의존성으로 설치되어도4단계에는 Saver를 연결하지 않는다. checkpoint Redis·장기 기억·검색을 구현한 것으로 해석하지 않는다.

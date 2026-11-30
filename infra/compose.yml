@@ -85,6 +85,7 @@ services:
       REDIS_PASSWORD: ${REDIS_PASSWORD:?Generate local secrets}
       AUTH_JWT_KEY: ${AUTH_JWT_KEY:?Run Initialize-Environment.ps1}
       AUTH_REFRESH_HMAC_KEY: ${AUTH_REFRESH_HMAC_KEY:?Run Initialize-Environment.ps1}
+      AI_SERVICE_JWT_KEY: ${AI_SERVICE_JWT_KEY:?Run Initialize-Environment.ps1}
       AUTH_JWT_KID: ${AUTH_JWT_KID:-local-v1}
       AUTH_JWT_PREVIOUS_KEY: ${AUTH_JWT_PREVIOUS_KEY:-}
       AUTH_JWT_PREVIOUS_KID: ${AUTH_JWT_PREVIOUS_KID:-local-v0}
@@ -109,6 +110,9 @@ services:
     build: ../ai-service
     environment:
       AI_DB_URL: postgresql+psycopg://${AI_DB_USER:?Generate local environment}:${AI_DB_PASSWORD:?Generate local secrets}@postgres:5432/tutor
+      AI_SERVICE_JWT_KEY: ${AI_SERVICE_JWT_KEY:?Run Initialize-Environment.ps1}
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+      LANGSMITH_TRACING: 'false'
     depends_on:
       postgres: {condition: service_healthy}
     healthcheck:
@@ -116,7 +120,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 20
-    mem_limit: 384m
+    mem_limit: 768m
     read_only: true
     tmpfs: [/tmp:size=64m]
     networks: [internal]

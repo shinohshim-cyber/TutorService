@@ -34,7 +34,7 @@ public class SecurityConfig {
             .addFilterBefore(new ApiAuthFilter(jwt,sessions,members,props),org.springframework.web.filter.CorsFilter.class)
             .authorizeHttpRequests(a -> a.requestMatchers("/actuator/health","/actuator/health/**","/api/v1/system/status","/api/v1/auth/**","/ws").permitAll()
                 .requestMatchers("/api/v1/relationships/invitations").hasAnyRole("STUDENT","TEACHER")
-                .requestMatchers("/api/v1/users/**","/api/v1/relationships/**","/api/v1/chat/**","/api/v1/notifications/**","/api/v1/presence").authenticated().anyRequest().denyAll())
+                .requestMatchers("/api/v1/users/**","/api/v1/relationships/**","/api/v1/chat/**","/api/v1/ai/**","/api/v1/notifications/**","/api/v1/presence").authenticated().anyRequest().denyAll())
             .exceptionHandling(e -> e.authenticationEntryPoint((q,s,x)->ApiErrors.write(s,401,"UNAUTHENTICATED"))
                 .accessDeniedHandler((q,s,x)->ApiErrors.write(s,403,"ACCESS_DENIED")))
             .headers(h -> h.contentSecurityPolicy(c -> c.policyDirectives("default-src 'none'; frame-ancestors 'none'")))

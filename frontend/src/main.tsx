@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client';
 import { api, clearSession, login, logout, refresh, subscribe } from './api';
 import type { Profile } from './api';
 import { ChatPanel } from './ChatPanel';
+import { AiPanel } from './AiPanel';
 import './style.css';
 
 type Invitation = { id: string; senderId: string; recipientId: string; expiresAt: string };
@@ -78,7 +79,7 @@ function App() {
         </form><p className="switch">{signup ? '이미 계정이 있나요?' : '처음 오셨나요?'} <button className="text-button" disabled={busy} onClick={() => { setSignup(!signup); setError(''); setMessage(''); }}>{signup ? '로그인' : '회원가입'}</button></p></>}
         {error && <p className="feedback error" role="alert">{error}</p>}{message && <p className="feedback" role="status">{message}</p>}
       </section>
-    </div>{user && <ChatPanel key={user.id} user={user} />}<footer>AI 학습 상담은 다음 단계에서 제공됩니다.</footer>
+    </div>{user && <ChatPanel key={user.id} user={user} />}{user?.role === 'STUDENT' && <AiPanel key={'ai-' + user.id} />}<footer>나의 속도로 함께 배우는 학습 공간</footer>
   </main>;
 }
 const root = document.getElementById('root');

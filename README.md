@@ -2,7 +2,7 @@
 
 학생·선생님의 실시간 1:1 채팅과 학생 전용 AI 학습 상담을 통합한다. AI 상담은 단기·장기 기억, Context Engineering, pgvector 검색과 Neo4j GraphRAG를 단계적으로 도입한다.
 
-현재 상태: **3단계 일반 채팅 구현 및 검증**. 회원·인증에 이어 담당 선생님/학생의 채팅방, 멱등 메시지·답변, Outbox/Redis Streams 전달, REST/STOMP 인가, 읽음·이력 복구, 접속 상태·알림과 최소 React 화면을 구성했다. Java21을 유지하며 AI Agent·기억·RAG는 후속 단계다. 기준일은 2026-11-30(Asia/Seoul)이다. 검증 근거와 제약은 [3단계 보고](docs/PHASE_03_REPORT.md), 원격 CI·병합 결과는 [TUT-6](https://gad03302.atlassian.net/browse/TUT-6) 및 TUT-37~46에서 추적한다. 실행법은 [LOCAL_SETUP](docs/LOCAL_SETUP.md), 인증 계약은 [AUTH_DESIGN](docs/AUTH_DESIGN.md)을 따른다.
+현재 상태: **4단계 AI 기본 채팅 구현 및 검증**. 3단계 일반 채팅을 PR #4로 병합했고 학생 전용 AI 세션/thread, 별도 서비스 JWT, LangGraph·Ollama, 멱등 원본/Outbox, 이력·최소 상담 화면을 추가했다. Java21을 유지하며 AI 비동기 큐·취소·스트리밍·기억/RAG는 후속 단계다. 기준일은 2026-11-30(Asia/Seoul)이다. 현재 계약은 [AI_BASIC_DESIGN](docs/AI_BASIC_DESIGN.md), 결과와 제약은 [4단계 보고](docs/PHASE_04_REPORT.md)를 따른다. 원격 필수 CI·병합 근거는 [TUT-7](https://gad03302.atlassian.net/browse/TUT-7)과 TUT-47~52에 연결한다. 실행법은 [LOCAL_SETUP](docs/LOCAL_SETUP.md)을 따른다.
 
 ## 로컬 실행
 
@@ -14,6 +14,7 @@ docker compose --env-file .env -f infra/compose.yml up -d --build --wait --wait-
 python scripts/verify-environment.py
 python scripts/verify-auth.py
 python scripts/verify-chat.py
+python scripts/verify-ai.py
 ```
 
 화면은 `http://127.0.0.1:5173`, Spring API는 `http://127.0.0.1:18080`이다. `.env`에 생성되는 실제 비밀정보는 커밋·공유하지 않는다. 상세한 개발·중지 명령과 버전 정책은 LOCAL_SETUP을 따른다.
@@ -86,6 +87,8 @@ Redis Checkpointer는 Redis JSON과 Query Engine이 필요하다. Python 3.12는
 | [CHAT_IMPLEMENTATION](docs/CHAT_IMPLEMENTATION.md) | 3단계 저장·STOMP·복구 구현 계약 |
 | [PHASE_03_REPORT](docs/PHASE_03_REPORT.md) | 3단계 변경·검증·제약 및 다음 작업 |
 | [AI_AGENT_DESIGN](docs/AI_AGENT_DESIGN.md) | 작업 상태·순서·취소·저장 |
+| [AI_BASIC_DESIGN](docs/AI_BASIC_DESIGN.md) | 4단계 동기 turns·내부 인증·Agent 계약 |
+| [PHASE_04_REPORT](docs/PHASE_04_REPORT.md) | 실제 모델·통합 검증과 단계 결과 |
 | [MEMORY_POLICY](docs/MEMORY_POLICY.md) | TTL·추출·정정·삭제 |
 | [CONTEXT_ENGINEERING](docs/CONTEXT_ENGINEERING.md) | 압축·요약·예산 |
 | [RAG_DESIGN](docs/RAG_DESIGN.md) | 문서 파이프라인·검색 범위·그래프 |
@@ -96,4 +99,4 @@ Redis Checkpointer는 Redis JSON과 Query Engine이 필요하다. Python 3.12는
 
 ## 다음 작업
 
-일반 채팅의 필수 CI·develop 병합 후 다음 기능 단계는 4단계 AI 기본 채팅이다. 학생 전용 세션·thread, 내부 FastAPI/LangGraph/Ollama 연결과 최소 상담을 구현하며 사용자 확인 후 진행한다. 인증·채팅 장애 검증은 Redis ACL 변경·일시 정지와 backend 재시작을 포함하므로 다른 개발 요청 없이 순서대로 실행한다.
+4단계 검증·병합 후 다음은5단계 AI 비동기 응답 처리다. jobs/Outbox/Redis Streams worker, 순번·lease/fence, 취소·삭제 경합, 응답 상태·preview/final과 복구를 사용자 확인 후 진행한다. 인증·채팅·AI 장애 검증은 컨테이너 일시 정지/재생성·Redis ACL 변경·backend 재시작을 포함하므로 다른 요청 없이 순서대로 실행한다.
