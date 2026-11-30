@@ -10,7 +10,7 @@ Access JWT는 `Authorization: Bearer`로 전달한다. pagination은 `limit` 기
 
 ## REST
 
-공개 환경 endpoint는 `GET /api/v1/system/status`와 `GET /actuator/health`다. 전자는 `{service:"TutorService",status:"UP",phase:"environment"}`, 후자는 상세 정보 없는 health 상태를 반환한다. 2단계는 아래 auth/users/relationships를 구현한다. 채팅·접속 상태·알림·기억/RAG는 이후 단계다. 내부 AI 서비스는 호스트 포트를 공개하지 않고 `/internal/v1/health/live`, `/internal/v1/health/ready`만 제공한다. ready는 실제 DB 연결 실패 시 비밀정보 없이 503을 반환한다.
+공개 환경 endpoint는 `GET /api/v1/system/status`와 `GET /actuator/health`다. 전자는 `{service:"TutorService",status:"UP",phase:"environment"}`, 후자는 상세 정보 없는 health 상태를 반환한다. 2단계 auth/users/relationships와 3단계 일반 chat/presence/notifications 및 STOMP를 구현했다. AI 채팅·기억/RAG는 이후 단계다. 내부 AI 서비스는 호스트 포트를 공개하지 않고 `/internal/v1/health/live`, `/internal/v1/health/ready`만 제공한다. ready는 실제 DB 연결 실패 시 비밀정보 없이 503을 반환한다.
 
 | Method / path | 입력·결과 | 권한/조건 |
 | --- | --- | --- |
@@ -56,6 +56,10 @@ Access JWT는 `Authorization: Bearer`로 전달한다. pagination은 `limit` 기
 2단계 응답 상세: user는 `{id,email,name,role}`, login/refresh는 `{accessToken,expiresIn:900,user}`다. 로그인·가입은 공통 오류로 처리하며 이름 PATCH는 `{name}`만 허용한다. 모든 변경 요청은 허용 Origin과 GET /auth/csrf로 받은 `X-XSRF-TOKEN`을 함께 요구한다. TUTOR_REFRESH cookie는 HttpOnly/SameSite=Strict, `/api/v1/auth` 경로이며 서버 family 만료는 최초 발급 후14일로 고정한다. 운영 Secure=true, HTTP loopback Compose만 false다. 관계 초대 응답은 `{id,senderId,recipientId,expiresAt}`, 수락/관계는 `{id,teacherId,studentId,status,acceptedAt}`다. 관계/초대 목록은 UUID 오름차순의 불투명 cursor를 사용한다. 입력 정책·선생님 검증은 [AUTH_DESIGN](AUTH_DESIGN.md)을 따른다.
 
 ## STOMP
+
+3단계 구현 상세는 [CHAT_IMPLEMENTATION](CHAT_IMPLEMENTATION.md)을 따른다. `POST /chat/rooms`는 `{relationId}`에 대해 신규201/기존200과 RoomView를 반환한다. RoomView는 id/relationId/teacherId/studentId/partnerName/lastSeq/lastReadSeq/peerReadSeq/unreadCount/lastMessage를 포함한다. 메시지 목록은 공통 items/nextCursor/hasMore와 beforeCursor/afterCursor를 추가 반환한다. `GET /chat/rooms`, `/notifications`는 cursor/limit을 사용하고 presence는 userId/online 배열을 반환한다. 알림은 id/roomId/messageId/type/readAt/createdAt이다.
+
+STOMP 구독에 receipt를 요청하면 실제 사용자 목적지 구독 처리가 끝난 뒤 RECEIPT를 반환한다. 이는 구독 준비 확인이며 DB 저장 확인이 아니다. SEND 성공은 CHAT_MESSAGE/CHAT_READ 이벤트와 원본 조회로 확인하고 앱 오류는 본인 errors queue의 code/traceId로 받는다. protocol/인가 오류는 원문·토큰 없는 STOMP_REJECTED ERROR 후 연결을 닫는다. 메시지 DTO에는 clientMessageId도 포함한다. 기본 STOMP ACK 모드는 auto다.
 
 WebSocket endpoint `/ws`. 브라우저는 STOMP CONNECT header에 access token을 넣는다. URL query에 token을 넣지 않는다. CONNECT에서 JWT 검증, SEND/SUBSCRIBE 시 리소스 권한 재검사, 만료 시 연결 종료·재연결한다. 허용 Origin만 handshake 가능하다.
 

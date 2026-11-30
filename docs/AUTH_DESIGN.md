@@ -22,6 +22,8 @@ Refresh는 HttpOnly/SameSite=Strict, 경로 `/api/v1/auth` cookie다. 운영은 
 
 ## 담당 관계
 
+3단계 로컬 검증에서 공유 게이트웨이 IP의 가입 제한이 누적됨을 확인했다. 초기 가입 IP 한도는100회/시간으로 조정해 학급 단위 가입을 수용한다. 로그인 IP100회/분·email10회/분 제한과 실패 시429는 유지한다. proxy header를 사용자 임의 IP로 신뢰하지 않는다.
+
 검증된 TEACHER만 활성 STUDENT UUID를 대상으로 24시간 단회 초대를 생성한다. 수락은 해당 학생만 가능하고 초대 행 잠금과 DB partial unique로 중복 관계를 방지한다. 당사자만 목록/해제를 사용할 수 있다. 다른 사용자의 초대/관계는 404로 숨긴다. 모든 사용자의 활성 여부를 다시 검사하며 탈퇴는 관계를 해제한다. WS 종료는 WS 구현 시 이 상태 검사에 연결한다.
 
 회원은 JPA Entity/Repository를 사용한다. 원자 초대 소비·삭제·관계 SQL은 전용 Repository의 파라미터화 JDBC로 실행하며 같은 Spring 트랜잭션/DB 연결에 참여한다. Service가 정책과 트랜잭션을 소유하고 Controller는 DTO만 반환한다. 목록은 기본30/최대100, UUID 오름차순 cursor와 `{items,nextCursor,hasMore}` 계약을 사용하며 커서의 ID 자체를 접근 권한으로 신뢰하지 않는다.

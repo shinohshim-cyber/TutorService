@@ -116,6 +116,9 @@ def main():
         print('PASS AUTH-01: signup, normalized unique email, BCrypt, password bytes and teacher verification')
 
         student.login(student_email); teacher.login(teacher_email); outsider.login(outsider_email)
+        stable_csrf = student.csrf
+        student.call('GET', '/users/me')
+        assert any(c.name == 'XSRF-TOKEN' and c.value == stable_csrf for c in student.jar), 'Authenticated GET must not rotate/remove SPA CSRF cookie'
         student.call('GET', '/users/me', expected=401, bearer='invalid')
         student.call('PATCH', '/users/me', {'name': '수정 회원', 'role': 'TEACHER'}, 400)
         student.call('PATCH', '/users/me', {'name': '수정 회원'}, csrf=False, expected=403)

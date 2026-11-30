@@ -1,6 +1,6 @@
 # 단계별 구현 계획 및 현재 상태
 
-2026-11-27 기준: 설계 문서 작성 후 사용자 승인 범위에서 **1단계 구성과 로컬 검증을 완료**했다. Docker Desktop/WSL2, Java21, 세 서비스 골격, 의존성·이미지 잠금, Compose, Flyway, CI를 구성했다. 최종 원격 CI·develop 병합 여부와 결과는 [TUT-2](https://gad03302.atlassian.net/browse/TUT-2)에서 추적한다. 작업 브랜치는 `chore/TUT-2-development-environment`다. 업무 기능은 다음 단계이며 전체를 한 번에 구현하지 않는다.
+2026-11-30 기준: 1단계 환경은 PR #2, 2단계 회원·인증은 [PR #3](https://github.com/shinohshim-cyber/TutorService/pull/3)으로 develop에 병합했다. 사용자가 승인한 **3단계 일반 채팅 WBS03.01~03.10(TUT-37~46)**을 `feature/TUT-37-general-chat`에서 구현·검증한다. 에픽은 [TUT-6](https://gad03302.atlassian.net/browse/TUT-6)이다. 필수 CI·develop 병합 후 완료 처리하며 AI 기능은 이번 범위에 포함하지 않는다.
 
 별도 협업 설정 작업은 [TUT-1](https://gad03302.atlassian.net/browse/TUT-1)에서 관리한다. GitHub 기본 브랜치 develop 및 보호 ruleset을 확인했으며 1인 개발에 맞게 필수 타인 승인 0명, PR 경유·리뷰 대화 해결·강제 push/삭제 차단을 적용했다. Jira 흐름은 `할 일 → 진행 중 → 체크 → 완료`이며 CONTRIBUTING.md와 PR 템플릿으로 작업·검증·병합 절차를 정의한다. 이 협업 설정은 애플리케이션 1단계 완료를 의미하지 않는다.
 
@@ -41,7 +41,13 @@ JDK21·로컬 Docker Desktop을 준비하고 버전·의존성을 고정했으�
 
 사용자는 1단계 완료 후 2단계 진행을 확인했다. 브랜치 `feature/TUT-29-member-authentication`, 에픽 TUT-5, WBS02.01~02.08/TUT-29~36에서 진행한다. 학생/검증된 선생님 가입, 프로필·탈퇴, JWT와 Redis HMAC Refresh 원자 Rotation/replay 폐기, CSRF/Origin/속도·입력 제한, 담당 관계 초대·수락·해제, React 인증 화면을 구현했다. 검증 결과는 TEST_PLAN의2단계 기록을 따른다. 원격 CI 통과 및 develop 병합 후 Jira를 완료로 처리한다. 채팅·WS는 포함하지 않는다.
 
-다음은 3단계 일반 채팅 시스템이다. 실제 활성 담당 관계의 인가·DB 커밋 후 Outbox 전달·멱등 메시지·읽음/오프라인·REST/STOMP 권한 검증을 구현하고 테스트한다.
+2단계는 PR #3의 필수 CI 성공 및 develop 병합(73ae712)으로 완료했다.
+
+## 3단계 일반 채팅
+
+방·메시지·읽음 V3 migration, 인증 주체 기반 REST/STOMP, PostgreSQL Outbox와 Redis Streams, cursor 복구, presence·알림 및 최소 React 화면을 구현했다. 실제 DB/Redis/WS의 중복·동시성·rollback·게시 장애·pending 재시작·토큰 만료/관계 회수·로그 및 AI 분리 검증을 수행한다. [CHAT_IMPLEMENTATION](CHAT_IMPLEMENTATION.md), [PHASE_03_REPORT](PHASE_03_REPORT.md), [TEST_PLAN](TEST_PLAN.md)에 계약·결과를 기록한다. 필수 CI와 develop 병합 전에는 완료 처리하지 않는다.
+
+다음은 4단계 AI 기본 채팅이다. 학생 전용 session/thread와 내부 FastAPI/LangGraph/Ollama 경로, 원본 이력·권한·timeout 및 최소 상담 UI를 사용자 확인 후 진행한다. 비동기 작업·취소/직렬화는5단계, 기억/RAG는6단계 이후다.
 
 ## 단계 보고 양식
 
@@ -57,4 +63,4 @@ JDK21·로컬 Docker Desktop을 준비하고 버전·의존성을 고정했으�
 - 도구: JDK21 컴파일·실행, Gradle8.14.3 Wrapper, Docker Desktop4.100.1/Engine29.9.3/Compose5.7.1 및 hello-world 통과. 기존 Ubuntu24.04/WSL2와 하드웨어 조회 완료. Docker 가상 디스크는 D 드라이브에 생성됐다.
 - 의존성: npm lock, Python prod/dev SHA256 lock, Gradle BOM/lock/verification metadata, 이미지8종 digest 및 CI Actions SHA를 고정하고 빌드·기동 검증했다.
 - 문서: 필수 14개와 실제 14개 일치, UTF-8·빈 파일·제목·코드 블록·로컬 상대 링크 자동 점검 통과(exit 0). 정책·상태 전이·삭제·scope·잠금 순서의 문서 교차 검토 완료. TEST_PLAN에 검증 범위를 기록했다.
-- 로컬 검증: frontend typecheck/build, backend build(단위 테스트 소스 없음), AI 테스트2개, 실제7서비스 health·포트·API·DB역할·pgvector·RedisJSON/검색·Neo4j·Flyway 재기동 중복 방지 통과. 원격 CI 실행 결과는 PR/TUT-2 참조. 회원·채팅·AI Agent 테스트는 해당 기능 미구현으로 미실행이다.
+- 로컬 검증: 초기1단계 이후 회원·인증과 일반 채팅 검증을 추가했다. 최신 단계별 실제 실행 결과는 TEST_PLAN과 PHASE_03_REPORT를 따른다. AI Agent·기억/RAG·부하·운영 복구 검증은 후속 단계다.

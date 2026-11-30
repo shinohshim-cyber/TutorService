@@ -103,3 +103,27 @@
 중간 JSX 닫는 태그·Origin 거절 오류 JSON·검증 클라이언트의 CSRF 갱신 순서 문제를 수정하고 해당 검증을 다시 통과했다. 실제 Spring/브라우저 흐름대로 변경 요청 직전 CSRF를 조회한다. JWT 키 교체는 JUnit에서 현재/이전 키 수락 및 제거 후 거절을 검증했으며 운영 배포의 실제 키 교체 실행을 의미하지 않는다.
 
 CI 필수 `build-and-integration`은 Java/프런트/AI 테스트, Compose 기동, 환경·마이그레이션 재실행 및 인증 API/Redis 장애 테스트를 실행한다. 실제 원격 결과는 PR Checks에 연결한다. Chrome 화면 검증은 로컬 수행이며 CI에서는 아직 Playwright를 실행하지 않는다. 통합 UI 전체 E2E는11단계다. WS 토큰 회수·메시지·AI·성능/운영 보안은 후속 단계다.
+
+## 3단계 실제 검증 기록
+
+2026-11-30, TUT-6/TUT-37~46. 실제 PostgreSQL·Redis·WebSocket과 가상 계정/대화만 사용했다. CI·최종 develop 병합 근거는 해당 Jira와 PR Checks에 연결한다.
+
+| 검증 | 결과 |
+| --- | --- |
+| Java21 Gradle build | PASS, JUnit6개(기존4개 + 메시지 정규화·바이트/제어문자·cursor 서명/방 격리2개), 실패0 |
+| frontend typecheck/production build | PASS, STOMP7.5.0 lock 및 Nginx 이미지 빌드 |
+| `python scripts/verify-auth.py` | PASS, 기존 전체 인증·관계·Redis 장애·로그 검사 및 인증 GET의 CSRF cookie 유지 회귀 |
+| `python scripts/verify-chat.py` | PASS, 아래10개 검증 그룹. 실제 REST/Streams/STOMP 전달 |
+| 방·메시지 동시성 | PASS, 동시 방 생성201/200 동일 방, 같은 키 동시 전송 원본1건, 다른 payload409, 타 방 reply404 |
+| Outbox 장애 | PASS, insert 실패 시 원본·순번 rollback/무전달, XADD 거절 후 원본 유지·재시도·알림1건, XACK 거절과 backend 재시작 후 pending 멱등 복구 |
+| 인가·읽음·복구 | PASS, sender 위조 거절/무시, 타인 구독·broker 목적지·잘못된 Origin/query/JWT 거절, 짧은 JWT 만료·로그아웃·탈퇴·관계 해제 연결 종료, cursor 변조/타 방 거절, 동시 읽음 단조·본인 제외 unread |
+| presence·알림·AI 경계 | PASS, 다중 연결/만료/담당 범위·알림 소유권·중복 방지, chat 전용 이벤트 및 AI DB 계정의 메시지 SELECT 거절, 테스트 식별자·본문·비밀번호·JWT 로그 미노출 |
+| Chrome headless 두 사용자 | PASS, 로그인→방 생성→실시간 양방향 대화→답변/읽음→새로고침→오프라인 누락 복구→프로필 변경, JS 런타임 오류0·Web Storage 미사용 |
+| 반응형 시각 검토 | PASS, 데스크톱1440px·모바일390px, 상단 버튼 줄바꿈·가로 넘침 없음·복구 후 오류 문구 해제 |
+| `python scripts/verify-environment.py` | PASS, 7서비스 healthy·비공개 포트·React/Spring/FastAPI·pgvector·DB 역할·Redis JSON/Query·Neo4j, Spring 재시작 후 Flyway1/2/3 각1건 유지 |
+
+10개 채팅 그룹은 방/참여자, 커밋 후 전달, 멱등/답변, 인증 STOMP SEND, 구독/handshake 거절, cursor/읽음, DB rollback, XADD 장애, XACK/restart, presence/회수/AI·로그 경계다. fixture 정리는 해당 UUID에 한정하고 ACL은 finally 원복했다.
+
+중간 검증에서 발견한 simple broker 구독 receipt 부재, 인증 GET의 CSRF cookie 삭제 경합, 오프라인 연결 갱신 예외, 모바일 버튼 넘침·복구 후 잔여 오류를 보완하고 해당 실제 프로토콜/인증/브라우저 테스트를 다시 통과했다. CSRF와 Origin 검증은 유지했다. 첫 Linux 의존성 다운로드 실패는 refresh-dependencies와 BuildKit Gradle cache로 복구했고 lock/SHA 검증을 해제하지 않았다.
+
+브라우저 검증은 로컬에서 수행했으며 필수 CI에는 재현 가능한 Java·frontend·Python·환경·인증·채팅 스크립트를 실행한다. 50명 부하·다중 Spring replica·운영 보관/백업·전체 접근성은 미실행이며 완료로 계산하지 않는다. AI Agent·기억/RAG는 이번 단계의 구현·검증 대상이 아니다.

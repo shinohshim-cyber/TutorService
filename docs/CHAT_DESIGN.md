@@ -2,6 +2,8 @@
 
 일반 채팅 모듈은 학생·선생님 1:1 대화만 담당한다. AI 세션·Agent state·추출 작업과 테이블 및 이벤트 유형을 공유하지 않는다.
 
+3단계의 구체 저장 구조·Streams/WS 제약·잠금 순서·검증 계약은 [CHAT_IMPLEMENTATION](CHAT_IMPLEMENTATION.md)을 따른다. 현재 단일 Spring replica 전용이며 다중 replica 전달은 이후 운영 설계다.
+
 ## 방 생성과 접근
 
 활성 teacher_student_relation을 확인한 당사자만 방을 생성한다. 같은 활성 참여자 쌍의 방 생성 경합은 DB unique 제약으로 수렴한다. GET/POST/읽음·답변 연결/WS SEND/SUBSCRIBE/fanout에서 현재 관계와 방 참여를 확인한다. 관계 해제 시 신규 접근을 차단하고 기존 WS 연결의 권한도 회수한다. 해제 후 과거 대화 열람 허용은 별도 정책이 확정될 때까지 거절한다.
@@ -12,7 +14,7 @@
 2. 방 행 잠금 아래 roomSeq를 할당한다. `(roomId,senderId,clientMessageId)`와 requestHash로 중복·충돌을 판별한다.
 3. 메시지와 Outbox 이벤트를 하나의 DB 트랜잭션으로 저장한다. 커밋 실패 시 발행하지 않는다.
 4. Relay가 이벤트를 발행한다. 발행 후 장애·중복 이벤트는 eventId/messageId로 소비·클라이언트에서 중복 제거한다.
-5. 수신자의 현재 권한을 확인해 user queue로 전달하고, 오프라인이면 notifications 원본을 남긴다. 푸시 연결 여부가 DB 저장 성공 여부에 영향을 주지 않는다.
+5. 수신자의 현재 권한을 확인해 user queue로 전달한다. notifications 원본은 온라인 여부와 무관하게 메시지·Outbox와 같은 DB 트랜잭션에서 이미 남긴다. 푸시 연결 여부가 DB 저장 성공 여부에 영향을 주지 않는다.
 
 클라이언트는 전송 중·확정·실패를 구분한다. 재시도 시 같은 clientMessageId를 사용한다. 송신자도 서버가 반환한 정규 메시지로 optimistic UI를 치환한다. 네트워크 단절 후 재전송에도 원본은 1건이어야 한다.
 
