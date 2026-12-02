@@ -1,5 +1,7 @@
 # Context Engineering
 
+7단계 실제 구현 계약은 [CONTEXT_IMPLEMENTATION](CONTEXT_IMPLEMENTATION.md)을 따른다. 고정 모델의 UTF-8/framing 보수 추정과 실제 usage 검증, 추출형 extractive-v1 요약, 최대10개 저장/현재 질문 포함10개 이하 입력, 압축 수락 이벤트/추출 예약과 세대 기반 문맥 무효화를 구현한다. 아래 장기 기억/RAG·도구·semantic 요약은 후속 확장 목표다.
+
 초기 정책은 누적 대화 토큰 약 4,000에서 압축, 최근 메시지 최대 10개 유지다. 모델 context 한도·한국어 tokenization·실제 실행 num_ctx가 우선이며 4,000을 모든 모델의 안전 한도로 가정하지 않는다.
 
 ## 구성 순서와 예산

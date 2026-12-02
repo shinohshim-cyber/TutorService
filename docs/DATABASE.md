@@ -1,5 +1,7 @@
 # 데이터베이스 설계
 
+7단계 V8은 ai_context_events(압축/정정/fallback/reset·출처 범위/refs/hash·revision·추정 사용량·valid)와 ai_extraction_reservations(RESERVED/INVALIDATED)를 추가한다. 승인 head config.context_meta의 서버 생성 메타데이터를 답변 수락 트랜잭션에서만 기록한다. 추출 예약은8단계 실제 추출 완료가 아니다. 세션 삭제/문맥 reset/명시 정정은 이전 이벤트와 예약을 무효화한다. checkpoint_guard는 잠금/권한을 유지하고 서버 jobSeq를 반환한다. V1~7은 수정하지 않는다.
+
 6단계 V6은 ai_context_heads(session PK/세대/config/최종 완료/절대 만료), ai_checkpoint_candidates(job PK/attempt/fence/config/answer hash)를 추가한다. V7은 원본 정리와 별개인 ai_checkpoint_cleanup ledger 및 조건부 완료 함수를 추가한다. 답변 수락과 head 승격은 같은 트랜잭션이며 terminal 후보와 삭제 head는 DB에서 정리한다. tutor_ai에는 원본 SELECT/업무 UPDATE 대신 검색 경로를 고정한 checkpoint_scope/guard/stage/sessions/swept SECURITY DEFINER 함수의 EXECUTE만 부여하고 PUBLIC 권한을 회수한다. 함수가 사용자→session→job을 잠그고 세대·lease·worker·tombstone을 재검사한다. 실제 열/검증은 [SHORT_MEMORY_DESIGN](SHORT_MEMORY_DESIGN.md)을 따른다. 아래 장기 기억/RAG 등은 후속 목표다.
 
 V5는 aichat.ai_jobs, ai_tombstones, ai_cleanup, ai_dead_letters와 세션 generation/next_job_seq/active_job, AI Outbox 전달 상태/lease를 추가한다. V4 원본은 보존하고 기존 Outbox는 DELIVERED로 전진 처리하여 과거 질문이 재실행되지 않도록 한다. 새 job.id는 turn.id와1:1, (session_id,seq) UNIQUE이고 answer_id는 원본 삭제 시 SET NULL이다. 세션 행이 thread의 active job·단조 fence를 소유한다. terminal/삭제/재시도와 결과는 같은 행 잠금 순서로 처리하며 실제 시간 비교는 clock_timestamp()를 사용한다. 삭제 원본은 cleanup에서 정리하되 tombstone/terminal ID는 재실행 방지용으로 보존한다. 상세 계약은 [AI_ASYNC_DESIGN](AI_ASYNC_DESIGN.md)이다.

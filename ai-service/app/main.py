@@ -13,6 +13,7 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.exc import SQLAlchemyError
 from app.tutor import Tutor, TutorInput, service_auth, ModelSettings
 from app.memory import ShortMemory, MemoryRequest
+from app.context import ContextLimit
 
 
 class Settings(ModelSettings):
@@ -43,6 +44,11 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(title="TutorService internal AI service", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
+
+
+@app.exception_handler(ContextLimit)
+async def context_limit(request: Request,error: ContextLimit):
+    return JSONResponse(status_code=413,content={'detail':'Context limit'})
 
 
 @app.exception_handler(RequestValidationError)

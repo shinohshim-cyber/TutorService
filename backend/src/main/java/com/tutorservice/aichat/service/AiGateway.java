@@ -41,6 +41,7 @@ public class AiGateway {
             var request=HttpRequest.newBuilder(URI.create(base+"/internal/v1/ai/memory/"+job+(save?"/save":"/load"))).timeout(Duration.ofSeconds(12)).header("Content-Type","application/json").header("Authorization","Bearer "+jwt.serialize()).POST(HttpRequest.BodyPublishers.ofString(body)).build();
             var response=client.send(request,HttpResponse.BodyHandlers.ofString());
             if(response.statusCode()==409)throw new ApiException(409,"CHECKPOINT_CONFLICT","작업의 현재 상태를 확인해 주세요.");
+            if(response.statusCode()==413)throw new ApiException(413,"CONTEXT_LIMIT","질문이 너무 깁니다. 나누어 입력해 주세요.");
             if(response.statusCode()!=200||response.body().length()>16000)throw ApiException.unavailable();
             return json.readValue(response.body(),Map.class);
         } catch(ApiException e){throw e;} catch(InterruptedException e){Thread.currentThread().interrupt();throw ApiException.unavailable();} catch(Exception e){throw ApiException.unavailable();}

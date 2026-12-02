@@ -193,3 +193,22 @@ CI 필수 `build-and-integration`은 Java/프런트/AI 테스트, Compose 기동
 시간 검증은 소유 UUID의 DB 완료/만료 시각만 이동했고24시간을 실제 대기한 부하 시험은 아니다. token 생성 중간 복구 대신 승인된 대화 state를 새 attempt에서 사용한다. 초기 state는 기존 최대2문답/600 UTF-8바이트이며7단계 요약·최근10개·압축/RAG를 완료한 것으로 해석하지 않는다.
 
 중간 실패는 통과로 세지 않았다. SQLAlchemy asyncio greenlet 누락, subgraph 예약 namespace 사용, 내부 HTTP 프로토콜과 checkpoint Redis 연결 대기 문제를 수정하고 실제 재시작·장애 경로를 재실행했다. 이미 적용한 V6을 수정하지 않고 별도 Redis 정리 ledger를 V7로 추가했다. 전체 백업/재해 복구·운영 부하/다중 Spring·키 교체는 후속 검증이다. 원격 필수 CI는 기존 frontend/인증/일반 채팅과 본 기억 검증을 함께 수행한다.
+
+## 7단계 실제 검증 기록
+
+2026-12-02, TUT-10/TUT-68~72. [CONTEXT_IMPLEMENTATION](CONTEXT_IMPLEMENTATION.md)과 [PHASE_07_REPORT](PHASE_07_REPORT.md)의 범위다. 원격 필수 CI·최종 병합 근거는 PR/Jira에 연결한 뒤 완료 처리한다.
+
+| 검증 | 실제 결과 |
+| --- | --- |
+| Java21 Gradle build/JUnit | PASS,9개 실패0.1,600 UTF-8바이트/한글 경계·명시 정정 접두사 검증 |
+| Python pytest | PASS,38개. 기존20개+보수 추정/한국어·이모지·작은 profile/4,000 기준·출력/thinking/여유·10개/완전한 쌍·출처/revision/목표/정정/미해결·AI 추론 우선 차단·summary 실패·usage 초과·비절단 요청·미지원 tool 거절 |
+| verify-context.py | PASS, 실제5그룹. 후보 비공개/Outbox 실패 rollback·이벤트/예약 멱등·최근 window와 목표/미해결 요약·정정/reset/학생 범위/원본 보존·result/reset barrier·직접 stale writer·삭제/긴 인용 fallback·actual worker usage overrun |
+| 정정 실패/취소 | PASS, 접수 시 세대/head/예약 무효화, 정정 답변을 취소한 뒤 새 질문에서도 이전 history/summary 빈 상태 유지 |
+| 기존 회귀 | PASS, verify-ai.py9그룹 및 verify-memory.py8그룹. 저장/취소/삭제·XADD/PEL/SIGKILL/XACK·로그·TTL/active pin·재시작/Redis 장애·최소 DB 권한 |
+| 실제 Ollama | PASS, gemma4:e2b 고정 digest·context_length 확인·실제 num_ctx4096/생성256/thinking=false. 한국어 분수 풀이3/4·334바이트/승인 head 저장.41.5초/attempt1, 실제 prompt153/출력132·추정697≤입력 budget2560. CPU 표본1개이며 p95/SLA/학습효과 검증 아님 |
+| 환경 | PASS,8서비스 healthy/비공개 포트·DB 역할/pgvector·Redis JSON/Query·Neo4j·Spring 재시작 Flyway1~8 각1건 |
+| 소스·문서 | PASS,176소스파일에 실제 비밀정보10개 원문 없음·Markdown29개 UTF-8/코드블록/상대 링크·diff check·가상 브라우저 자격정보 제거 |
+
+검증은 소유 UUID의 trigger/작업/상태와 private 프로토콜 fixture만 사용하고 finally에서 모델/worker/AI 서비스·소유 key·가상 계정을 정리한다. 볼륨 삭제·전체 Redis 초기화는 수행하지 않았다. 공급자 usage 초과 조각은 임시 preview로 끝나며 원본/승인 head에 저장되지 않는다.
+
+요약은 추출형/원문 인용이며 semantic 재작성·장기 기억 추출 완료가 아니다. 예약은 RESERVED 상태이고 원본 source 검증/유형별 보관·epoch/suppression은8단계다. RAG/도구의 실제 budget 통합·신규 모델/운영 부하/다중 Spring·전체 백업 복구는 후속 검증이다. CI는 기존 frontend·인증/일반 채팅과 본 context 검증을 모두 실행한다.

@@ -61,6 +61,7 @@ public class AiJobRepository {
     }
     public void previewed(UUID id,long seq) {db.update("UPDATE aichat.ai_jobs SET preview_seq=? WHERE id=?",seq,id);}
     public void markDeleting(UUID session,Map<String,Object> s) {
+        invalidateContextEvents(session);
         db.update("UPDATE aichat.ai_context_heads SET config=NULL WHERE session_id=?",session);
         db.update("INSERT INTO aichat.ai_checkpoint_cleanup(session_id,generation) VALUES (?,?) ON CONFLICT DO NOTHING",session,((Number)s.get("generation")).longValue()+1);
         db.update("UPDATE aichat.ai_sessions SET status='DELETING',generation=generation+1,fence=fence+1,active_job=NULL,active_turn=NULL,lease_until=NULL WHERE id=?",session);
@@ -86,6 +87,25 @@ public class AiJobRepository {
         if(checkpoint==null) return;
         int updated=db.update("UPDATE aichat.ai_context_heads h SET config=c.config,generation=? FROM aichat.ai_checkpoint_candidates c WHERE h.session_id=? AND c.job_id=? AND c.attempt=? AND c.fence=? AND c.answer_hash=? AND c.config->'configurable'->>'checkpoint_id'=?",job.generation(),job.sessionId(),job.id(),job.attempt(),job.fence(),hash,checkpoint);
         if(updated!=1) throw new ApiException(409,"CHECKPOINT_CONFLICT","작업의 현재 상태를 확인해 주세요.");
+        if(Boolean.TRUE.equals(db.queryForObject("SELECT coalesce((config->'context_meta'->>'corrected')::boolean,false) FROM aichat.ai_context_heads WHERE session_id=?",Boolean.class,job.sessionId()))) invalidateContextEvents(job.sessionId());
+        for(String kind:List.of("COMPRESSED","CORRECTED","FALLBACK")) {
+            String flag=switch(kind){case "COMPRESSED"->"compressed";case "CORRECTED"->"corrected";default->"fallback";};
+            UUID event=UUID.randomUUID();
+            int inserted=db.update("INSERT INTO aichat.ai_context_events(id,session_id,job_id,generation,kind,revision,source_from,source_to,summary_hash,lineage_hash,source_refs,estimated_before,estimated_after) SELECT ?,session_id,?,?,?,(config->'context_meta'->>'revision')::bigint,(config->'context_meta'->>'sourceFrom')::bigint,(config->'context_meta'->>'sourceTo')::bigint,config->'context_meta'->>'summaryHash',config->'context_meta'->>'lineageHash',config->'context_meta'->'sourceRefs',(config->'context_meta'->>'before')::integer,(config->'context_meta'->>'after')::integer FROM aichat.ai_context_heads WHERE session_id=? AND coalesce((config->'context_meta'->>?)::boolean,false) ON CONFLICT DO NOTHING",event,job.id(),job.generation(),kind,job.sessionId(),flag);
+            if(inserted==1&&kind.equals("COMPRESSED"))db.update("INSERT INTO aichat.ai_extraction_reservations(id,event_id,session_id,generation,source_from,source_to) SELECT ?,id,session_id,generation,source_from,source_to FROM aichat.ai_context_events WHERE id=?",UUID.randomUUID(),event);
+        }
+    }
+    public void invalidateContextEvents(UUID session) {
+        db.update("UPDATE aichat.ai_context_events SET valid=false WHERE session_id=?",session);
+        db.update("UPDATE aichat.ai_extraction_reservations SET status='INVALIDATED' WHERE session_id=?",session);
+    }
+    public void resetContext(UUID session,Map<String,Object> s) {
+        long generation=((Number)s.get("generation")).longValue()+1;
+        db.update("UPDATE aichat.ai_sessions SET generation=?,fence=fence+1,active_job=NULL,active_turn=NULL,lease_until=NULL WHERE id=?",generation,session);
+        for(var job:db.query("SELECT * FROM aichat.ai_jobs WHERE session_id=? ORDER BY seq FOR UPDATE",JOB,session)) if(!job.terminal())terminal(job,"CANCELLED","CONTEXT_INVALIDATED");
+        db.update("INSERT INTO aichat.ai_context_heads(session_id,generation) VALUES (?,?) ON CONFLICT(session_id) DO UPDATE SET generation=EXCLUDED.generation,config=NULL",session,generation);
+        invalidateContextEvents(session);
+        db.update("INSERT INTO aichat.ai_context_events(id,session_id,generation,kind,revision,source_from,source_to) VALUES (?,?,?,'RESET',?,0,0)",UUID.randomUUID(),session,generation,((Number)s.get("next_job_seq")).longValue());
     }
     public void deadLetterPublished(UUID id) {db.update("UPDATE aichat.ai_dead_letters SET published_at=clock_timestamp() WHERE job_id=?",id);}
 }

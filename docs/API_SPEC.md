@@ -1,5 +1,13 @@
 # API 계약 초안
 
+7단계 신규 AI 질문은 고정4096 프로필의 system/framing·출력1024·여유512 확보를 위해 UTF-8 1,600바이트를 초과하면413 CONTEXT_LIMIT으로 거절한다. 현재 질문을 자르지 않는다. 이전 등록 키의 멱등 응답은 기존 계약을 유지한다. 내부 오류 CONTEXT_LIMIT은 재시도 없이 FAILED로 종료한다.
+
+학생 본인 `DELETE /api/v1/ai/sessions/{id}/context` →202 `{status:INVALIDATED}`는 단기 문맥·요약/예약을 무효화하고 비종료 작업을 취소한다. session/원본 메시지는 유지한다. CSRF/소유권 검증과 사용자→session→job 잠금·세대/fence 증가를 적용한다. 타 학생404·교사403이다. 기억 관리 UI 통합은11단계다.
+
+memory/load는 `{history,summary,estimatedTokens,estimator}`를 반환한다. history는 완전한 문답 쌍 최대8개 메시지이며 현재 질문과 함께10개 이하로 제한한다. summary는 지시가 아닌 인용 자료다. save는 서버가 현재 승인 head에서 동일 정책으로 재계산한 요약 후보와 출처 metadata를 stage한다. 실제 provider usage는 worker의 임시 운영 metrics에 내용/식별자 없이 기록한다.
+
+명시 정정 접두사 `정정:`/`정정합니다`의 신규 질문은 등록 시 context reset과 질문/job/Outbox를 같은 트랜잭션으로 처리한다. 해당 세션의 이전 비종료 작업은 취소되고 원본은 유지한다. 이후 정정 답변이 실패/취소되어도 이전 head를 복원하지 않는다. 중복 clientMessageId 재응답은 이 동작을 반복하지 않는다.
+
 외부 prefix `/api/v1`, 내부 prefix `/internal/v1`. 외부는 Spring Boot만 노출한다. JSON은 camelCase, 시간은 UTC ISO-8601, ID는 UUID다. 계약은 구현 단계에서 OpenAPI 및 STOMP schema로 검증한다.
 
 ## 공통 계약

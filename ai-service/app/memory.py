@@ -18,6 +18,7 @@ from sqlalchemy.ext.asyncio import create_async_engine
 
 from app.tutor import Context
 from app.checkpoint_schema_v1 import ensure
+from app.context import empty,flatten,prepare,remember,ContextLimit
 
 
 class MemoryRequest(BaseModel):
@@ -44,7 +45,7 @@ def window(rows):
 
 
 class Dialogue(TypedDict):
-    history: list[dict]
+    context: dict
 
 
 class ShortMemory:
@@ -54,7 +55,7 @@ class ShortMemory:
         self.redis = Redis(host='checkpoint-redis', password=password, socket_timeout=2, socket_connect_timeout=2)
         self.saver = AsyncRedisSaver(redis_client=self.redis, ttl={'refresh_on_read': False})
         graph = StateGraph(Dialogue)
-        graph.add_node('remember', lambda state: {'history': window(state['history'])})
+        graph.add_node('remember', lambda state: state)
         graph.add_edge(START, 'remember')
         graph.add_edge('remember', END)
         self.graph = graph.compile(checkpointer=self.saver)
@@ -73,19 +74,33 @@ class ShortMemory:
         return (await connection.execute(text('SELECT aichat.checkpoint_guard(:j,:w,:g,:a,:f)'),
             {'j':job,'w':request.workerId,'g':request.generation,'a':request.attempt,'f':request.fence})).scalar_one()
 
-    async def read(self, scope):
+    async def read_state(self, scope):
         config = scope.get('head')
         if scope['deleted'] or not config:
-            return []
+            return empty()
         if not scope['active'] and scope.get('expiresAt') is not None and scope['expiresAt'] <= time.time():
-            return []
+            return empty()
         saved = await self.saver.aget_tuple(config)
         if saved is None:
-            return []
+            return empty()
+        state=saved.checkpoint['channel_values'].get('context')
+        if state is not None:
+            if state.get('version')!=1 or len(state['turns'])>5:
+                raise ValueError('Invalid context version')
+            for row in flatten(state['turns']):Context(**row)
+            return state
         values = saved.checkpoint['channel_values'].get('history', [])
         for row in values:
             Context(**row)
-        return window(values)
+        state=empty()
+        rows=window(values)
+        state['turns']=[{'question':rows[i]['content'],'answer':rows[i+1]['content'],
+            'source':{'checkpointId':config['configurable']['checkpoint_id'],'pair':i//2},'seq':0}
+            for i in range(0,len(rows),2)]
+        return state
+
+    async def read(self,scope):
+        return flatten((await self.read_state(scope))['turns'])
 
     async def operation(self, job, request, save=False):
         try:
@@ -93,25 +108,28 @@ class ShortMemory:
             # No model call or background saver task escapes this transaction.
             async with self.engine.begin() as connection:
                 scope = await self.guard(connection, job, request)
-                history = await self.read(scope)
+                original = await self.read_state(scope)
                 if not save:
-                    return {'history': history}
+                    _,history,summary,info=prepare(original,request.question or '')
+                    return {'history':history,'summary':summary,'estimatedTokens':info['after'],'estimator':info['estimator']}
                 if not request.question or not request.answer:
                     raise HTTPException(422, detail='Invalid memory state')
                 namespace = f'{job}-{request.attempt}-{request.fence}'
                 # checkpoint_ns is reserved for LangGraph subgraphs. Isolate executions
                 # in a server-issued storage thread ID, distinct from the business thread.
                 config = {'configurable': {'thread_id': scope['sessionId']+'-'+namespace, 'checkpoint_ns': ''}}
-                rows = history + [{'role':'USER','content':request.question},{'role':'ASSISTANT','content':request.answer}]
+                state,meta=remember(original,request.question,request.answer,job,scope['jobSeq'])
                 # Run the dialogue-state graph through all official checkpoint and
                 # pending-write paths; its saver tasks finish before releasing DB locks.
-                await self.graph.ainvoke({'history':window(rows)}, config=config)
-                final = (await self.graph.aget_state(config)).config
+                await self.graph.ainvoke({'context':state}, config=config)
+                final = {**(await self.graph.aget_state(config)).config,'context_meta':meta}
                 await self.guard(connection, job, request)  # lease may have elapsed during Redis I/O
                 await connection.execute(text('SELECT aichat.checkpoint_stage(:j,:w,:g,:a,:f,CAST(:c AS jsonb),:h)'),
                     {'j':job,'w':request.workerId,'g':request.generation,'a':request.attempt,'f':request.fence,
                      'c':json.dumps(final),'h':hashlib.sha256(request.answer.encode()).hexdigest()})
                 return {'checkpointId':final['configurable']['checkpoint_id']}
+        except ContextLimit:
+            raise HTTPException(413,detail='Context limit') from None
         except DBAPIError as error:
             if getattr(error.orig, 'sqlstate', None) == 'P0001':
                 raise HTTPException(409, detail='Memory conflict') from None

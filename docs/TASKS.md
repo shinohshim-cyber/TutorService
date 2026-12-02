@@ -1,6 +1,6 @@
 # 단계별 구현 계획 및 현재 상태
 
-2026-12-02 기준: 1~4단계에 이어 5단계 비동기 [PR #6](https://github.com/shinohshim-cyber/TutorService/pull/6)를 develop에 병합했다(1f6515a). 사용자가 승인한 **6단계 AI 단기 기억 WBS06.01~06.05(TUT-63~67)**을 `feature/TUT-63-redis-short-memory`에서 구현·검증한다. 에픽은 [TUT-9](https://gad03302.atlassian.net/browse/TUT-9)이다. 필수 CI·develop 병합 후 완료 처리하며 Context Engineering·장기 기억/RAG는 후속 단계다.
+2026-12-02 기준: 1~5단계에 이어 6단계 단기 기억 [PR #7](https://github.com/shinohshim-cyber/TutorService/pull/7)를 develop에 병합했다(7e0e29e). 사용자가 승인한 **7단계 Context Engineering WBS07.01~07.05(TUT-68~72)**을 `feature/TUT-68-context-engineering`에서 구현·검증한다. 에픽은 [TUT-10](https://gad03302.atlassian.net/browse/TUT-10)이다. 필수 CI·develop 병합 후 완료 처리하며 장기 기억 추출 실행/RAG는 후속 단계다.
 
 별도 협업 설정 작업은 [TUT-1](https://gad03302.atlassian.net/browse/TUT-1)에서 관리한다. GitHub 기본 브랜치 develop 및 보호 ruleset을 확인했으며 1인 개발에 맞게 필수 타인 승인 0명, PR 경유·리뷰 대화 해결·강제 push/삭제 차단을 적용했다. Jira 흐름은 `할 일 → 진행 중 → 체크 → 완료`이며 CONTRIBUTING.md와 PR 템플릿으로 작업·검증·병합 절차를 정의한다. 이 협업 설정은 애플리케이션 1단계 완료를 의미하지 않는다.
 
@@ -62,6 +62,8 @@ JDK21·로컬 Docker Desktop을 준비하고 버전·의존성을 고정했으�
 다음은6단계 단기 기억이다. LangGraph Redis Checkpointer, 실행 namespace와 accepted head, 완료+24h TTL/활성 pin·정리, 오래된 writer와 삭제 후 재생성 차단을 사용자 확인 후 진행한다. Context Engineering은7단계, 장기 기억/RAG는8~10단계다.
 
 ## 단계 보고 양식
+
+7단계는 [CONTEXT_IMPLEMENTATION](CONTEXT_IMPLEMENTATION.md)에 따라 구현하며 [PHASE_07_REPORT](PHASE_07_REPORT.md)/TEST_PLAN에 실제 예산·압축·원자성·무효화/실패·모델/회귀를 기록한다. 다음8단계 장기 기억의 실제 추출/epoch/suppression·보관/삭제 전파는 사용자 확인 후 진행한다.
 
 6단계는 [SHORT_MEMORY_DESIGN](SHORT_MEMORY_DESIGN.md)에 따라 구현하고 [PHASE_06_REPORT](PHASE_06_REPORT.md)와 TEST_PLAN에 실제 결과를 기록한다. 승인 head·실행 격리·24h/active pin·취소/삭제·복원·직접 stale saver와 경합을 검증한다. 다음7단계 Context Engineering은 사용자 확인 후 진행한다.
 
