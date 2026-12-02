@@ -21,7 +21,8 @@ def main():
     student,other=auth.Client(),auth.Client();original=list(env.COMPOSE)
     override=ROOT/'outputs/context-verification/compose.stub.yml';changed=False
     fault='context_fixture_'+uuid.uuid4().hex
-    try:
+    try:        env.command('stop','memory-worker')
+
         env.command('stop','ai-worker')
         email=auth.email('context');auth.signup(student,email);student.login(email)
         oe=auth.email('context-other');auth.signup(other,oe);other.login(oe)
@@ -123,6 +124,9 @@ def main():
         env.COMPOSE[:]=original
         env.command('up','-d','--no-deps','--wait','--wait-timeout','120','ai-worker')
         if changed:env.command('up','-d','--no-deps','--force-recreate','--wait','--wait-timeout','120','ai-service');override.unlink(missing_ok=True)
+
+
+        env.command('up','-d','--no-deps','--wait','--wait-timeout','120','memory-worker')
 
 
 if __name__=='__main__':main()

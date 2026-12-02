@@ -20,6 +20,7 @@ $settings = @(
     ('AUTH_REFRESH_HMAC_KEY=' + (New-LocalSecret))
     ('AI_SERVICE_JWT_KEY=' + (New-LocalSecret))
     ('AI_WORKER_JWT_KEY=' + (New-LocalSecret))
+    ('AI_MEMORY_WORKER_JWT_KEY=' + (New-LocalSecret))
 )
 if (Test-Path -LiteralPath $environmentFile) {
     $existing = [IO.File]::ReadAllLines($environmentFile)

@@ -80,7 +80,8 @@ def main():
     override=ROOT/'outputs/ai-async-verification/compose.stub.yml'
     original=list(env.COMPOSE);changed=False;xadd_blocked=False;xack_blocked=False
     fault='job_fixture_'+uuid.uuid4().hex
-    try:
+    try:        env.command('stop','memory-worker')
+
         email=auth.email('jobs');profile=auth.signup(student,email);student.login(email);twin.login(email)
         other_email=auth.email('other');auth.signup(other,other_email);other.login(other_email)
         te=auth.email('teacher');auth.signup(teacher,te,requestedRole='TEACHER',teacherInvitationToken=auth.invitation(te));teacher.login(te)
@@ -272,5 +273,8 @@ def main():
         env.command('up','-d','--no-deps','--wait','--wait-timeout','120','ai-worker')
         if changed:
             env.command('up','-d','--no-deps','--force-recreate','--wait','--wait-timeout','120','ai-service');override.unlink(missing_ok=True)
+
+        env.command('up','-d','--no-deps','--wait','--wait-timeout','120','memory-worker')
+
 
 if __name__=='__main__':main()

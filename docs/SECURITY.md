@@ -1,5 +1,7 @@
 # 보안 및 개인정보 설계
 
+8단계 memory-worker의 AI_MEMORY_WORKER_JWT_KEY는 기존 생성 worker/FastAPI 키와 분리한다. JWT issuer=tutor-memory-worker, subject=memory-worker, audience=tutor-spring, scope=memory:worker, 유효30초와 bodyHash를 검증한다. worker는 DB/Redis 자격이 없고 내부 네트워크에서 Spring을 통해 검증된 원문4개씩 받는다. FastAPI tutor_ai는 memory 테이블 SELECT 권한이 없다. 학생 CRUD는 인증 주체/revision으로 제한하고 수정/삭제는 모든 세션 epoch/head/실행을 무효화한다. 저장·체크포인트 관문에서 만료/정정·유효 출처를 다시 확인한다. 민감정보 source 제외·비밀/연락/건강/성격 필터는 보수적 규칙이며 완전한 개인정보 판별기를 보장하지 않는다. 실제 학생 자료 운영 전12단계 정책/보안 검증을 수행한다.
+
 7단계 summary는 출처 있는 인용 데이터로만 전달하고 고정 system 규칙에 합치지 않는다. 추출형 요약이 새로운 개인정보/사실을 만들지 않도록 원문 인용·길이·lineage를 제한한다. 본인 context reset과 세션 삭제는 세대/fence·이벤트/예약을 무효화한다. 실제 usage가 보수 추정/예산을 넘으면 답변/head 수락을 차단한다. NoTruncationTransport는 고정 Ollama client 요청에 truncate=false/shift=false를 전달한다. 요약/질문/토큰은 로그에 기록하지 않으며 운영 metrics는 수치만 저장한다.
 
 6단계 단기 기억은 [SHORT_MEMORY_DESIGN](SHORT_MEMORY_DESIGN.md)에 정의한다. worker에 checkpoint Redis/DB 자격을 주지 않는다. 별도 tutor:memory scope의 본문 hash JWT와 실행 worker/attempt/fence/세대·활성 계정·lease를 검사한다. FastAPI는 DB 행 잠금을 보유한 짧은 Redis 작업만 수행한다. 제한 SECURITY DEFINER 함수는 search_path 고정/PUBLIC EXECUTE 회수, tutor_ai에 원본/업무 테이블 직접 권한 없음이 원칙이다. 삭제 DB tombstone이 Redis 복원보다 우선한다.

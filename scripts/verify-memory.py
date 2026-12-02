@@ -73,7 +73,8 @@ def claim(student,session,question='가상 질문'):
 
 def main():
     c=auth.Client();blocked=False
-    try:
+    try:        env.command('stop','memory-worker')
+
         env.command('stop','ai-worker')
         email=auth.email('memory');auth.signup(c,email);c.login(email);twin=auth.Client();twin.login(email)
         s=j.session(c);job,e=claim(c,s)
@@ -188,6 +189,9 @@ def main():
             ids="'"+"','".join(auth.USER_IDS)+"'"
             env.sql('DELETE FROM identity.account_deletions WHERE user_id IN ('+ids+'); DELETE FROM identity.users WHERE id IN ('+ids+')')
         env.command('up','-d','--no-deps','--wait','--wait-timeout','120','ai-worker')
+
+
+        env.command('up','-d','--no-deps','--wait','--wait-timeout','120','memory-worker')
 
 
 if __name__=='__main__':main()

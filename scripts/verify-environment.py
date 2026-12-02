@@ -48,16 +48,16 @@ def main() -> None:
     rows = [json.loads(line) for line in command("ps", "--format", "json").splitlines() if line]
     if len(rows) == 1 and isinstance(rows[0], list):
         rows = rows[0]
-    expected_services = {"postgres", "redis", "checkpoint-redis", "neo4j", "backend", "ai-service", "ai-worker", "frontend"}
+    expected_services = {"postgres", "redis", "checkpoint-redis", "neo4j", "backend", "ai-service", "ai-worker", "memory-worker", "frontend"}
     assert {row["Service"] for row in rows} == expected_services, "Missing Compose service"
     assert all(row["State"] == "running" and row["Health"] == "healthy" for row in rows), "Unhealthy service"
-    for service in ["postgres", "redis", "checkpoint-redis", "neo4j", "ai-service", "ai-worker"]:
+    for service in ["postgres", "redis", "checkpoint-redis", "neo4j", "ai-service", "ai-worker", "memory-worker"]:
         container_id = command("ps", "-q", service)
         result = subprocess.run([DOCKER, "inspect", "--format", "{{json .NetworkSettings.Ports}}", container_id],
                                 capture_output=True, text=True, check=True, timeout=30)
         bindings = json.loads(result.stdout) or {}
         assert all(not binding for binding in bindings.values()), f"Unexpected published port: {service}"
-    print("PASS: eight healthy services; database and AI ports remain private")
+    print("PASS: nine healthy services; database and AI ports remain private")
 
     check_http("http://127.0.0.1:18080/actuator/health", {"status": "UP"})
     check_http("http://127.0.0.1:5173/api/v1/system/status", {"service": "TutorService", "status": "UP"})
@@ -69,7 +69,7 @@ def main() -> None:
     print("PASS: React gateway, Spring API and internal FastAPI readiness")
 
     assert sql("SELECT extversion FROM pg_extension WHERE extname='vector'") == "0.8.7", "pgvector version"
-    assert sql("SELECT string_agg(version, ',' ORDER BY installed_rank) FROM public.flyway_schema_history WHERE success") == "1,2,3,4,5,6,7,8", "Expected Flyway migrations missing"
+    assert sql("SELECT string_agg(version, ',' ORDER BY installed_rank) FROM public.flyway_schema_history WHERE success") == "1,2,3,4,5,6,7,8,9", "Expected Flyway migrations missing"
     assert sql("SELECT count(*) FROM pg_namespace WHERE nspname IN ('common','identity','chat','aichat','memory','rag')") == "6"
     assert sql("SELECT rolsuper FROM pg_roles WHERE rolname='tutor_app'") == "f", "App has superuser rights"
     assert sql("SELECT rolsuper FROM pg_roles WHERE rolname='tutor_ai'") == "f", "AI has superuser rights"
@@ -101,9 +101,9 @@ def main() -> None:
     if not args.skip_restart:
         command("restart", "backend")
         command("up", "-d", "--wait", "--wait-timeout", "180", "backend")
-        assert sql("SELECT string_agg(version, ',' ORDER BY installed_rank) FROM public.flyway_schema_history WHERE success") == "1,2,3,4,5,6,7,8", "Migration was duplicated"
+        assert sql("SELECT string_agg(version, ',' ORDER BY installed_rank) FROM public.flyway_schema_history WHERE success") == "1,2,3,4,5,6,7,8,9", "Migration was duplicated"
         check_http("http://127.0.0.1:18080/actuator/health", {"status": "UP"})
-        print("PASS: Spring restart preserves exactly the eight Flyway migrations")
+        print("PASS: Spring restart preserves exactly the nine Flyway migrations")
 
 
 if __name__ == "__main__":

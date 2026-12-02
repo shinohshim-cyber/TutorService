@@ -1,6 +1,6 @@
 # 단계별 구현 계획 및 현재 상태
 
-2026-12-02 기준: 1~5단계에 이어 6단계 단기 기억 [PR #7](https://github.com/shinohshim-cyber/TutorService/pull/7)를 develop에 병합했다(7e0e29e). 사용자가 승인한 **7단계 Context Engineering WBS07.01~07.05(TUT-68~72)**을 `feature/TUT-68-context-engineering`에서 구현·검증한다. 에픽은 [TUT-10](https://gad03302.atlassian.net/browse/TUT-10)이다. 필수 CI·develop 병합 후 완료 처리하며 장기 기억 추출 실행/RAG는 후속 단계다.
+2026-12-02 기준: 7단계 Context Engineering [PR #8](https://github.com/shinohshim-cyber/TutorService/pull/8)를 develop에 병합했다(4b2a581). 사용자가 승인한 **8단계 AI 장기 기억 WBS08.01~08.07(TUT-73~79)**을 `feature/TUT-73-long-term-memory`에서 구현·검증한다. 에픽은 [TUT-11](https://gad03302.atlassian.net/browse/TUT-11)이다. 필수 CI·develop 병합 후 완료 처리하며 RAG는 후속 단계다. [8단계 보고](PHASE_08_REPORT.md)를 따른다.
 
 별도 협업 설정 작업은 [TUT-1](https://gad03302.atlassian.net/browse/TUT-1)에서 관리한다. GitHub 기본 브랜치 develop 및 보호 ruleset을 확인했으며 1인 개발에 맞게 필수 타인 승인 0명, PR 경유·리뷰 대화 해결·강제 push/삭제 차단을 적용했다. Jira 흐름은 `할 일 → 진행 중 → 체크 → 완료`이며 CONTRIBUTING.md와 PR 템플릿으로 작업·검증·병합 절차를 정의한다. 이 협업 설정은 애플리케이션 1단계 완료를 의미하지 않는다.
 

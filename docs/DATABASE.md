@@ -1,5 +1,7 @@
 # 데이터베이스 설계
 
+8단계 V9는 memory.student_controls·memories·sources·suppressions·changes·staging·job_refs와 AI job/head epoch, 추출 lease/fence/cursor/deadline·CLOSED 이벤트를 추가한다. 출처는 성공한 AI USER 원문만 연결하고 일반 chat 테이블은 참조하지 않는다. 삭제/만료 값은 NULL, 감사에는 value_hash만 남긴다. memory.source_valid/job_memory_valid와 checkpoint_scope/guard가 세대·계정·현재 기억 revision/수명을 검증한다. tutor_ai는 memory 테이블 SELECT 권한이 없고 제한 함수만 사용한다. 기존 V1~8은 변경하지 않는다. [LONG_MEMORY_DESIGN](LONG_MEMORY_DESIGN.md)을 따른다.
+
 7단계 V8은 ai_context_events(압축/정정/fallback/reset·출처 범위/refs/hash·revision·추정 사용량·valid)와 ai_extraction_reservations(RESERVED/INVALIDATED)를 추가한다. 승인 head config.context_meta의 서버 생성 메타데이터를 답변 수락 트랜잭션에서만 기록한다. 추출 예약은8단계 실제 추출 완료가 아니다. 세션 삭제/문맥 reset/명시 정정은 이전 이벤트와 예약을 무효화한다. checkpoint_guard는 잠금/권한을 유지하고 서버 jobSeq를 반환한다. V1~7은 수정하지 않는다.
 
 6단계 V6은 ai_context_heads(session PK/세대/config/최종 완료/절대 만료), ai_checkpoint_candidates(job PK/attempt/fence/config/answer hash)를 추가한다. V7은 원본 정리와 별개인 ai_checkpoint_cleanup ledger 및 조건부 완료 함수를 추가한다. 답변 수락과 head 승격은 같은 트랜잭션이며 terminal 후보와 삭제 head는 DB에서 정리한다. tutor_ai에는 원본 SELECT/업무 UPDATE 대신 검색 경로를 고정한 checkpoint_scope/guard/stage/sessions/swept SECURITY DEFINER 함수의 EXECUTE만 부여하고 PUBLIC 권한을 회수한다. 함수가 사용자→session→job을 잠그고 세대·lease·worker·tombstone을 재검사한다. 실제 열/검증은 [SHORT_MEMORY_DESIGN](SHORT_MEMORY_DESIGN.md)을 따른다. 아래 장기 기억/RAG 등은 후속 목표다.

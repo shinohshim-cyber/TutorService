@@ -87,6 +87,7 @@ services:
       AUTH_REFRESH_HMAC_KEY: ${AUTH_REFRESH_HMAC_KEY:?Run Initialize-Environment.ps1}
       AI_SERVICE_JWT_KEY: ${AI_SERVICE_JWT_KEY:?Run Initialize-Environment.ps1}
       AI_WORKER_JWT_KEY: ${AI_WORKER_JWT_KEY:?Run Initialize-Environment.ps1}
+      AI_MEMORY_WORKER_JWT_KEY: ${AI_MEMORY_WORKER_JWT_KEY:?Run Initialize-Environment.ps1}
       CHECKPOINT_REDIS_PASSWORD: ${CHECKPOINT_REDIS_PASSWORD:?Generate local secrets}
       AUTH_JWT_KID: ${AUTH_JWT_KID:-local-v1}
       AUTH_JWT_PREVIOUS_KEY: ${AUTH_JWT_PREVIOUS_KEY:-}
@@ -148,6 +149,25 @@ services:
     mem_limit: 768m
     read_only: true
     tmpfs: [/tmp:size=64m]
+    networks: [internal]
+
+  memory-worker:
+    build: ../ai-service
+    command: [python, -m, app.memory_worker]
+    environment:
+      AI_MEMORY_WORKER_JWT_KEY: ${AI_MEMORY_WORKER_JWT_KEY:?Run Initialize-Environment.ps1}
+      LANGSMITH_TRACING: 'false'
+    depends_on:
+      backend: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, python, -c, 'import os,time; assert time.time()-os.path.getmtime("/tmp/tutor-memory-heartbeat")<30']
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+    mem_limit: 384m
+    read_only: true
+    tmpfs: [/tmp:size=32m]
     networks: [internal]
 
   frontend:

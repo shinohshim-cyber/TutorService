@@ -56,6 +56,8 @@ jobs:
         run: python scripts/verify-memory.py
       - name: Verify context budget, rolling summary and invalidation
         run: python scripts/verify-context.py
+      - name: Verify long memory provenance, conflicts and deletion fencing
+        run: python scripts/verify-long-memory.py
       - name: Stop CI services
         if: always()
         run: docker compose --env-file .env -f infra/compose.yml down

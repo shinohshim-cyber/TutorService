@@ -7,10 +7,15 @@ import java.time.*;
 import java.util.*;
 import org.springframework.jdbc.core.*;
 import org.springframework.stereotype.Repository;
+import com.tutorservice.memory.repository.LongMemoryRepository;
+import com.tutorservice.memory.service.MemoryPolicy;
 @Repository
 public class AiJobRepository {
     private final JdbcTemplate db;
-    public AiJobRepository(JdbcTemplate db) { this.db=db; }
+    private final LongMemoryRepository memories;
+    public AiJobRepository(JdbcTemplate db,LongMemoryRepository memories) { this.db=db;this.memories=memories; }
+    public long lockControl(UUID user){return memories.control(user);}
+    public boolean currentEpoch(UUID job){return memories.epochValid(job);}
     private static Instant instant(java.sql.ResultSet r,String k) throws java.sql.SQLException { var t=r.getTimestamp(k);return t==null?null:t.toInstant(); }
     public static final RowMapper<AiJob> JOB=(r,n)->new AiJob(r.getObject("id",UUID.class),r.getObject("session_id",UUID.class),r.getLong("seq"),r.getLong("generation"),r.getString("status"),r.getInt("attempt"),r.getLong("fence"),r.getObject("worker_id",UUID.class),instant(r,"lease_until"),instant(r,"available_at"),instant(r,"deadline_at"),r.getObject("answer_id",UUID.class),r.getString("result_hash"),r.getString("error_code"),r.getLong("preview_seq"));
     public AiJob get(UUID id,boolean lock) { return db.query("SELECT * FROM aichat.ai_jobs WHERE id=?"+(lock?" FOR UPDATE":""),JOB,id).stream().findFirst().orElseThrow(ApiException::missing); }
@@ -28,6 +33,7 @@ public class AiJobRepository {
         db.update("UPDATE aichat.ai_outbox_events SET status='DELIVERED' WHERE turn_id=? AND type='AI_TURN_REQUESTED'",j.id());
         event(j,"AI_TURN_"+status);
         if(status.equals("FAILED")) db.update("INSERT INTO aichat.ai_dead_letters(job_id,error_code) VALUES (?,?) ON CONFLICT DO NOTHING",j.id(),error);
+        memories.scheduleClosed(j.sessionId());
     }
     public boolean visible(UUID user,UUID session) { return Boolean.TRUE.equals(db.queryForObject("SELECT EXISTS(SELECT 1 FROM aichat.ai_sessions s JOIN identity.users u ON u.id=s.student_id WHERE s.id=? AND s.student_id=? AND s.status IN ('OPEN','CLOSED') AND u.status='ACTIVE' AND u.role='STUDENT')",Boolean.class,session,user)); }
     public List<AiJob> list(UUID session) { return db.query("SELECT * FROM aichat.ai_jobs WHERE session_id=? ORDER BY seq DESC LIMIT 100",JOB,session); }
@@ -45,6 +51,7 @@ public class AiJobRepository {
     public AiJob start(AiJob j,Map<String,Object> s,UUID worker) {
         long fence=((Number)s.get("fence")).longValue()+1;
         db.update("UPDATE aichat.ai_jobs SET status='RUNNING',attempt=attempt+1,fence=?,worker_id=?,lease_until=clock_timestamp()+interval '60 seconds',preview_seq=0,error_code=NULL WHERE id=?",fence,worker,j.id());
+        db.update("UPDATE aichat.ai_jobs SET context_epoch=(SELECT epoch FROM memory.student_controls WHERE student_id=?) WHERE id=?",s.get("student_id"),j.id());
         db.update("UPDATE aichat.ai_turns SET status='RUNNING',fence=?,error_code=NULL WHERE id=?",fence,j.id());db.update("UPDATE aichat.ai_sessions SET active_job=?,fence=? WHERE id=?",j.id(),fence,j.sessionId());return get(j.id(),false);
     }
     public List<Context> history(AiJob j) {
@@ -68,6 +75,7 @@ public class AiJobRepository {
         for(var j:db.query("SELECT * FROM aichat.ai_jobs WHERE session_id=? ORDER BY seq FOR UPDATE",JOB,session)) if(!j.terminal()) terminal(j,"CANCELLED","SESSION_DELETED");
         db.update("UPDATE aichat.ai_turns SET status='CANCELLED',error_code='SESSION_DELETED' WHERE session_id=? AND status IN ('QUEUED','RUNNING','RETRY_WAIT')",session);
         db.update("INSERT INTO aichat.ai_tombstones(session_id,generation) VALUES (?,?) ON CONFLICT DO NOTHING",session,((Number)s.get("generation")).longValue()+1);db.update("INSERT INTO aichat.ai_cleanup(session_id) VALUES (?) ON CONFLICT DO NOTHING",session);
+        sourceRemoved(session,(UUID)s.get("student_id"));
     }
     public void cleanupData(UUID id) {
         db.query("SELECT * FROM aichat.ai_jobs WHERE session_id=? ORDER BY seq FOR UPDATE",JOB,id);db.update("DELETE FROM aichat.ai_messages WHERE session_id=?",id);db.update("UPDATE aichat.ai_turns SET request_hash=repeat('0',64) WHERE session_id=?",id);db.update("UPDATE aichat.ai_jobs SET result_hash=NULL WHERE session_id=?",id);db.update("UPDATE aichat.ai_sessions SET title='삭제된 상담',status='DELETED' WHERE id=?",id);db.update("UPDATE aichat.ai_cleanup SET status='DONE',completed_at=clock_timestamp() WHERE session_id=?",id);
@@ -85,14 +93,14 @@ public class AiJobRepository {
     public List<Map<String,Object>> unpublishedDeadLetters() {return db.queryForList("SELECT * FROM aichat.ai_dead_letters WHERE published_at IS NULL LIMIT 20");}
     public void acceptCheckpoint(AiJob job,String checkpoint,String hash) {
         if(checkpoint==null) return;
-        int updated=db.update("UPDATE aichat.ai_context_heads h SET config=c.config,generation=? FROM aichat.ai_checkpoint_candidates c WHERE h.session_id=? AND c.job_id=? AND c.attempt=? AND c.fence=? AND c.answer_hash=? AND c.config->'configurable'->>'checkpoint_id'=?",job.generation(),job.sessionId(),job.id(),job.attempt(),job.fence(),hash,checkpoint);
+        int updated=db.update("UPDATE aichat.ai_context_heads h SET config=c.config,generation=?,memory_epoch=j.context_epoch FROM aichat.ai_checkpoint_candidates c JOIN aichat.ai_jobs j ON j.id=c.job_id WHERE h.session_id=? AND c.job_id=? AND c.attempt=? AND c.fence=? AND c.answer_hash=? AND c.config->'configurable'->>'checkpoint_id'=?",job.generation(),job.sessionId(),job.id(),job.attempt(),job.fence(),hash,checkpoint);
         if(updated!=1) throw new ApiException(409,"CHECKPOINT_CONFLICT","작업의 현재 상태를 확인해 주세요.");
         if(Boolean.TRUE.equals(db.queryForObject("SELECT coalesce((config->'context_meta'->>'corrected')::boolean,false) FROM aichat.ai_context_heads WHERE session_id=?",Boolean.class,job.sessionId()))) invalidateContextEvents(job.sessionId());
         for(String kind:List.of("COMPRESSED","CORRECTED","FALLBACK")) {
             String flag=switch(kind){case "COMPRESSED"->"compressed";case "CORRECTED"->"corrected";default->"fallback";};
             UUID event=UUID.randomUUID();
             int inserted=db.update("INSERT INTO aichat.ai_context_events(id,session_id,job_id,generation,kind,revision,source_from,source_to,summary_hash,lineage_hash,source_refs,estimated_before,estimated_after) SELECT ?,session_id,?,?,?,(config->'context_meta'->>'revision')::bigint,(config->'context_meta'->>'sourceFrom')::bigint,(config->'context_meta'->>'sourceTo')::bigint,config->'context_meta'->>'summaryHash',config->'context_meta'->>'lineageHash',config->'context_meta'->'sourceRefs',(config->'context_meta'->>'before')::integer,(config->'context_meta'->>'after')::integer FROM aichat.ai_context_heads WHERE session_id=? AND coalesce((config->'context_meta'->>?)::boolean,false) ON CONFLICT DO NOTHING",event,job.id(),job.generation(),kind,job.sessionId(),flag);
-            if(inserted==1&&kind.equals("COMPRESSED"))db.update("INSERT INTO aichat.ai_extraction_reservations(id,event_id,session_id,generation,source_from,source_to) SELECT ?,id,session_id,generation,source_from,source_to FROM aichat.ai_context_events WHERE id=?",UUID.randomUUID(),event);
+            if(inserted==1&&kind.equals("COMPRESSED"))db.update("INSERT INTO aichat.ai_extraction_reservations(id,event_id,session_id,generation,source_from,source_to) SELECT ?,id,session_id,generation,source_from,source_to FROM aichat.ai_context_events WHERE id=? ON CONFLICT DO NOTHING",UUID.randomUUID(),event);
         }
     }
     public void invalidateContextEvents(UUID session) {
@@ -106,6 +114,17 @@ public class AiJobRepository {
         db.update("INSERT INTO aichat.ai_context_heads(session_id,generation) VALUES (?,?) ON CONFLICT(session_id) DO UPDATE SET generation=EXCLUDED.generation,config=NULL",session,generation);
         invalidateContextEvents(session);
         db.update("INSERT INTO aichat.ai_context_events(id,session_id,generation,kind,revision,source_from,source_to) VALUES (?,?,?,'RESET',?,0,0)",UUID.randomUUID(),session,generation,((Number)s.get("next_job_seq")).longValue());
+        sourceRemoved(session,(UUID)s.get("student_id"));
+    }
+    private void sourceRemoved(UUID session,UUID user){
+        if(memories.pruneSession(session)>0){
+            for(var m:memories.owned(user)){var evidence=memories.evidenceTime((UUID)m.get("id"));if(Boolean.TRUE.equals(m.get("manual"))&&m.get("manual_at")!=null){var manual=((java.sql.Timestamp)m.get("manual_at")).toInstant();if(evidence==null||manual.isAfter(evidence))evidence=manual;}if(evidence!=null)memories.shorten((UUID)m.get("id"),evidence,MemoryPolicy.days((String)m.get("type")));}
+            memories.bump(user,null);invalidateStudentContext(user);
+        }
+    }
+    public void invalidateStudentContext(UUID user){
+        var sessions=db.queryForList("SELECT id FROM aichat.ai_sessions WHERE student_id=? ORDER BY id FOR UPDATE",user);
+        for(var row:sessions){UUID id=(UUID)row.get("id");db.update("UPDATE aichat.ai_context_heads SET config=NULL WHERE session_id=?",id);for(var j:db.query("SELECT * FROM aichat.ai_jobs WHERE session_id=? AND status='RUNNING' ORDER BY seq FOR UPDATE",JOB,id))terminal(j,"CANCELLED","MEMORY_CHANGED");}
     }
     public void deadLetterPublished(UUID id) {db.update("UPDATE aichat.ai_dead_letters SET published_at=clock_timestamp() WHERE job_id=?",id);}
 }
