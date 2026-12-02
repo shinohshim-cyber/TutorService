@@ -31,7 +31,9 @@ public class SocketConfig implements WebSocketMessageBrokerConfigurer {
     private final AuthProperties props;private final AuthVerifier verifier;private final SocketRegistry sockets;private final ChatService chat;
     private final ObjectProvider<MessageChannel> outbound;
     private final RefreshStore limits;
-    public SocketConfig(AuthProperties props,AuthVerifier verifier,SocketRegistry sockets,ChatService chat,RefreshStore limits,@Qualifier("clientOutboundChannel") ObjectProvider<MessageChannel> outbound) { this.props=props;this.verifier=verifier;this.sockets=sockets;this.chat=chat;this.outbound=outbound;this.limits=limits; }
+    private final ObjectProvider<com.tutorservice.aichat.service.AiJobsService> aiJobs;
+    private final com.tutorservice.aichat.repository.AiJobRepository aiScope;
+    public SocketConfig(AuthProperties props,AuthVerifier verifier,SocketRegistry sockets,ChatService chat,RefreshStore limits,@Qualifier("clientOutboundChannel") ObjectProvider<MessageChannel> outbound,ObjectProvider<com.tutorservice.aichat.service.AiJobsService> aiJobs,com.tutorservice.aichat.repository.AiJobRepository aiScope) { this.props=props;this.verifier=verifier;this.sockets=sockets;this.chat=chat;this.outbound=outbound;this.limits=limits;this.aiJobs=aiJobs;this.aiScope=aiScope; }
     @Override public void registerStompEndpoints(StompEndpointRegistry registry) {
         registry.setErrorHandler(new StompSubProtocolErrorHandler() {
             @Override public Message<byte[]> handleClientMessageProcessingError(Message<byte[]> client,Throwable error) {
@@ -95,7 +97,7 @@ public class SocketConfig implements WebSocketMessageBrokerConfigurer {
             @Override public Message<?> preSend(Message<?> message,MessageChannel channel) {
                 var h=SimpMessageHeaderAccessor.wrap(message);
                 if(h.getMessageType()!=SimpMessageType.MESSAGE) return message;
-                try { var p=sockets.require(h.getSessionId());Object room=h.getHeader("tutorRoomId");if(room!=null) chat.access(p.auth(),UUID.fromString(room.toString()));return message; }
+                try { var p=sockets.require(h.getSessionId());Object room=h.getHeader("tutorRoomId");if(room!=null) chat.access(p.auth(),UUID.fromString(room.toString()));Object ai=h.getHeader("tutorAiSessionId");if(ai!=null&&!aiScope.visible(p.auth().userId(),UUID.fromString(ai.toString()))) return null;Object job=h.getHeader("tutorAiJobId");if(job!=null&&!aiJobs.getObject().previewAllowed(p.auth().userId(),UUID.fromString(job.toString()),((Number)h.getHeader("tutorAiAttempt")).longValue(),((Number)h.getHeader("tutorAiFence")).longValue(),((Number)h.getHeader("tutorAiGeneration")).longValue())) return null;return message; }
                 catch(Exception e) { sockets.close(h.getSessionId());return null; }
             }
         });

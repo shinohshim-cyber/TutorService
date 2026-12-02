@@ -154,3 +154,18 @@ python scripts/verify-ai.py --live
 기본 검증은 ai-service만 임시 환경변수로 재생성해 컨테이너 loopback의 결정적 가상 Ollama를 사용하고 finally에서 실제 설정으로 복원한다. 실제 DB에서 원자 저장 장애·동시 요청·lease/fence·모델 오류/timeout·탈퇴 경합과 가상 계정 정리를 수행한다. 다른 테스트/사용자 요청과 동시에 실행하지 않는다. `--live`는 실제 설치 모델의 한국어 수학 질의·digest·실제 context_length·적재 크기·지연을 별도로 측정하며 가상 결과로 대체하지 않는다. 임시 측정 파일은 ignored outputs/ai-verification에만 저장한다.
 
 Python 의존성은 LangChain1.5.2/core1.8.5, LangGraph1.2.24, langchain-ollama1.2.0, Ollama client0.6.3, PyJWT2.15.1과 공통3.12 조합으로 resolve했다. prod/dev 해시 lock을 사용한다. langgraph-checkpoint가 전이 의존성으로 설치되어도4단계에는 Saver를 연결하지 않는다. checkpoint Redis·장기 기억·검색을 구현한 것으로 해석하지 않는다.
+
+## AI 비동기 응답 실행 및 검증
+
+5단계부터 `Initialize-Environment.ps1`가 기존 값을 보존하고 누락된 AI_WORKER_JWT_KEY를 생성한다. Compose 전체 재빌드로8개 서비스와 Flyway V5를 적용한다. `ai-worker`는 같은 Python 소스로 별도 실행되며 DB 비밀번호 없이 Redis/worker JWT/신뢰된 모델 경로만 받는다. health는 worker 이벤트 루프 liveness 파일 기준이며 모델 준비·작업 backlog와 구분한다. 모델이 없어도 질문은202로 등록하고 한도 내 재시도 후 FAILED/DLQ로 수렴한다.
+
+```powershell
+python scripts/verify-ai-async.py
+python scripts/verify-ai-async.py --live
+```
+
+기존 `verify-ai.py`는 위 비동기 검증의 호환 명령이다. 동기 `/turns`는410으로 종료한다. 새 질문은 `/messages`202, 상태/취소는 `/ai/jobs/{id}`, 종료/삭제는 해당 session API다. 학생 화면에서 작업 상태·임시 미리보기·응답 취소·삭제 확인을 제공한다. 종료는 신규 입력만 막고 기존 작업을 저장하며 삭제는 진행 중 결과를 거절한다. 새로고침/재접속은 DB 이력·job 상태로 복구한다.
+
+기본 검증은 이 프로젝트 worker를 일시 정지/재생성하고 private ai-service 컨테이너에만 스트리밍 가상 Ollama를 실행한다. worker SIGKILL, 대상 UUID lease/시각 조정, 이 Redis의 일시 XADD/XACK ACL 거절, 소유 stream entry 제거/idle 이동 및 임시 DB trigger로 경합·장애를 재현한다. 다른 사용자 요청/테스트와 함께 실행하지 않는다. finally에서 ACL·worker 모델 설정을 복구하고 소유 UUID·trigger·가상 계정만 정리한다. Redis FLUSH/전체 stream 제거·볼륨 초기화는 하지 않는다. 테스트 성공 전 중단한 경우 임시 outputs/ai-async-verification/compose.stub.yml 여부와 worker/AI 서비스 상태를 확인하고 실제 Compose 설정으로 복구한다.
+
+내부 worker 인증의 metrics는 상태·pending Outbox/cleanup·stale lease·DLQ를 제공한다. DLQ는 자동 재실행하지 않는다. 정상 전송도 at-least-once이며 final은 DB Outbox와 원본 조회가 기준이다. 원본 삭제 후 UUID/tombstone/terminal 메타데이터는 부활 방지용으로 유지한다. 운영 보관·백업 만료는 별도 정책이 필요하다. Redis client7.4.1을 prod/dev 해시 lock에 추가했고 모델/Agent 고정 버전은 유지한다.

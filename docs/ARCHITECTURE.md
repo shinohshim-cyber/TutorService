@@ -2,7 +2,7 @@
 
 상태: 검토용 초안. 초기 배포는 모듈형 Spring Boot 애플리케이션, 내부 FastAPI, 별도 Python worker를 사용한다.
 
-현재4단계는 [AI_BASIC_DESIGN](AI_BASIC_DESIGN.md)의 개발 검증용 동기 경로다. React→Spring→인증된 내부 FastAPI→LangGraph/ChatOllama를 연결한다. 질문/turn/요청 Outbox와 최종 답변/완료 Outbox는 각각 짧은 DB 트랜잭션에 저장하고 모델 호출 중 DB 잠금을 유지하지 않는다. 현재 AI Outbox는 DB 기록만 수행하며 아래 worker/Streams·취소·preview 흐름은5단계 이후 목표다. 일반 채팅은 기존3단계 relay를 유지한다.
+현재5단계는 [AI_ASYNC_DESIGN](AI_ASYNC_DESIGN.md)의 비동기 경로다. React→Spring202 등록→PostgreSQL Outbox→Redis Streams→별도 Python ai-worker/LangGraph/ChatOllama→Spring 조건부 저장→최종 Outbox/STOMP로 연결한다. 초기 worker1·Spring1 replica,8개 Compose 서비스다. worker는 DB 자격정보 없이 별도 JWT로 실행 권한/입력/heartbeat를 받고 임시 조각만 preview로 전송한다. 취소·삭제·세대/lease/fence와 결과 저장은 Spring/PostgreSQL의 권위다. 체크포인트·기억/RAG는6단계 이후이며 아래 전체 목표 구조와 현재 완료 범위를 구분한다.
 
 ```mermaid
 flowchart LR

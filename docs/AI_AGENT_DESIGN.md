@@ -2,7 +2,7 @@
 
 LangGraph가 학습 상담 흐름을 실행하고 LangChain Ollama 어댑터가 모델을 호출한다. Spring은 작업·세션·게시의 권위를 소유한다. Python worker는 생성 실행자다.
 
-4단계 현재 구현 범위는 [AI_BASIC_DESIGN](AI_BASIC_DESIGN.md)이다. 동기 turns 요청과 짧은 트랜잭션·DB lease/fence, 내부 서비스 JWT, 기본 LangGraph/Ollama 및 원본 이력을 구현한다. 아래 비동기 jobs/큐·취소·삭제·preview·체크포인트/기억 설계는5단계 이후 목표이며4단계 완료로 보고하지 않는다.
+4단계 기본 Agent와 원본 이력은 [AI_BASIC_DESIGN](AI_BASIC_DESIGN.md), 현재5단계 jobs/큐·취소·삭제·preview 구현 계약은 [AI_ASYNC_DESIGN](AI_ASYNC_DESIGN.md)을 따른다. 아래 체크포인트·memory epoch·파생 기억은6단계 이후 목표이며 이번 단계 완료로 보고하지 않는다. 현재 잠금 순서는 사용자→session→job이며 session 행이 thread lease/fence를 함께 소유한다. 기억 제어 행은 도입 시 앞에 추가한다.
 
 ## 세션·작업 상태
 

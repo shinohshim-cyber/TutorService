@@ -147,3 +147,29 @@ CI 필수 `build-and-integration`은 Java/프런트/AI 테스트, Compose 기동
 초기 실제 모델의 힌트만 반환하는 답변은 최종 결과 기준 불충족으로 기록하고 질문/튜터 안내를 보완해 다시 통과했다. LaTeX 원문 표시·모바일 버튼 간격은 텍스트 지침/CSS로 보완 후 브라우저를 재검증했다. 컨테이너 교체 중 초기 검증의502/JSON 파싱 오류는 기동 완료 순서를 확인하고 Nginx DNS 재조회로 보완했다. 로컬 pytest cache 경로 권한 경고는 `-p no:cacheprovider`로 실행하여 실제13개 테스트를 경고 없이 통과했다.
 
 가상 Ollama는 CI 재현용이며 실제 모델 평가를 대체하지 않는다. 브라우저와 실제 모델은 로컬 검증이다. 비동기 worker·취소/삭제·preview/final·자동 재개·기억/RAG·운영 보관/백업·50명 부하는 미실행이며 후속 단계다. AI Outbox는4단계에서 DB에만 기록하고 커밋 후 REST 이력을 제공한다.
+
+## 5단계 실제 검증 기록
+
+2026-12-02, TUT-8/TUT-53~62. [AI_ASYNC_DESIGN](AI_ASYNC_DESIGN.md)과 [PHASE_05_REPORT](PHASE_05_REPORT.md)의 범위다. 원격 필수 CI·최종 develop 병합 근거는 PR/Jira에 연결한다.
+
+| 검증 | 실제 결과 |
+| --- | --- |
+| Java21 Gradle build/JUnit | PASS,8개 실패0. 임시 preview의 MessagingException 격리와 영구 final 전송 실패 보존을 추가 검증 |
+| Python pytest·잠금 | PASS,16개. 기존13개와 실제 LangGraph 토큰 stream, UTF-8 batching·동일 결과 재전송, 거절 preview 이후 무저장. 해시 lock의60개 설치 패키지 정합성 확인 |
+| Frontend·Linux 이미지 | PASS, TypeScript/Vite 및 backend·ai-service/worker·frontend 빌드. lock/SHA 검증 유지 |
+| 비동기 통합 | PASS, 실제 PG/Redis/REST/STOMP와 가상 Ollama에서 verify-ai-async.py의 아래9그룹 검증. 호환 verify-ai.py도 같은 스크립트 실행 |
+| 원자성·권한 | PASS, 학생/교사/타 학생/thread·worker JWT aud/scope/hash/만료·외부 토큰 거절, 같은 키 동시 등록·다른 payload409·Outbox 실패 rollback |
+| 직렬화·결과 | PASS, 같은 thread 두 worker 경합·다른 thread 독립, heartbeat/fence·preview 중복/간격·완료 전 원본 무저장·final/결과 hash 멱등. V4의 job 없는 원본 문답 쌍도 입력 이력으로 연결 |
+| 취소·종료·삭제 | PASS, cancel/result 두 순서와 barrier 경합의 terminal/답변 수, CLOSED 진행 중 저장, 세대/tombstone·즉시404·늦은 응답 거절/cleanup |
+| 복구·장애 | PASS, lease 만료/새 attempt·fence·backoff/3회·5분 deadline/DLQ, XADD 장애/entry 유실 재게시, 실제 worker stream·같은 thread 대기, 취소 후 무저장·SIGKILL/PEL 회수, XACK 장애/재시작 뒤 답변1건·pending 해소 |
+| 로그·분리 | PASS, 탈퇴 후 원본 정리, 실제 worker/AI DB 권한 분리, fixture 식별자·비밀번호·Access/worker JWT와 본문 로그 미노출 |
+| 실제 Ollama | PASS, --live에서 gemma4:e2b 고정 digest·context4096·한국어 분수 풀이와3/4·원본 저장. enqueue부터 관측52.422초, attempt1, 답변398바이트. CPU 표본1개로 p95/SLA/학습효과 검증 아님 |
+| Chrome UI·시각 | PASS, 학생/교사 별도 컨텍스트, preview→취소/제거·503 후 같은 키 재시도·final1건·새로고침/연결 복구·CLOSED 저장·삭제 확인/정리·교사 AI 제외·JS 오류0·Web Storage 비사용.1440/390px 시각 확인 |
+| 기존 회귀 | PASS, verify-environment/auth/chat.8서비스 healthy/비공개 포트·DB 역할/pgvector/Redis/Neo4j, 재시작 Flyway1~5 각1건, 인증·CSRF/Refresh·Redis 장애·일반 채팅10그룹 |
+| 소스·문서 점검 | PASS, 소스158파일에 로컬 비밀정보10개 원문 없음. Markdown25개 UTF-8·상대 링크·코드블록, diff check·가상 브라우저 자격정보 제거 확인 |
+
+9개 비동기 출력 그룹은 권한/원자성, 직렬화/preview/final, 취소/종료/삭제, lease/retry/DLQ, XADD/재게시, worker stream/CLOSED, 취소/SIGKILL/PEL, XACK/restart, 탈퇴/로그/DB 권한이다. 소유 fixture UUID만 정리하고 ACL·가상 모델 override·worker 설정은 finally 원복했다. 볼륨 삭제·FLUSH·전체 stream 삭제는 수행하지 않았다.
+
+중간 LangGraph 콜백 누락은 RunnableConfig 전달로 수정했고 저장소 프록시의 필드 직접 접근은 Repository 메서드로 옮겼다. 기동/장애 검증 순서를 직렬화하고 공백 preview 조각, UI 재시도/terminal 정리·삭제 확인 표시를 보완한 후 해당 검증을 다시 통과했다. uv 캐시 접근 거절은 승인된 실행에서 pip check를 다시 수행해60개 호환을 확인했다. 실패·미실행을 통과로 계산하지 않았다.
+
+실제 모델·Chrome 검증은 로컬이며 CI는 가상 모델과 실제 서비스 통합을 실행한다. worker1/Spring1의 기능 검증이다. 다중 Spring fanout·부하/50명·운영 TLS/키 교체/백업·전체 접근성·기억/Checkpointer/RAG는 이번 완료 범위가 아니다.

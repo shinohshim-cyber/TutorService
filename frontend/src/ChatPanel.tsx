@@ -91,10 +91,11 @@ export function ChatPanel({ user }: { user: Profile }) {
     client.onConnect = () => {
       if (disposed) return; setError('');
       const ready = crypto.randomUUID();
-      client.watchForReceipt(ready, () => { if (disposed) return; setConnected(true); void recover().catch((e: unknown) => setError(e instanceof Error ? e.message : '대화를 불러올 수 없습니다.')); });
+      client.watchForReceipt(ready, () => { if (disposed) return; setConnected(true); window.dispatchEvent(new Event('tutor-ai-reconnect')); void recover().catch((e: unknown) => setError(e instanceof Error ? e.message : '대화를 불러올 수 없습니다.')); });
       client.subscribe('/user/queue/events', (frame) => {
         try {
           const event: { type: string; resourceId: string; payload: Message } = JSON.parse(frame.body);
+          if (event.type.startsWith('AI_')) { window.dispatchEvent(new CustomEvent('tutor-ai-event', { detail: event })); return; }
           const active = selectedRef.current;
           if (event.type === 'CHAT_MESSAGE' && active?.id === event.resourceId) { merge([event.payload]); void read(active.id, event.payload.roomSeq).catch(() => {}); }
           void lists().catch(() => {});

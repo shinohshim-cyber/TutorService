@@ -1,6 +1,6 @@
 # 단계별 구현 계획 및 현재 상태
 
-2026-11-30 기준: 1단계 환경 PR #2, 2단계 회원·인증 PR #3, 3단계 일반 채팅 [PR #4](https://github.com/shinohshim-cyber/TutorService/pull/4)를 develop에 병합했다(324e88e). 사용자가 승인한 **4단계 AI 기본 채팅 WBS04.01~04.06(TUT-47~52)**을 `feature/TUT-47-ai-basic-chat`에서 구현·검증한다. 에픽은 [TUT-7](https://gad03302.atlassian.net/browse/TUT-7)이다. 필수 CI·develop 병합 후 완료 처리하며 AI 비동기 큐·취소·기억/RAG는 이번 범위에 포함하지 않는다.
+2026-12-02 기준: 1단계 환경 PR #2, 2단계 회원·인증 PR #3, 3단계 일반 채팅 PR #4, 4단계 AI 기본 [PR #5](https://github.com/shinohshim-cyber/TutorService/pull/5)를 develop에 병합했다(ee9d9d4). 사용자가 승인한 **5단계 AI 비동기 WBS05.01~05.10(TUT-53~62)**을 `feature/TUT-53-ai-async-jobs`에서 구현·검증한다. 에픽은 [TUT-8](https://gad03302.atlassian.net/browse/TUT-8)이다. 필수 CI·develop 병합 후 완료 처리하며 기억/RAG는 이번 범위에 포함하지 않는다.
 
 별도 협업 설정 작업은 [TUT-1](https://gad03302.atlassian.net/browse/TUT-1)에서 관리한다. GitHub 기본 브랜치 develop 및 보호 ruleset을 확인했으며 1인 개발에 맞게 필수 타인 승인 0명, PR 경유·리뷰 대화 해결·강제 push/삭제 차단을 적용했다. Jira 흐름은 `할 일 → 진행 중 → 체크 → 완료`이며 CONTRIBUTING.md와 PR 템플릿으로 작업·검증·병합 절차를 정의한다. 이 협업 설정은 애플리케이션 1단계 완료를 의미하지 않는다.
 
@@ -54,6 +54,12 @@ JDK21·로컬 Docker Desktop을 준비하고 버전·의존성을 고정했으�
 3단계 완료 보고 후 사용자 승인을 받았다. 학생 소유 세션/thread·동기 turns·DB lease/fence·멱등 원본/요청·완료 Outbox와 내부 JWT, LangGraph/ChatOllama 및 최소 화면을 구현한다. [AI_BASIC_DESIGN](AI_BASIC_DESIGN.md)을 코드 전에 작성했고 실제 결과는 [PHASE_04_REPORT](PHASE_04_REPORT.md)와 TEST_PLAN에 기록한다. 가상 모델 CI와 실제 Ollama 한국어 질의·설정/자원 측정을 구분한다.
 
 다음은5단계 AI 비동기 응답 처리다. Redis Streams worker·jobs seq/lease/fence·취소/삭제·preview/final·재시도/DLQ를 사용자 확인 후 구현한다. 4단계 동기 검증 경로를 운영 비동기 완료로 해석하지 않는다.
+
+## 5단계 AI 비동기 응답
+
+4단계 완료 후 승인받았다. [AI_ASYNC_DESIGN](AI_ASYNC_DESIGN.md)을 코드 전에 작성하고 질문/작업/Outbox 원자 등록, 별도 worker JWT·Streams/PEL·DB 직렬화·조건부 결과, 상태/취소/종료/삭제·tombstone/cleanup, preview/final·UI, reconciliation/DLQ·metrics를 구현했다. [PHASE_05_REPORT](PHASE_05_REPORT.md)와 TEST_PLAN에 실제 경합·장애·모델/UI 및 회귀 결과를 기록한다. 초기 worker1/Spring1이며 운영 부하·백업은 이번 완료 범위가 아니다.
+
+다음은6단계 단기 기억이다. LangGraph Redis Checkpointer, 실행 namespace와 accepted head, 완료+24h TTL/활성 pin·정리, 오래된 writer와 삭제 후 재생성 차단을 사용자 확인 후 진행한다. Context Engineering은7단계, 장기 기억/RAG는8~10단계다.
 
 ## 단계 보고 양식
 
