@@ -169,3 +169,15 @@ python scripts/verify-ai-async.py --live
 기본 검증은 이 프로젝트 worker를 일시 정지/재생성하고 private ai-service 컨테이너에만 스트리밍 가상 Ollama를 실행한다. worker SIGKILL, 대상 UUID lease/시각 조정, 이 Redis의 일시 XADD/XACK ACL 거절, 소유 stream entry 제거/idle 이동 및 임시 DB trigger로 경합·장애를 재현한다. 다른 사용자 요청/테스트와 함께 실행하지 않는다. finally에서 ACL·worker 모델 설정을 복구하고 소유 UUID·trigger·가상 계정만 정리한다. Redis FLUSH/전체 stream 제거·볼륨 초기화는 하지 않는다. 테스트 성공 전 중단한 경우 임시 outputs/ai-async-verification/compose.stub.yml 여부와 worker/AI 서비스 상태를 확인하고 실제 Compose 설정으로 복구한다.
 
 내부 worker 인증의 metrics는 상태·pending Outbox/cleanup·stale lease·DLQ를 제공한다. DLQ는 자동 재실행하지 않는다. 정상 전송도 at-least-once이며 final은 DB Outbox와 원본 조회가 기준이다. 원본 삭제 후 UUID/tombstone/terminal 메타데이터는 부활 방지용으로 유지한다. 운영 보관·백업 만료는 별도 정책이 필요하다. Redis client7.4.1을 prod/dev 해시 lock에 추가했고 모델/Agent 고정 버전은 유지한다.
+
+## 6단계 단기 기억
+
+Compose 전체 재빌드로 V6/V7·AsyncRedisSaver0.6.0과 SQLAlchemy asyncio 의존성을 적용한다. 기존 모델/Agent 버전은 유지한다. checkpoint 자격은 backend와 내부 ai-service에만 전달한다. Redis index revision1은 app/checkpoint_schema_v1.py가 공식 Saver의 JSON schemas를 비파괴 setup하고 tutor:checkpoint:schema 버전을 검사한다. 다른 버전은 자동 덮어쓰지 않고 준비 실패로 처리한다. 원본과 별개인 ai_checkpoint_cleanup ledger가 Redis 삭제 완료를 기록한다.
+
+```powershell
+python scripts/verify-memory.py
+```
+
+다른 요청/장애 테스트와 동시에 실행하지 않는다. 검증은 worker/AI 서비스 재시작, checkpoint Redis 일시 중지, 소유 UUID의 완료/만료 시각 이동으로24시간 정책을 재현한다. 마지막에는 기존 서비스·가상 계정/소유 key를 복구·정리한다. FLUSH/볼륨 제거를 하지 않는다.
+
+Redis 백업 복원은 writer(ai-worker/ai-service)를 중지한 상태에서 수행한다. DB 복원/삭제 ledger를 먼저 확인하고 ai-service의 DB 기반 sweep으로 취소·삭제·만료·비승인 namespace를 정리한 후 worker를 재개한다. 운영 백업/재해 복구 전체 검증은12단계다. 정상 Redis 재시작은 DB guard가 stale 실행을 차단한다. enqueue가 checkpoint Redis 장애로503이면 복구 후 같은 clientMessageId로 재시도한다. 읽기·UI 새로고침은 수명을 늘리지 않는다.

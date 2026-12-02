@@ -101,3 +101,9 @@ Streams job event는 `{schemaVersion:1,eventId,jobId}` 중심이며 본문·JWT�
 5단계 claim 입력은 `{workerId}`, terminal/삭제 작업은204, 선행 미종료·유효 실행/재시도 대기는409다. 수락 시 `{jobId,generation,attempt,fence,leaseUntil,input:{sessionId,threadId,turnId,fence,history,question}}`을 반환한다. 이후 heartbeat는 `{workerId,generation,attempt,fence}`, result는 여기에 body/resultHash, failure는 errorCode를 추가한다. errorCode는 MODEL_UNAVAILABLE/MODEL_TIMEOUT/INVALID_OUTPUT만 허용한다. 아직 memory epoch·candidate checkpoint는 받지 않는다. JobView는 `{jobId,sessionId,seq,status,attempt,fence,generation,answerMessageId,errorCode}`이며 삭제 세션에서는 조회404다. cancel은 terminal 상태를 바꾸지 않는다.
 
 AI_PREVIEW payload는 `{jobId,generation,attempt,fence,seq,delta,provisional:true}`, AI_FINAL은 JobView다. final은 커밋한 Outbox ID를 eventId로 사용한다. 클라이언트는 preview를 원본 메시지로 저장하지 않고 terminal/삭제에서 제거한다. DB 이력과 job 상태가 재접속 복구 기준이다.
+
+## 6단계 내부 기억 계약
+
+5단계 claim의 history 필드는6단계부터 빈 배열이다. worker는 `/internal/v1/ai/jobs/{id}/memory/load`에 Execution(workerId/generation/attempt/fence)을 POST하여 `{history}`를 받는다. 만료/키 유실은 빈 배열이며 원본 재수화는 하지 않는다. 답변 생성 후 `/memory/save`에 Execution+body/resultHash를 보내 `{checkpointId}`를 받고, 같은 ID를 기존 `/result`에 포함한다. DB candidate의 attempt/fence/answer hash가 일치해야 답변과 head를 함께 수락한다. 내부 호환 호출의 checkpointId 생략은 head를 승격하지 않는다. 신규 worker는 항상 저장 단계를 수행한다. memory epoch는 장기 기억 단계까지 받지 않는다.
+
+Spring은 FastAPI `/internal/v1/ai/memory/{job}/load|save`에 별도 tutor:memory scope의 내부 JWT를 사용한다. save의 question은 Spring이 DB 원본에서 결정한다. FastAPI는 제한 DB 함수로 실행을 다시 잠금/검증한다. stale/취소/삭제409, 의존성 장애503이다. 외부 Access token은 사용할 수 없다. FastAPI ready는 DB와 checkpoint Redis/index 준비를 확인한다.

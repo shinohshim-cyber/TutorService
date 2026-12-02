@@ -2,7 +2,7 @@
 
 학생·선생님의 실시간 1:1 채팅과 학생 전용 AI 학습 상담을 통합한다. AI 상담은 단기·장기 기억, Context Engineering, pgvector 검색과 Neo4j GraphRAG를 단계적으로 도입한다.
 
-현재 상태: **5단계 AI 비동기 응답 구현 및 검증**. 4단계를 PR #5로 병합했고 Redis Streams 별도 worker, DB 순번/lease/fence, 멱등 원본·결과, 취소·종료·삭제, preview/final과 장애 복구를 추가했다. Java21·기존 일반 채팅을 유지하며 기억/Checkpointer/RAG는6단계 이후다. 기준일은2026-12-02(Asia/Seoul)이다. 현재 계약은 [AI_ASYNC_DESIGN](docs/AI_ASYNC_DESIGN.md), 결과와 제약은 [5단계 보고](docs/PHASE_05_REPORT.md)를 따른다. 원격 필수 CI·병합 근거는 [TUT-8](https://gad03302.atlassian.net/browse/TUT-8)과 TUT-53~62에 연결한다. 실행법은 [LOCAL_SETUP](docs/LOCAL_SETUP.md)을 따른다.
+현재 상태: **6단계 AI 단기 기억 구현 및 검증**. 5단계는 [PR #6](https://github.com/shinohshim-cyber/TutorService/pull/6)으로 develop에 병합했다. Java21·비동기 작업과 일반 채팅을 유지하며 AsyncRedisSaver·승인 head·실행 격리·완료+24h TTL/활성 pin·삭제 후 재생성 차단을구현한다. 기준일2026-12-02(Asia/Seoul), 범위는 [SHORT_MEMORY_DESIGN](docs/SHORT_MEMORY_DESIGN.md)과 [TUT-9](https://gad03302.atlassian.net/browse/TUT-9)/TUT-63~67, 결과는 [6단계 보고](docs/PHASE_06_REPORT.md)를 따른다. Context Engineering은7단계, 장기 기억/RAG는8단계 이후다. 실행법은 [LOCAL_SETUP](docs/LOCAL_SETUP.md)을 따른다.
 
 ## 로컬 실행
 
@@ -15,6 +15,7 @@ python scripts/verify-environment.py
 python scripts/verify-auth.py
 python scripts/verify-chat.py
 python scripts/verify-ai.py
+python scripts/verify-memory.py
 ```
 
 화면은 `http://127.0.0.1:5173`, Spring API는 `http://127.0.0.1:18080`이다. `.env`에 생성되는 실제 비밀정보는 커밋·공유하지 않는다. 상세한 개발·중지 명령과 버전 정책은 LOCAL_SETUP을 따른다.

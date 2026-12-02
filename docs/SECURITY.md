@@ -1,5 +1,7 @@
 # 보안 및 개인정보 설계
 
+6단계 단기 기억은 [SHORT_MEMORY_DESIGN](SHORT_MEMORY_DESIGN.md)에 정의한다. worker에 checkpoint Redis/DB 자격을 주지 않는다. 별도 tutor:memory scope의 본문 hash JWT와 실행 worker/attempt/fence/세대·활성 계정·lease를 검사한다. FastAPI는 DB 행 잠금을 보유한 짧은 Redis 작업만 수행한다. 제한 SECURITY DEFINER 함수는 search_path 고정/PUBLIC EXECUTE 회수, tutor_ai에 원본/업무 테이블 직접 권한 없음이 원칙이다. 삭제 DB tombstone이 Redis 복원보다 우선한다.
+
 이 문서는 구현 요구사항이며 법률 검토 완료를 의미하지 않는다. 실제 운영 전 대상 연령·기관 역할·처리 근거·원본 및 백업 보관 기간·정보주체 권리 절차를 확정한다. 개발 fixture는 가상 학생 데이터만 사용한다.
 
 ## 인증·토큰

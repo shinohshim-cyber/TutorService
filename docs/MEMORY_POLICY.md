@@ -4,12 +4,14 @@
 
 ## 단기 기억 수명
 
+6단계 실제 구현은 [SHORT_MEMORY_DESIGN](SHORT_MEMORY_DESIGN.md)을 따른다. AsyncRedisSaver0.6.0의 checkpoint/pending-write/latest/registry 관련 키를 동일 DB lifecycle 잠금 아래 관리한다. worker는 직접 Redis에 쓰지 않으며 FastAPI adapter의 제한 DB 함수가 모든 Saver 진입 경로를 보호한다. 초기 모델 입력은 기존 최대2문답/600 UTF-8바이트이며 요약/최근10개 확장은7단계다. 만료 시 원본 전체를 다시 읽지 않는다.
+
 - thread의 최근 대화·요약·실행 상태는 Redis Checkpointer에 저장한다.
 - 활성 QUEUED/RUNNING/RETRY_WAIT 작업이 있는 thread는 필요한 head와 checkpoint 관련 키를 pin하여 만료시키지 않는다. 무한 pin은 job deadline·stale lease reconciler로 해제한다.
 - 활성 작업이 모두 terminal이 된 최종 처리 완료 시점에 `expiresAt = lastCompletedAt + 24h`를 설정한다. 실패·취소 처리도 종료 시점으로 기록하되 취소된 후보 state는 게시하지 않는다.
 - 읽기·UI 재접속은 만료 시점을 연장하지 않는다. 새 작업 수락은 기존 head가 유효할 때 pin하고, head가 이미 만료되면 최소 context에서 시작한다.
 - Saver 기본 TTL은 분 단위로 24h=1440분이지만, 매 checkpoint 쓰기/읽기 기준 TTL을 완료 기준 정책으로 그대로 사용할 수 없다. adapter에서 관련 키 전체 pin/expire를 관리한다.
-- 만료 직전 enqueue·완료·취소 경합은 thread lifecycle 잠금과 Redis 원자 연산으로 처리한다. 새 active job의 pin을 이전 완료 callback이 덮어쓰지 못하도록 generation/fence를 검사한다.
+- 만료 직전 enqueue·완료·취소 경합은 같은 DB thread lifecycle 잠금을 유지한 Redis key 작업으로 처리한다. 새 active job의 pin을 이전 완료 callback이 덮어쓰지 못하도록 현재 DB active/generation/fence를 다시 확인한다.
 
 근거: [Redis Checkpointer TTL](https://redis-developer.github.io/langgraph-redis/v0.6.0/user_guide/ttl.html). 관련 checkpoint·write·pointer 키의 처리 범위는 고정된 라이브러리 버전으로 테스트한다.
 

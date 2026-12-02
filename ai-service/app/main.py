@@ -1,4 +1,7 @@
 from contextlib import asynccontextmanager
+import asyncio
+import contextlib
+from uuid import UUID
 from typing import AsyncIterator
 
 from fastapi import FastAPI, HTTPException, Request, Depends
@@ -9,11 +12,13 @@ from pydantic_settings import BaseSettings
 from sqlalchemy import create_engine, text
 from sqlalchemy.exc import SQLAlchemyError
 from app.tutor import Tutor, TutorInput, service_auth, ModelSettings
+from app.memory import ShortMemory, MemoryRequest
 
 
 class Settings(ModelSettings):
     ai_db_url: str
     ai_service_jwt_key: str = Field(pattern=r'^[0-9a-fA-F]{64}$')
+    checkpoint_redis_password: str = ''
 
 
 @asynccontextmanager
@@ -23,9 +28,17 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.engine = engine
     app.state.settings = settings
     app.state.tutor = Tutor(settings)
+    app.state.memory = ShortMemory(settings.ai_db_url, settings.checkpoint_redis_password) if settings.checkpoint_redis_password else None
+    maintenance = asyncio.create_task(app.state.memory.maintain()) if settings.checkpoint_redis_password else None
     try:
         yield
     finally:
+        if maintenance:
+            maintenance.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await maintenance
+        if app.state.memory:
+            await app.state.memory.close()
         engine.dispose()
 
 
@@ -40,6 +53,16 @@ async def invalid(request: Request, error: RequestValidationError):
 @app.post('/internal/v1/ai/tutor', dependencies=[Depends(service_auth)])
 async def tutor(payload: TutorInput, request: Request):
     return await request.app.state.tutor.run(payload)
+
+
+@app.post('/internal/v1/ai/memory/{job}/load', dependencies=[Depends(service_auth)])
+async def memory_load(job: UUID, payload: MemoryRequest, request: Request):
+    return await request.app.state.memory.operation(job, payload)
+
+
+@app.post('/internal/v1/ai/memory/{job}/save', dependencies=[Depends(service_auth)])
+async def memory_save(job: UUID, payload: MemoryRequest, request: Request):
+    return await request.app.state.memory.operation(job, payload, save=True)
 
 
 @app.get('/internal/v1/ai/model', dependencies=[Depends(service_auth)])
@@ -57,10 +80,13 @@ def live() -> dict[str, str]:
 
 
 @app.get("/internal/v1/health/ready")
-def ready(request: Request) -> dict[str, str]:
+async def ready(request: Request) -> dict[str, str]:
     try:
         with request.app.state.engine.connect() as connection:
             connection.execute(text("SELECT 1"))
-    except SQLAlchemyError:
+        if request.app.state.memory:
+            await request.app.state.memory.recover()
+            await request.app.state.memory.redis.ping()
+    except Exception:
         raise HTTPException(status_code=503, detail="Service unavailable") from None
     return {"status": "UP"}

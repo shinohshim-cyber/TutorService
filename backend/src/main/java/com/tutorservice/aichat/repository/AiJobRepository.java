@@ -20,6 +20,8 @@ public class AiJobRepository {
     public Instant now() { return db.queryForObject("SELECT clock_timestamp()",java.sql.Timestamp.class).toInstant(); }
     public void event(AiJob j,String type) { db.update("INSERT INTO aichat.ai_outbox_events(id,session_id,turn_id,type,fence) VALUES (?,?,?,?,?) ON CONFLICT DO NOTHING",UUID.randomUUID(),j.sessionId(),j.id(),type,j.fence()); }
     public void terminal(AiJob j,String status,String error) {
+        db.update("DELETE FROM aichat.ai_checkpoint_candidates WHERE job_id=?",j.id());
+        db.update("INSERT INTO aichat.ai_context_heads(session_id,generation,completed_at,expires_at) VALUES (?,?,clock_timestamp(),clock_timestamp()+interval '24 hours') ON CONFLICT(session_id) DO UPDATE SET completed_at=clock_timestamp(),expires_at=clock_timestamp()+interval '24 hours'",j.sessionId(),j.generation());
         db.update("UPDATE aichat.ai_jobs SET status=?,error_code=?,lease_until=NULL WHERE id=?",status,error,j.id());
         db.update("UPDATE aichat.ai_turns SET status=?,error_code=? WHERE id=?",status,error,j.id());
         db.update("UPDATE aichat.ai_sessions SET active_job=NULL,lease_until=NULL WHERE id=? AND active_job=?",j.sessionId(),j.id());
@@ -31,6 +33,8 @@ public class AiJobRepository {
     public List<AiJob> list(UUID session) { return db.query("SELECT * FROM aichat.ai_jobs WHERE session_id=? ORDER BY seq DESC LIMIT 100",JOB,session); }
     public long pendingCount(UUID user) {return db.queryForObject("SELECT count(*) FROM aichat.ai_jobs j JOIN aichat.ai_sessions s ON s.id=j.session_id WHERE s.student_id=? AND j.status IN ('QUEUED','RUNNING','RETRY_WAIT')",Long.class,user);}
     public Registered enqueue(UUID session,UUID client,String hash,String body,Map<String,Object> s) {
+        db.update("INSERT INTO aichat.ai_context_heads(session_id,generation) VALUES (?,?) ON CONFLICT DO NOTHING",session,((Number)s.get("generation")).longValue());
+        db.update("UPDATE aichat.ai_context_heads SET config=CASE WHEN expires_at<=clock_timestamp() THEN NULL ELSE config END,expires_at=NULL WHERE session_id=?",session);
         UUID id=UUID.randomUUID(),message=UUID.randomUUID();long seq=((Number)s.get("next_job_seq")).longValue(),generation=((Number)s.get("generation")).longValue();
         db.update("INSERT INTO aichat.ai_turns(id,session_id,client_message_id,request_hash,status,fence) VALUES (?,?,?,?,'QUEUED',0)",id,session,client,hash);
         db.update("INSERT INTO aichat.ai_jobs(id,session_id,seq,generation,status) VALUES (?,?,?,?,'QUEUED')",id,session,seq,generation);
@@ -57,6 +61,8 @@ public class AiJobRepository {
     }
     public void previewed(UUID id,long seq) {db.update("UPDATE aichat.ai_jobs SET preview_seq=? WHERE id=?",seq,id);}
     public void markDeleting(UUID session,Map<String,Object> s) {
+        db.update("UPDATE aichat.ai_context_heads SET config=NULL WHERE session_id=?",session);
+        db.update("INSERT INTO aichat.ai_checkpoint_cleanup(session_id,generation) VALUES (?,?) ON CONFLICT DO NOTHING",session,((Number)s.get("generation")).longValue()+1);
         db.update("UPDATE aichat.ai_sessions SET status='DELETING',generation=generation+1,fence=fence+1,active_job=NULL,active_turn=NULL,lease_until=NULL WHERE id=?",session);
         for(var j:db.query("SELECT * FROM aichat.ai_jobs WHERE session_id=? ORDER BY seq FOR UPDATE",JOB,session)) if(!j.terminal()) terminal(j,"CANCELLED","SESSION_DELETED");
         db.update("UPDATE aichat.ai_turns SET status='CANCELLED',error_code='SESSION_DELETED' WHERE session_id=? AND status IN ('QUEUED','RUNNING','RETRY_WAIT')",session);
@@ -76,5 +82,10 @@ public class AiJobRepository {
     public void eventSent(UUID id,UUID lease,boolean request) {db.update("UPDATE aichat.ai_outbox_events SET status=?,published_at=clock_timestamp(),lease_until=NULL WHERE id=? AND status='LEASED' AND lease_token=?",request?"SENT":"DELIVERED",id,lease);}
     public void eventRetry(UUID id,UUID lease) {db.update("UPDATE aichat.ai_outbox_events SET status='PENDING',lease_until=NULL WHERE id=? AND status='LEASED' AND lease_token=?",id,lease);}
     public List<Map<String,Object>> unpublishedDeadLetters() {return db.queryForList("SELECT * FROM aichat.ai_dead_letters WHERE published_at IS NULL LIMIT 20");}
+    public void acceptCheckpoint(AiJob job,String checkpoint,String hash) {
+        if(checkpoint==null) return;
+        int updated=db.update("UPDATE aichat.ai_context_heads h SET config=c.config,generation=? FROM aichat.ai_checkpoint_candidates c WHERE h.session_id=? AND c.job_id=? AND c.attempt=? AND c.fence=? AND c.answer_hash=? AND c.config->'configurable'->>'checkpoint_id'=?",job.generation(),job.sessionId(),job.id(),job.attempt(),job.fence(),hash,checkpoint);
+        if(updated!=1) throw new ApiException(409,"CHECKPOINT_CONFLICT","작업의 현재 상태를 확인해 주세요.");
+    }
     public void deadLetterPublished(UUID id) {db.update("UPDATE aichat.ai_dead_letters SET published_at=clock_timestamp() WHERE job_id=?",id);}
 }
