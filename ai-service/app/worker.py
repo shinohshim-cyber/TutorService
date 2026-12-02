@@ -92,7 +92,7 @@ class Worker:
             if loaded.status_code != 200:
                 if loaded.status_code==413:raise ContextLimit()
                 raise StaleExecution() if loaded.status_code == 409 else RuntimeError('Memory unavailable')
-            payload = {**claim['input'], 'history': loaded.json()['history'],'summary':loaded.json().get('summary','')}
+            payload = {**claim['input'], 'history': loaded.json()['history'],'summary':loaded.json().get('summary',''),'memories':loaded.json().get('memories',[])}
             return await self.tutor.run(TutorInput(**payload), on_delta=delta)
         task = asyncio.create_task(generate())
         beat = asyncio.create_task(self.heartbeat(job, execution, task))

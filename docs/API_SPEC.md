@@ -1,5 +1,13 @@
 # API 계약 초안
 
+## 8단계 기억 API 구현 계약
+
+과거 단계/목표 초안보다 이 절과 [LONG_MEMORY_DESIGN](LONG_MEMORY_DESIGN.md)이 우선한다. GET `/api/v1/ai/memories?cursor=&limit=30`은 본인 ACTIVE/CONFLICT·미만료·유효 출처 기억을 PageResult로 반환한다. 각 항목은 id/type/value/status/revision/manual/confidence/expiresAt/updatedAt/sources(sessionId/jobId/messageId/createdAt)다. PATCH `/api/v1/ai/memories/{id}`는 `{revision,value}`, DELETE는 `{revision}`이다. 값360 UTF-8바이트 이하의 학습 진술, revision 충돌409·타 학생404·교사403·CSRF/Origin 검증을 적용한다. 수정은 수정된 기억, 삭제는 `{status:"DELETED"}`를 반환한다.
+
+전용 memory-worker는 POST `/internal/v1/memory/claim`에 `{workerId}`를 보내200 `{id,attempt,fence,epoch,sources:[{sourceId,body}]}` 또는204를 받는다. `/jobs/{id}/stage`는 위 Execution+`candidates:[{sourceId,type,value}]`를 받아204, `/complete`는 Execution으로 원자 게시하고 상태를 반환한다. 완료 요청 중복은 재게시하지 않는다. 이미 완료된 동일 실행 요청은 과거 epoch라도 상태만 반환하며 게시 권한을 복원하지 않는다. 응답 유실은 같은 fence로 재전송한다. 다른 epoch/lease/fence/세대·삭제는409, DB 장애는503이다. 과거 초안 `/internal/v1/ai/memories/commit`은 구현 경로가 아니다.
+
+Spring→FastAPI memory/load|save에 서버 결정 `memoryEpoch`와 최대3개 MemoryQuote(id/type/value/revision)를 포함한다. load는 history/summary/선택 memories/estimatedTokens/estimator를 반환한다. 외부 클라이언트는 student/thread/epoch/검색 필터를 지정할 수 없다. 기억 수정/삭제는 실행 중 응답을 MEMORY_CHANGED로 취소하고 대기 작업은 새 epoch로 claim한다.
+
 7단계 신규 AI 질문은 고정4096 프로필의 system/framing·출력1024·여유512 확보를 위해 UTF-8 1,600바이트를 초과하면413 CONTEXT_LIMIT으로 거절한다. 현재 질문을 자르지 않는다. 이전 등록 키의 멱등 응답은 기존 계약을 유지한다. 내부 오류 CONTEXT_LIMIT은 재시도 없이 FAILED로 종료한다.
 
 학생 본인 `DELETE /api/v1/ai/sessions/{id}/context` →202 `{status:INVALIDATED}`는 단기 문맥·요약/예약을 무효화하고 비종료 작업을 취소한다. session/원본 메시지는 유지한다. CSRF/소유권 검증과 사용자→session→job 잠금·세대/fence 증가를 적용한다. 타 학생404·교사403이다. 기억 관리 UI 통합은11단계다.

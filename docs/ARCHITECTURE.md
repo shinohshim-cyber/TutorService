@@ -1,5 +1,7 @@
 # 시스템 아키텍처
 
+8단계부터 Compose는9개 서비스다. 별도 memory-worker/LangGraph → Spring 전용 내부 JWT → PostgreSQL 예약 claim/staging/원자 게시 경로를 추가한다. 이 worker에는 DB/Redis/Ollama 자격을 주지 않는다. 외부 기억 CRUD/검색·revision/수명은 Spring이 소유한다. 공통 잠금 순서는 사용자→학생 memory control→session→job/추출 예약이다. FastAPI checkpoint와 결과 저장도 학생 epoch/참조 기억을 검증한다. 학생 변경은 모든 head/요약을 무효화한다. 상세는 [LONG_MEMORY_DESIGN](LONG_MEMORY_DESIGN.md), 과거 단계 절은 당시 구현 기록이다.
+
 6단계 기억 경로는 worker → Spring 내부 worker 인증/실행 검사 → FastAPI memory adapter → 제한 DB 함수의 동일 행 잠금 → 전용 checkpoint-redis AsyncRedisSaver다. worker는 DB/체크포인트 자격을 받지 않는다. Spring 결과 트랜잭션이 승인 head를 소유하고 FastAPI 정리기가 같은 DB lifecycle 잠금 아래 pin/절대 만료/삭제를 적용한다. 상세 계약은 [SHORT_MEMORY_DESIGN](SHORT_MEMORY_DESIGN.md)을 따른다.
 
 상태: 검토용 초안. 초기 배포는 모듈형 Spring Boot 애플리케이션, 내부 FastAPI, 별도 Python worker를 사용한다.

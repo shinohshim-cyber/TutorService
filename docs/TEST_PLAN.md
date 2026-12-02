@@ -1,5 +1,21 @@
 # 테스트 및 완료 기준
 
+## 8단계 현재 검증 기록
+
+2026-12-02, TUT-11/TUT-73~79. [LONG_MEMORY_DESIGN](LONG_MEMORY_DESIGN.md), [PHASE_08_REPORT](PHASE_08_REPORT.md)을 따른다.
+
+| 검증 | 실제 결과 |
+| --- | --- |
+| Java21 Gradle build/JUnit | PASS,11개. 민감 원문·UTF-8 360바이트·정규화 fingerprint/type 분리·유형별 TTL/나이 감쇠 포함 |
+| Python pytest | PASS,46개. LangGraph 정확한 원문 추출/개인정보 제외·지원하지 않는 추론 제외·기억 포함 budget·완료 ACK 유실 동일 fence 재전송 추가 |
+| frontend build | PASS, typecheck/production build |
+| 실제 Chrome UI | PASS, 상담 종료/추출/목록/수정/reload/삭제·교사 제외·1440/390px·가로 넘침/page error/storage 토큰 없음, 두 화면 직접 확인 |
+| 환경/소스 | PASS,9개 healthy·비공개 내부 포트·DB 역할/pgvector·Redis JSON/Query·Neo4j·Spring 재시작 Flyway1~9 각1건.191소스파일/비밀11개 원문 없음, Markdown31개/상대 링크/코드블록·diff check·가상 자격정보 제거 |
+| 실제 Ollama+장기 기억 | PASS, 다른 상담의 검색 기억/job_refs 포함·한국어3/4 답변·승인 head 저장.67.44초/265바이트, prompt207/출력98/추정938≤2560·num_ctx4096/thinking=false. CPU 표본1개이며 SLA 아님 |
+| verify-long-memory.py | PASS,5그룹. 실제 memory-worker 압축/close 중첩·4개 초과 원문 paging·중복 source 병합/민감정보 제외·학생/교사 범위·타 학생 수정404·내부 JWT 거절·최소 DB 권한·복수 출처·다른 상담 검색·수정/revision/epoch/모든 head 무효화·직접 stale FastAPI/결과 거절·추출 re-fence·직접 수정 우선·삭제 suppression/원본 보존·충돌 제외/해결·cursor 페이지·근거 없는 후보 거절·게시 rollback·close 진행 중 예약 지연·실제 extraction/source delete barrier·만료 즉시 쓰기 차단/본문 정리·탈퇴 정리 |
+
+중간 실패는 완료로 기록하지 않았다. 테스트 async runner를 기존 asyncio.run으로 맞추고, DB 장애503 계약 및 삭제 후 정리 완료 대기를 검증에 반영했다. 충돌 게시가 epoch를 올리는 경우에도 동일 완료 요청은 추가 쓰기 없이 상태만 반환하도록 보완하고 재검증했다. 날짜 이동은 소유 UUID의 DB expires_at만 변경했으며90~365일 실제 대기 시험은 아니다. 브라우저·기존 회귀·필수 CI/병합·실제 모델 결과는 종료 후 단계 보고/PR/Jira에 추가한다.
+
 단계별 검증을 진행한다. 아래 필수 시나리오 표는 계획이며 실제 완료 결과는 문서 하단의 단계별 기록과 CI를 따른다. 가상 데이터 fixture를 사용하고 비동기 경합은 sleep에 의존하지 않는 barrier·제어 clock·장애 hook으로 재현한다.
 
 ## 도구·계층

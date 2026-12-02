@@ -1,5 +1,7 @@
 # 로컬 개발 환경 준비
 
+8단계부터9개 서비스와 Flyway V1~9를 사용한다. 기존 .env는 `./scripts/Initialize-Environment.ps1`로 누락된 AI_MEMORY_WORKER_JWT_KEY만 추가하고 기존 키를 재생성하지 않는다. `docker compose --env-file .env -f infra/compose.yml up -d --build --wait --wait-timeout 240` 후 `python scripts/verify-long-memory.py`를 실행한다. 기존 verify-ai/verify-memory/verify-context는 가상 데이터 수동 claim 중 memory-worker를 중지하고 finally에서 복구한다. 새 검증도 소유 UUID만 정리하며 볼륨 초기화는 하지 않는다. 실제 모델 검증은 별도로 `python scripts/verify-ai.py --live`다.
+
 기준일: 2026-11-27. 작업 추적: [TUT-2](https://gad03302.atlassian.net/browse/TUT-2). 작업 브랜치는 `chore/TUT-2-development-environment`다.
 
 ## 확정한 설치 방식

@@ -16,7 +16,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import create_async_engine
 
-from app.tutor import Context
+from app.tutor import Context,MemoryQuote
 from app.checkpoint_schema_v1 import ensure
 from app.context import empty,flatten,prepare,remember,ContextLimit
 
@@ -29,6 +29,8 @@ class MemoryRequest(BaseModel):
     fence: int = Field(ge=1)
     question: str | None = Field(default=None, max_length=2000)
     answer: str | None = Field(default=None, max_length=8000)
+    memories:list[MemoryQuote]=Field(default_factory=list,max_length=3)
+    memoryEpoch:int=Field(default=0,ge=0)
 
 
 def window(rows):
@@ -108,17 +110,20 @@ class ShortMemory:
             # No model call or background saver task escapes this transaction.
             async with self.engine.begin() as connection:
                 scope = await self.guard(connection, job, request)
+                if request.memoryEpoch!=scope['memoryEpoch']:raise HTTPException(409,detail='Memory conflict')
                 original = await self.read_state(scope)
+                memories=[m.model_dump(mode='json') for m in request.memories]
                 if not save:
-                    _,history,summary,info=prepare(original,request.question or '')
-                    return {'history':history,'summary':summary,'estimatedTokens':info['after'],'estimator':info['estimator']}
+                    _,history,summary,info=prepare(original,request.question or '',memories=memories)
+                    selected=[m for m in memories if m['id'] in info['memoryIds']]
+                    return {'history':history,'summary':summary,'memories':selected,'estimatedTokens':info['after'],'estimator':info['estimator']}
                 if not request.question or not request.answer:
                     raise HTTPException(422, detail='Invalid memory state')
                 namespace = f'{job}-{request.attempt}-{request.fence}'
                 # checkpoint_ns is reserved for LangGraph subgraphs. Isolate executions
                 # in a server-issued storage thread ID, distinct from the business thread.
                 config = {'configurable': {'thread_id': scope['sessionId']+'-'+namespace, 'checkpoint_ns': ''}}
-                state,meta=remember(original,request.question,request.answer,job,scope['jobSeq'])
+                state,meta=remember(original,request.question,request.answer,job,scope['jobSeq'],memories=memories)
                 # Run the dialogue-state graph through all official checkpoint and
                 # pending-write paths; its saver tasks finish before releasing DB locks.
                 await self.graph.ainvoke({'context':state}, config=config)

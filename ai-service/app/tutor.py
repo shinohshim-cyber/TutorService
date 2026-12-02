@@ -13,7 +13,7 @@ from langchain_ollama import ChatOllama
 from langgraph.graph import START, END, StateGraph
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
-from app.context import Budget,ContextLimit,SYSTEM,estimate
+from app.context import Budget,ContextLimit,SYSTEM,estimate,memory_quotes
 from app.ollama_transport import NoTruncationTransport
 
 
@@ -31,6 +31,14 @@ class Context(BaseModel):
     content: str = Field(min_length=1, max_length=8000)
 
 
+class MemoryQuote(BaseModel):
+    model_config=ConfigDict(extra='forbid')
+    id:UUID
+    type:Literal['GOAL','PREFERENCE','WEAKNESS','PROGRESS']
+    value:str=Field(min_length=1,max_length=360)
+    revision:int=Field(ge=1)
+
+
 class TutorInput(BaseModel):
     model_config = ConfigDict(extra='forbid')
     sessionId: UUID
@@ -39,6 +47,7 @@ class TutorInput(BaseModel):
     fence: int = Field(ge=1)
     history: list[Context] = Field(max_length=10)
     summary: str = Field(default='',max_length=2048)
+    memories:list[MemoryQuote]=Field(default_factory=list,max_length=3)
     question: str = Field(min_length=1, max_length=2000)
 
     @field_validator('question')
@@ -87,6 +96,7 @@ class State(TypedDict):
     answer: str
     summary: str
     usage: dict
+    memories:list[MemoryQuote]
 
 
 class Tutor:
@@ -121,9 +131,11 @@ class Tutor:
 
     async def generate(self, state, config=None):
         history=[c.model_dump() for c in state['history']]
-        projected=estimate(history,state.get('summary',''),state['question'])
+        memories=[m.model_dump(mode='json') for m in state.get('memories',[])]
+        projected=estimate(history,state.get('summary',''),state['question'],memory_quotes(memories))
         if projected>Budget().input or len(history)+1>10:raise ContextLimit()
         messages = [SystemMessage(content=SYSTEM)]
+        if memories:messages.append(HumanMessage(content=memory_quotes(memories)))
         if state.get('summary'):messages.append(HumanMessage(content=state['summary']))
         messages += [(HumanMessage if c.role == 'USER' else AIMessage)(content=c.content) for c in state['history']]
         messages.append(HumanMessage(content=state['question']))
@@ -156,7 +168,7 @@ class Tutor:
         try:
             async with asyncio.timeout(self.settings.ai_model_timeout_seconds):
                 await self.check_model()
-                initial = {'question': request.question, 'history': request.history, 'answer': '', 'summary':request.summary,'usage':{}}
+                initial = {'question': request.question, 'history': request.history, 'answer': '', 'summary':request.summary,'memories':request.memories,'usage':{}}
                 config = {'recursion_limit': 5, 'callbacks': []}
                 if on_delta is None:
                     state = await self.graph.ainvoke(initial, config=config)

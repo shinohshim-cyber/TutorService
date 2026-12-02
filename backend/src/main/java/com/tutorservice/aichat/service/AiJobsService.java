@@ -12,14 +12,17 @@ import java.nio.charset.StandardCharsets;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.*;
 import org.springframework.transaction.support.*;
+import com.tutorservice.memory.service.LongMemoryService;
+import com.tutorservice.memory.repository.LongMemoryRepository;
 @Service
 public class AiJobsService {
     private final AiJobRepository r;private final AiRepository originals;private final AuthVerifier auth;private final RefreshStore rate;private final AiJobEvents events;private final TransactionTemplate tx;
     private final CheckpointPin checkpoints;private final AiGateway gateway;
-    public AiJobsService(AiJobRepository r,AiRepository originals,AuthVerifier auth,RefreshStore rate,AiJobEvents events,PlatformTransactionManager manager,CheckpointPin checkpoints,AiGateway gateway) { this.r=r;this.originals=originals;this.auth=auth;this.rate=rate;this.events=events;this.checkpoints=checkpoints;this.gateway=gateway;tx=new TransactionTemplate(manager); }
+    private final LongMemoryService memories;private final LongMemoryRepository memoryRepository;
+    public AiJobsService(AiJobRepository r,AiRepository originals,AuthVerifier auth,RefreshStore rate,AiJobEvents events,PlatformTransactionManager manager,CheckpointPin checkpoints,AiGateway gateway,LongMemoryService memories,LongMemoryRepository memoryRepository) { this.r=r;this.originals=originals;this.auth=auth;this.rate=rate;this.events=events;this.checkpoints=checkpoints;this.gateway=gateway;this.memories=memories;this.memoryRepository=memoryRepository;tx=new TransactionTemplate(manager); }
     public static JobView view(AiJob j) { return new JobView(j.id(),j.sessionId(),j.seq(),j.status(),j.attempt(),j.fence(),j.generation(),j.answerId(),j.error()); }
     private static ApiException conflict() { return new ApiException(409,"JOB_CONFLICT","작업의 현재 상태를 확인해 주세요."); }
-    private void student(AuthPrincipal a) { originals.student(a,true);auth.current(a); }
+    private void student(AuthPrincipal a) { originals.student(a,true);auth.current(a);r.lockControl(a.userId()); }
     public Registered enqueue(AuthPrincipal a,UUID session,Send input) {
         String body=AiService.question(input.body()),hash=MemberService.sha256(body);
         return tx.execute(t->{student(a);var s=r.lockSession(session);if(!a.userId().equals(s.get("student_id"))||!r.visible(a.userId(),session)) throw ApiException.missing();
@@ -36,8 +39,8 @@ public class AiJobsService {
     public JobView get(AuthPrincipal a,UUID id) { originals.student(a,false);auth.current(a);var j=r.get(id,false);if(!r.visible(a.userId(),j.sessionId())) throw ApiException.missing();return view(j); }
     public List<JobView> list(AuthPrincipal a,UUID session) { originals.student(a,false);auth.current(a);if(!r.visible(a.userId(),session)) throw ApiException.missing();return r.list(session).stream().map(AiJobsService::view).toList(); }
     private record Locked(AiJob job,Map<String,Object> session,boolean active) {}
-    private Locked lock(UUID id) { var before=r.get(id,false);UUID user=r.owner(before.sessionId());boolean active=r.lockUser(user);var s=r.lockSession(before.sessionId());return new Locked(r.get(id,true),s,active); }
-    private void allowed(Locked l) { if(!l.active()||!Set.of("OPEN","CLOSED").contains(l.session().get("status"))||((Number)l.session().get("generation")).longValue()!=l.job().generation()) throw conflict(); }
+    private Locked lock(UUID id) { var before=r.get(id,false);UUID user=r.owner(before.sessionId());boolean active=r.lockUser(user);r.lockControl(user);var s=r.lockSession(before.sessionId());return new Locked(r.get(id,true),s,active); }
+    private void allowed(Locked l) { if(!l.active()||!Set.of("OPEN","CLOSED").contains(l.session().get("status"))||((Number)l.session().get("generation")).longValue()!=l.job().generation()||(Set.of("RUNNING","SUCCEEDED").contains(l.job().status())&&!r.currentEpoch(l.job().id()))) throw conflict(); }
     private void running(Locked l,Execution e) {
         allowed(l);var j=l.job();if(!j.status().equals("RUNNING")||j.attempt()!=e.attempt()||j.fence()!=e.fence()||j.generation()!=e.generation()||!e.workerId().equals(j.workerId())||!j.id().equals(l.session().get("active_job"))||((Number)l.session().get("fence")).longValue()!=j.fence()||j.leaseUntil()==null||!j.leaseUntil().isAfter(r.now())||!j.deadline().isAfter(r.now())) throw conflict();
     }
@@ -79,14 +82,15 @@ public class AiJobsService {
     public boolean previewAllowed(UUID user,UUID id,long attempt,long fence,long generation) { try {var j=r.get(id,false);return r.visible(user,j.sessionId())&&j.status().equals("RUNNING")&&j.attempt()==attempt&&j.fence()==fence&&j.generation()==generation&&j.leaseUntil()!=null&&j.leaseUntil().isAfter(r.now());} catch(Exception e){return false;} }
     public void recover() {
         for(UUID id:r.expired()) tx.executeWithoutResult(t->{var l=lock(id);var j=l.job();if(j.terminal()) return;if(!l.active()) {markDeleted(j.sessionId(),l.session());return;}if(!j.deadline().isAfter(r.now())) r.terminal(j,"FAILED","DEADLINE_EXCEEDED");else if(j.status().equals("RUNNING")&&j.leaseUntil()!=null&&!j.leaseUntil().isAfter(r.now())) retry(j,"LEASE_EXPIRED");});
-        for(UUID id:r.inactive()) tx.executeWithoutResult(t->{r.lockUser(r.owner(id));var s=r.lockSession(id);markDeleted(id,s);});
-        for(UUID id:r.pendingCleanup()) tx.executeWithoutResult(t->{r.lockUser(r.owner(id));var s=r.lockSession(id);if(s.get("status").equals("DELETING")) r.cleanupData(id);});
+        for(UUID id:r.inactive()) tx.executeWithoutResult(t->{UUID user=r.owner(id);r.lockUser(user);r.lockControl(user);var s=r.lockSession(id);markDeleted(id,s);});
+        for(UUID id:r.pendingCleanup()) tx.executeWithoutResult(t->{UUID user=r.owner(id);r.lockUser(user);r.lockControl(user);var s=r.lockSession(id);if(s.get("status").equals("DELETING")) r.cleanupData(id);});
     }
     public Map<String,Object> metrics() {return r.metrics();}
     public Map<String,Object> resetContext(AuthPrincipal a,UUID session) {return tx.execute(t->{student(a);var s=r.lockSession(session);if(!a.userId().equals(s.get("student_id"))||!r.visible(a.userId(),session))throw ApiException.missing();r.resetContext(session,s);return Map.of("status","INVALIDATED");});}
     public Object memory(UUID id,Execution input,Result save) {
         var payload=tx.execute(t->{var l=lock(id);running(l,input);var data=new HashMap<String,Object>();data.put("workerId",input.workerId());data.put("generation",input.generation());data.put("attempt",input.attempt());data.put("fence",input.fence());
             data.put("question",originals.turnMessages(id).stream().filter(m->m.role().equals("USER")).findFirst().orElseThrow().body());
+            UUID user=(UUID)l.session().get("student_id");var selected=memories.retrieve(user,(String)data.get("question"));memoryRepository.refs(id,l.job().attempt(),l.job().fence(),selected);data.put("memories",selected);data.put("memoryEpoch",memoryRepository.control(user));
             if(save!=null){String answer=AiService.answer(save.body());if(!MemberService.sha256(answer).equals(save.resultHash()))throw conflict();data.put("answer",answer);}return data;});
         // FastAPI rechecks under the same row-lock order; never hold a lock across HTTP.
         return gateway.memory(id,save!=null,payload);
