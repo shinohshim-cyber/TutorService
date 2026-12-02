@@ -37,9 +37,11 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         global active, maximum
         data=json.loads(self.rfile.read(int(self.headers.get('Content-Length','0'))))
+        if self.path=='/api/show':
+            self.reply(200,{'model_info':{'gemma.context_length':131072}});return
         messages=data.get('messages',[])
         question=messages[-1].get('content','')
-        if self.path!='/api/chat' or data.get('options',{}).get('num_ctx')!=4096 or any('general-chat-private-marker' in m.get('content','') for m in messages):
+        if self.path!='/api/chat' or data.get('options',{}).get('num_ctx')!=4096 or data.get('think') is not False or data.get('truncate') is not False or data.get('shift') is not False or any('general-chat-private-marker' in m.get('content','') for m in messages):
             self.reply(400,{'error':'Invalid context'});return
         if '[error]' in question:
             self.reply(500,{'error':'private-model-error'});return
@@ -57,7 +59,9 @@ class Handler(BaseHTTPRequestHandler):
                 self.wfile.write((json.dumps(row,ensure_ascii=False)+'\n').encode());self.wfile.flush()
                 if index==0 and '[hold]' in question:
                     entered.set();release.wait(30)
-            self.wfile.write((json.dumps({'model':'gemma4:e2b','created_at':'2026-12-02T00:00:00Z','message':{'role':'assistant','content':''},'done':True,'done_reason':'stop','eval_count':40})+'\n').encode());self.wfile.flush()
+            prompt_count=max(1,sum(len(m.get('content','').encode()) for m in messages)//3)
+            if '[usage-overflow]' in question:prompt_count=9000
+            self.wfile.write((json.dumps({'model':'gemma4:e2b','created_at':'2026-12-02T00:00:00Z','message':{'role':'assistant','content':''},'done':True,'done_reason':'stop','eval_count':40,'prompt_eval_count':prompt_count})+'\n').encode());self.wfile.flush()
         except (BrokenPipeError,ConnectionResetError):
             pass
         finally:

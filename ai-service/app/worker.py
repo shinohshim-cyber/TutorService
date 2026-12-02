@@ -13,6 +13,7 @@ import jwt
 from pydantic import Field
 import redis
 from app.tutor import ModelSettings, Tutor, TutorInput
+from app.context import ContextLimit
 
 STREAM, GROUP = 'tutor:ai:jobs', 'ai-v1'
 
@@ -89,17 +90,20 @@ class Worker:
         async def generate():
             loaded = await self.rpc('/jobs/' + job + '/memory/load', execution)
             if loaded.status_code != 200:
+                if loaded.status_code==413:raise ContextLimit()
                 raise StaleExecution() if loaded.status_code == 409 else RuntimeError('Memory unavailable')
-            payload = {**claim['input'], 'history': loaded.json()['history']}
+            payload = {**claim['input'], 'history': loaded.json()['history'],'summary':loaded.json().get('summary','')}
             return await self.tutor.run(TutorInput(**payload), on_delta=delta)
         task = asyncio.create_task(generate())
         beat = asyncio.create_task(self.heartbeat(job, execution, task))
         try:
-            answer = (await task)['answer']
+            generated=await task
+            answer = generated['answer']
             await flush()
             result = {**execution, 'body': answer, 'resultHash': hashlib.sha256(answer.encode()).hexdigest()}
             saved = await self.rpc('/jobs/' + job + '/memory/save', result)
             if saved.status_code != 200:
+                if saved.status_code==413:raise ContextLimit()
                 raise StaleExecution() if saved.status_code == 409 else RuntimeError('Memory unavailable')
             result['checkpointId'] = saved.json()['checkpointId']
             # A lost response after commit resubmits exactly the same accepted attempt/hash.
@@ -107,12 +111,18 @@ class Worker:
                 try:
                     response = await self.rpc('/jobs/' + job + '/result', result)
                     if response.status_code == 200:
+                        if generated.get('usage'):
+                            Path('/tmp/tutor-context-metrics.json').write_text(json.dumps(generated['usage']))
                         return True
                     if response.status_code == 409:
                         return False
                 except httpx.HTTPError:
                     pass
                 await asyncio.sleep(.5)
+        except ContextLimit:
+            with contextlib.suppress(Exception):
+                await self.rpc('/jobs/'+job+'/failure',{**execution,'errorCode':'CONTEXT_LIMIT'})
+            return False
         except (asyncio.CancelledError, StaleExecution):
             return False
         except Exception:

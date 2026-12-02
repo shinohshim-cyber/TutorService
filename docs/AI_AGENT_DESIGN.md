@@ -2,6 +2,8 @@
 
 LangGraph가 학습 상담 흐름을 실행하고 LangChain Ollama 어댑터가 모델을 호출한다. Spring은 작업·세션·게시의 권위를 소유한다. Python worker는 생성 실행자다.
 
+7단계 실제 입력 예산·Rolling Summary/출처·추출 예약·문맥 reset은 [CONTEXT_IMPLEMENTATION](CONTEXT_IMPLEMENTATION.md)을 따른다. 추정기는 정확한 tokenizer라고 주장하지 않으며 실제 Ollama 사용량을 검증한다. 장기 기억 추출/게시·memory epoch·RAG는8단계 이후다.
+
 4단계 기본 Agent/원본은 [AI_BASIC_DESIGN](AI_BASIC_DESIGN.md), 5단계 jobs/큐·취소/삭제·preview는 [AI_ASYNC_DESIGN](AI_ASYNC_DESIGN.md), 6단계 Checkpointer의 실제 계약은 [SHORT_MEMORY_DESIGN](SHORT_MEMORY_DESIGN.md)을 따른다. 아래 memory epoch·추출·요약/RAG는7단계 이후 목표다. 잠금 순서는 사용자→session→job이며 기억 adapter의 제한 DB 함수도 같은 순서를 따른다. 모델 호출 중에는 잠금을 보유하지 않는다.
 
 ## 세션·작업 상태

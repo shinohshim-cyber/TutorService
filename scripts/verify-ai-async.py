@@ -90,13 +90,16 @@ def main():
         other.call('GET','/ai/sessions/'+s+'/messages',expected=404)
         student.call('POST','/ai/sessions/'+s+'/turns',{'clientMessageId':str(uuid.uuid4()),'body':'old sync'},410)
         if live:
+            env.command('exec','-T','ai-worker','python','-c',"from pathlib import Path; Path('/tmp/tutor-context-metrics.json').unlink(missing_ok=True)")
             start=time.monotonic();registered=enqueue(student,s,'1/2 + 1/4의 풀이와 최종 기약분수 결과를 한국어 일반 텍스트로 설명해 주세요.')
             final=wait(lambda:job(student,registered['jobId']) if state(registered['jobId'],'SUCCEEDED') else None,120)
             messages=student.call('GET','/ai/sessions/'+s+'/messages')[1]['items'];answer=next(m['body'] for m in messages if m['role']=='ASSISTANT')
             assert re.search(r'3\s*/\s*4|4분의\s*3|\\frac\{3\}\{4\}',answer)
             assert env.sql("SELECT config IS NOT NULL FROM aichat.ai_context_heads WHERE session_id='"+s+"'")=='t'
-            out=ROOT/'outputs/memory-verification/live-result.json';out.parent.mkdir(parents=True,exist_ok=True)
-            metrics={'elapsedSeconds':round(time.monotonic()-start,3),'attempt':final['attempt'],'answerBytes':len(answer.encode()),'qualityArithmetic':True}
+            usage=wait(lambda:json.loads(env.command('exec','-T','ai-worker','python','-c',"from pathlib import Path; print(Path('/tmp/tutor-context-metrics.json').read_text())")))
+            assert usage['promptTokens']<=usage['estimatedTokens']<=2560 and usage['outputTokens']<=256 and usage['thinking'] is False
+            out=ROOT/'outputs/context-verification/live-result.json';out.parent.mkdir(parents=True,exist_ok=True)
+            metrics={'elapsedSeconds':round(time.monotonic()-start,3),'attempt':final['attempt'],'answerBytes':len(answer.encode()),'qualityArithmetic':True,'usage':usage}
             out.write_text(json.dumps(metrics),encoding='utf-8');print('PASS LIVE: actual async worker/Ollama answer persisted '+json.dumps(metrics),flush=True);return
 
         env.command('stop','ai-worker')

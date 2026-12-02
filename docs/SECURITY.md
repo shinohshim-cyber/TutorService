@@ -1,5 +1,7 @@
 # 보안 및 개인정보 설계
 
+7단계 summary는 출처 있는 인용 데이터로만 전달하고 고정 system 규칙에 합치지 않는다. 추출형 요약이 새로운 개인정보/사실을 만들지 않도록 원문 인용·길이·lineage를 제한한다. 본인 context reset과 세션 삭제는 세대/fence·이벤트/예약을 무효화한다. 실제 usage가 보수 추정/예산을 넘으면 답변/head 수락을 차단한다. NoTruncationTransport는 고정 Ollama client 요청에 truncate=false/shift=false를 전달한다. 요약/질문/토큰은 로그에 기록하지 않으며 운영 metrics는 수치만 저장한다.
+
 6단계 단기 기억은 [SHORT_MEMORY_DESIGN](SHORT_MEMORY_DESIGN.md)에 정의한다. worker에 checkpoint Redis/DB 자격을 주지 않는다. 별도 tutor:memory scope의 본문 hash JWT와 실행 worker/attempt/fence/세대·활성 계정·lease를 검사한다. FastAPI는 DB 행 잠금을 보유한 짧은 Redis 작업만 수행한다. 제한 SECURITY DEFINER 함수는 search_path 고정/PUBLIC EXECUTE 회수, tutor_ai에 원본/업무 테이블 직접 권한 없음이 원칙이다. 삭제 DB tombstone이 Redis 복원보다 우선한다.
 
 이 문서는 구현 요구사항이며 법률 검토 완료를 의미하지 않는다. 실제 운영 전 대상 연령·기관 역할·처리 근거·원본 및 백업 보관 기간·정보주체 권리 절차를 확정한다. 개발 fixture는 가상 학생 데이터만 사용한다.

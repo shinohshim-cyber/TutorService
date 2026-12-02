@@ -16,6 +16,7 @@ def test_real_graph_streams_message_chunks(monkeypatch):
     async def scenario():
         worker = Worker(Settings(redis_password='unused', ai_worker_jwt_key='ab' * 32))
         worker.tutor.model = FakeListChatModel(responses=['가상 스트리밍 답변'])
+        monkeypatch.setattr(worker.tutor,'validate_usage',lambda metadata,projected:{'promptTokens':1,'outputTokens':1,'estimatedTokens':projected})
         async def check():
             pass
         monkeypatch.setattr(worker.tutor, 'check_model', check)

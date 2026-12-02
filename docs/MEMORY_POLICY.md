@@ -4,6 +4,8 @@
 
 ## 단기 기억 수명
 
+7단계부터 context state는 최근 최대5문답/10메시지와 출처/revision이 있는 추출형 summary를 저장한다. 모델 입력은 현재 질문을 우선하여 이전 문답/요약을 예산에 맞춘다. 원본을 압축으로 삭제하지 않으며 TTL/active pin·삭제 관문은6단계를 유지한다. 명시 정정(`정정:`/`정정합니다`)은 등록 트랜잭션에서 세대 증가/활성 작업 취소·기존 head/예약을 무효화하여 답변 실패/취소 후에도 과거 요약을 되살리지 않는다. 본인 context DELETE도 같은 관문을 사용한다. 자세한 계약은 [CONTEXT_IMPLEMENTATION](CONTEXT_IMPLEMENTATION.md)을 따른다.
+
 6단계 실제 구현은 [SHORT_MEMORY_DESIGN](SHORT_MEMORY_DESIGN.md)을 따른다. AsyncRedisSaver0.6.0의 checkpoint/pending-write/latest/registry 관련 키를 동일 DB lifecycle 잠금 아래 관리한다. worker는 직접 Redis에 쓰지 않으며 FastAPI adapter의 제한 DB 함수가 모든 Saver 진입 경로를 보호한다. 초기 모델 입력은 기존 최대2문답/600 UTF-8바이트이며 요약/최근10개 확장은7단계다. 만료 시 원본 전체를 다시 읽지 않는다.
 
 - thread의 최근 대화·요약·실행 상태는 Redis Checkpointer에 저장한다.

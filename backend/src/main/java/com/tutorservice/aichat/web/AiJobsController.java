@@ -17,6 +17,7 @@ public class AiJobsController {
     @GetMapping("/api/v1/ai/sessions/{id}/jobs") public List<JobView> list(@AuthenticationPrincipal AuthPrincipal a,@PathVariable("id") UUID id){return jobs.list(a,id);}
     @PostMapping("/api/v1/ai/jobs/{id}/cancel") public JobView cancel(@AuthenticationPrincipal AuthPrincipal a,@PathVariable("id") UUID id){return jobs.cancel(a,id);}
     @DeleteMapping("/api/v1/ai/sessions/{id}") @ResponseStatus(HttpStatus.ACCEPTED) public Map<String,Object> delete(@AuthenticationPrincipal AuthPrincipal a,@PathVariable("id") UUID id){return jobs.delete(a,id);}
+    @DeleteMapping("/api/v1/ai/sessions/{id}/context") @ResponseStatus(HttpStatus.ACCEPTED) public Map<String,Object> reset(@AuthenticationPrincipal AuthPrincipal a,@PathVariable("id") UUID id){return jobs.resetContext(a,id);}
     @PostMapping("/internal/v1/ai/jobs/{id}/claim") public ResponseEntity<Claimed> claim(@PathVariable("id") UUID id,@Valid @RequestBody Claim input){var c=jobs.claim(id,input);return c==null?ResponseEntity.noContent().build():ResponseEntity.ok(c);}
     @PostMapping("/internal/v1/ai/jobs/{id}/heartbeat") @ResponseStatus(HttpStatus.NO_CONTENT) public void heartbeat(@PathVariable("id") UUID id,@Valid @RequestBody Execution input){jobs.heartbeat(id,input);}
     @PostMapping("/internal/v1/ai/jobs/{id}/result") public JobView result(@PathVariable("id") UUID id,@Valid @RequestBody Result input){return jobs.result(id,input);}

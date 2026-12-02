@@ -181,3 +181,16 @@ python scripts/verify-memory.py
 다른 요청/장애 테스트와 동시에 실행하지 않는다. 검증은 worker/AI 서비스 재시작, checkpoint Redis 일시 중지, 소유 UUID의 완료/만료 시각 이동으로24시간 정책을 재현한다. 마지막에는 기존 서비스·가상 계정/소유 key를 복구·정리한다. FLUSH/볼륨 제거를 하지 않는다.
 
 Redis 백업 복원은 writer(ai-worker/ai-service)를 중지한 상태에서 수행한다. DB 복원/삭제 ledger를 먼저 확인하고 ai-service의 DB 기반 sweep으로 취소·삭제·만료·비승인 namespace를 정리한 후 worker를 재개한다. 운영 백업/재해 복구 전체 검증은12단계다. 정상 Redis 재시작은 DB guard가 stale 실행을 차단한다. enqueue가 checkpoint Redis 장애로503이면 복구 후 같은 clientMessageId로 재시도한다. 읽기·UI 새로고침은 수명을 늘리지 않는다.
+
+## 7단계 Context Engineering
+
+전체 Compose 재빌드로 V8과 새 Python context 모듈을 적용한다. 모델/의존성 lock은 변경하지 않는다. 고정 gemma4:e2b digest/실제 num_ctx4096·생성256·thinking=false를 사용하고 모델 info.context_length를 확인한다. 입력 budget2560은 출력 reserve1024·여유512를 제외한 값이며 UTF-8/framing 보수 추정이다. 정확한 tokenizer 수치와 구분한다. Ollama 실제 prompt/eval count를 검사하고 truncate=false/shift=false를 명시한다.
+
+```powershell
+python scripts/verify-context.py
+python scripts/verify-ai.py --live
+```
+
+컨텍스트 검증은 소유 UUID의 결과/Outbox rollback trigger·동시 reset·긴 인용 요약 실패·private Ollama의 사용량 초과를 재현한다. worker/ai-service를 임시 설정으로 재생성하므로 다른 요청/장애 테스트와 동시에 실행하지 않는다. finally에서 worker 모델·서비스·소유 계정/key/trigger만 복구·정리한다.
+
+최신 수치만 있는 worker `/tmp/tutor-context-metrics.json`은 임시 운영 측정이며 restart 후 유지하지 않는다. --live는 실제 prompt/output/estimate·지연·정답을 ignored outputs/context-verification에 저장한다. 압축 추출 예약은 RESERVED 상태로만 남으며8단계 실제 추출 worker는 아직 없다. 학생 context DELETE는 원본을 보존하고 단기 문맥을 무효화한다. UI 통합은11단계다.
