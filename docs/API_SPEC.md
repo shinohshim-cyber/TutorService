@@ -38,8 +38,9 @@ Access JWT는 `Authorization: Bearer`로 전달한다. pagination은 `limit` 기
 | GET /ai/sessions | 세션 목록 | 학생 본인 |
 | GET /ai/sessions/{id} | 세션 상태 | 학생 본인, 4단계 구현 |
 | GET /ai/sessions/{id}/messages | cursor → 완성 원본 목록 | 학생 본인 |
-| POST /ai/sessions/{id}/turns | clientMessageId,body → 200 {turnId,status,messages} | 4단계 개발 검증용 동기 요청, OPEN만 신규 등록 |
-| POST /ai/sessions/{id}/messages | clientMessageId,body → 202 {messageId,jobId,status} | 5단계 예정, OPEN만 질문/job/outbox 원자 등록 |
+| POST /ai/sessions/{id}/turns | → 410 SYNC_AI_REMOVED | 4단계 동기 검증 경로 종료, 신규 messages API 사용 |
+| POST /ai/sessions/{id}/messages | clientMessageId,body → 202 {messageId,jobId,status} | OPEN만 질문/job/outbox 원자 등록, 같은 키/내용은 기존 job |
+| GET /ai/sessions/{id}/jobs | 최근100개 작업 상태 | 본인, seq 내림차순 |
 | GET /ai/jobs/{id} | status,attempt,answerMessageId?,errorCode? | 세션 소유 학생 |
 | POST /ai/jobs/{id}/cancel | → terminal job | 이미 SUCCEEDED이면 기존 상태, CANCELLED이면 멱등 |
 | POST /ai/sessions/{id}/close | → CLOSED | 새 질문 금지, 활성 작업은 유지 |
@@ -78,7 +79,7 @@ WebSocket endpoint `/ws`. 브라우저는 STOMP CONNECT header에 access token�
 
 ## 내부 서비스·큐 계약
 
-4단계 구현은 [AI_BASIC_DESIGN](AI_BASIC_DESIGN.md)을 따른다. `POST FastAPI /internal/v1/ai/tutor`는 별도 HS256 서비스 JWT의 iss/aud/sub/scope/exp와 bodyHash를 검증하고 `{sessionId,threadId,turnId,fence,history,question}`을 받는다. `{turnId,fence,answer,elapsedMs}`를 반환하며 원본 저장은 Spring만 수행한다. 모델 설정 조회는 인증된 `GET /internal/v1/ai/model`이다. 아래 jobs/heartbeat/result/control/cleanup과 Redis 비동기 큐 계약은5단계 이후이며 아직 구현하지 않았다.
+현재5단계는 [AI_ASYNC_DESIGN](AI_ASYNC_DESIGN.md)을 따른다. 별도 Python ai-worker가 Redis Streams를 소비하고 Spring의 claim/heartbeat/preview/result/failure를 호출한다. 내부 worker JWT는 FastAPI용과 다른 키·iss/aud/sub/scope 및 bodyHash/최대30초를 확인한다. FastAPI의4단계 tutor/model 내부 인증 경로는 개발·진단용으로 유지하며 외부 turns 동기 경로는410이다. 기억 commit과 FastAPI control/cleanup은6단계 이후의 계약이며 현재 worker 제어는 DB 검증과 heartbeat/preview 거절로 수행한다.
 
 서비스 인증은 별도 짧은 수명 JWT(aud/iss/scope 확인) 또는 mTLS다. 외부 access token을 내부 권한으로 재사용하지 않는다.
 
@@ -88,9 +89,15 @@ WebSocket endpoint `/ws`. 브라우저는 STOMP CONNECT header에 access token�
 | POST Spring /internal/v1/ai/jobs/{id}/heartbeat | fence/attempt 조건부 lease 갱신, 취소·삭제 신호 반환 |
 | POST Spring /internal/v1/ai/jobs/{id}/result | generation,contextMemoryEpoch,attempt,fence,resultHash,body,candidateCheckpoint → 조건부 원자 수락 |
 | POST Spring /internal/v1/ai/jobs/{id}/failure | 재시도 가능/불가능 오류, 상태 조건부 전이 |
+| POST Spring /internal/v1/ai/jobs/{id}/preview | workerId,generation,attempt,fence,seq,delta(최대256 UTF-8바이트) →204, 이전seq 멱등/빈 seq 간격409 |
+| GET Spring /internal/v1/ai/metrics | worker 인증, 상태·pending Outbox/cleanup·stale lease·DLQ 집계 |
 | POST Spring /internal/v1/ai/memories/commit | extraction source,epoch,revision,출처·범위 검증 후 게시 |
 | POST FastAPI /internal/v1/ai/control | jobId,generation,controlId,cancel/delete 신호. DB 상태가 최종 권위 |
 | POST FastAPI /internal/v1/ai/cleanup | cleanupId,subject,generation → 멱등 정리 상태 |
 | GET FastAPI /internal/v1/health/ready | 설정·모델·저장소 readiness, 비밀정보 제외 |
 
 Streams job event는 `{schemaVersion:1,eventId,jobId}` 중심이며 본문·JWT·기억은 넣지 않는다. duplicate event도 claim에서 상태 확인한다. 동일 result key+hash 재제출은 기존 결과, 다른 hash는 409. 폐기된 fence·취소·삭제 결과는 게시하지 않고 discarded 원인만 기록한다. preview 수신도 job 상태·generation을 확인한다. 내부 payload는 크기 제한·schema 검증·서비스 scope를 적용한다.
+
+5단계 claim 입력은 `{workerId}`, terminal/삭제 작업은204, 선행 미종료·유효 실행/재시도 대기는409다. 수락 시 `{jobId,generation,attempt,fence,leaseUntil,input:{sessionId,threadId,turnId,fence,history,question}}`을 반환한다. 이후 heartbeat는 `{workerId,generation,attempt,fence}`, result는 여기에 body/resultHash, failure는 errorCode를 추가한다. errorCode는 MODEL_UNAVAILABLE/MODEL_TIMEOUT/INVALID_OUTPUT만 허용한다. 아직 memory epoch·candidate checkpoint는 받지 않는다. JobView는 `{jobId,sessionId,seq,status,attempt,fence,generation,answerMessageId,errorCode}`이며 삭제 세션에서는 조회404다. cancel은 terminal 상태를 바꾸지 않는다.
+
+AI_PREVIEW payload는 `{jobId,generation,attempt,fence,seq,delta,provisional:true}`, AI_FINAL은 JobView다. final은 커밋한 Outbox ID를 eventId로 사용한다. 클라이언트는 preview를 원본 메시지로 저장하지 않고 terminal/삭제에서 제거한다. DB 이력과 job 상태가 재접속 복구 기준이다.

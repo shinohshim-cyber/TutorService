@@ -20,12 +20,12 @@ public class AiRepository {
         if(!"STUDENT".equals(rows.getFirst().get("role"))) throw new ApiException(403,"STUDENT_ONLY","학생 전용 기능입니다.");
     }
     public AiSession session(UUID user,UUID id,boolean lock) {
-        return db.query("SELECT *,coalesce(lease_until>now(),false) AS leased FROM aichat.ai_sessions WHERE student_id=? AND id=?"+(lock?" FOR UPDATE":""),SESSION,user,id).stream().findFirst().orElseThrow(ApiException::missing);
+        return db.query("SELECT *,coalesce(lease_until>clock_timestamp(),false) AS leased FROM aichat.ai_sessions WHERE student_id=? AND id=? AND status IN ('OPEN','CLOSED')"+(lock?" FOR UPDATE":""),SESSION,user,id).stream().findFirst().orElseThrow(ApiException::missing);
     }
     public AiSession create(UUID user,String title) {
         UUID id=UUID.randomUUID();db.update("INSERT INTO aichat.ai_sessions(id,student_id,thread_id,title) VALUES (?,?,?,?)",id,user,UUID.randomUUID(),title);return session(user,id,false);
     }
-    public List<AiSession> sessions(UUID user,UUID cursor,int limit) { return db.query("SELECT *,coalesce(lease_until>now(),false) AS leased FROM aichat.ai_sessions WHERE student_id=? AND id>? ORDER BY id LIMIT ?",SESSION,user,cursor,limit+1); }
+    public List<AiSession> sessions(UUID user,UUID cursor,int limit) { return db.query("SELECT *,coalesce(lease_until>clock_timestamp(),false) AS leased FROM aichat.ai_sessions WHERE student_id=? AND id>? AND status IN ('OPEN','CLOSED') ORDER BY id LIMIT ?",SESSION,user,cursor,limit+1); }
     public Optional<AiTurn> attempt(UUID session,UUID client) {
         return db.query("SELECT * FROM aichat.ai_turns WHERE session_id=? AND client_message_id=?",(r,n)->new AiTurn(r.getObject("id",UUID.class),r.getString("request_hash"),r.getString("status"),r.getLong("fence")),session,client).stream().findFirst();
     }

@@ -2,7 +2,7 @@
 
 학생·선생님의 실시간 1:1 채팅과 학생 전용 AI 학습 상담을 통합한다. AI 상담은 단기·장기 기억, Context Engineering, pgvector 검색과 Neo4j GraphRAG를 단계적으로 도입한다.
 
-현재 상태: **4단계 AI 기본 채팅 구현 및 검증**. 3단계 일반 채팅을 PR #4로 병합했고 학생 전용 AI 세션/thread, 별도 서비스 JWT, LangGraph·Ollama, 멱등 원본/Outbox, 이력·최소 상담 화면을 추가했다. Java21을 유지하며 AI 비동기 큐·취소·스트리밍·기억/RAG는 후속 단계다. 기준일은 2026-11-30(Asia/Seoul)이다. 현재 계약은 [AI_BASIC_DESIGN](docs/AI_BASIC_DESIGN.md), 결과와 제약은 [4단계 보고](docs/PHASE_04_REPORT.md)를 따른다. 원격 필수 CI·병합 근거는 [TUT-7](https://gad03302.atlassian.net/browse/TUT-7)과 TUT-47~52에 연결한다. 실행법은 [LOCAL_SETUP](docs/LOCAL_SETUP.md)을 따른다.
+현재 상태: **5단계 AI 비동기 응답 구현 및 검증**. 4단계를 PR #5로 병합했고 Redis Streams 별도 worker, DB 순번/lease/fence, 멱등 원본·결과, 취소·종료·삭제, preview/final과 장애 복구를 추가했다. Java21·기존 일반 채팅을 유지하며 기억/Checkpointer/RAG는6단계 이후다. 기준일은2026-12-02(Asia/Seoul)이다. 현재 계약은 [AI_ASYNC_DESIGN](docs/AI_ASYNC_DESIGN.md), 결과와 제약은 [5단계 보고](docs/PHASE_05_REPORT.md)를 따른다. 원격 필수 CI·병합 근거는 [TUT-8](https://gad03302.atlassian.net/browse/TUT-8)과 TUT-53~62에 연결한다. 실행법은 [LOCAL_SETUP](docs/LOCAL_SETUP.md)을 따른다.
 
 ## 로컬 실행
 
@@ -89,6 +89,8 @@ Redis Checkpointer는 Redis JSON과 Query Engine이 필요하다. Python 3.12는
 | [AI_AGENT_DESIGN](docs/AI_AGENT_DESIGN.md) | 작업 상태·순서·취소·저장 |
 | [AI_BASIC_DESIGN](docs/AI_BASIC_DESIGN.md) | 4단계 동기 turns·내부 인증·Agent 계약 |
 | [PHASE_04_REPORT](docs/PHASE_04_REPORT.md) | 실제 모델·통합 검증과 단계 결과 |
+| [AI_ASYNC_DESIGN](docs/AI_ASYNC_DESIGN.md) | 5단계 jobs/큐·권한·취소/삭제·preview/final 계약 |
+| [PHASE_05_REPORT](docs/PHASE_05_REPORT.md) | 비동기 장애·경합·실제 모델/UI 및 제약 |
 | [MEMORY_POLICY](docs/MEMORY_POLICY.md) | TTL·추출·정정·삭제 |
 | [CONTEXT_ENGINEERING](docs/CONTEXT_ENGINEERING.md) | 압축·요약·예산 |
 | [RAG_DESIGN](docs/RAG_DESIGN.md) | 문서 파이프라인·검색 범위·그래프 |
@@ -99,4 +101,4 @@ Redis Checkpointer는 Redis JSON과 Query Engine이 필요하다. Python 3.12는
 
 ## 다음 작업
 
-4단계 검증·병합 후 다음은5단계 AI 비동기 응답 처리다. jobs/Outbox/Redis Streams worker, 순번·lease/fence, 취소·삭제 경합, 응답 상태·preview/final과 복구를 사용자 확인 후 진행한다. 인증·채팅·AI 장애 검증은 컨테이너 일시 정지/재생성·Redis ACL 변경·backend 재시작을 포함하므로 다른 요청 없이 순서대로 실행한다.
+5단계 검증·병합 후 다음은6단계 AI 단기 기억이다. LangGraph Redis Checkpointer·24시간 TTL·활성 작업 pin·수명/namespace와 stale·삭제 재생성 방지를 사용자 확인 후 구현한다. 인증·채팅·AI 장애 검증은 컨테이너 일시 정지/재생성·Redis ACL 변경·backend 재시작을 포함하므로 다른 요청 없이 순서대로 실행한다.

@@ -50,7 +50,7 @@ jobs:
         run: python scripts/verify-auth.py
       - name: Verify general chat and real STOMP delivery
         run: python scripts/verify-chat.py
-      - name: Verify AI basic chat with deterministic private Ollama fixture
+      - name: Verify AI asynchronous jobs and streaming with private Ollama fixture
         run: python scripts/verify-ai.py
       - name: Stop CI services
         if: always()

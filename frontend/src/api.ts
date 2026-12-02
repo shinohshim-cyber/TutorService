@@ -43,6 +43,7 @@ export function refresh(): Promise<Profile | null> {
   pending = (navigator.locks ? navigator.locks.request('tutor-refresh', run) : run()).finally(() => { pending = null; });
   return pending;
 }
+export class ApiError extends Error { constructor(public readonly status: number, message: string) { super(message); } }
 export async function api<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
   let response = await raw(path, method, body);
   if (response.status === 401 && !path.startsWith('/auth/')) {
@@ -50,7 +51,7 @@ export async function api<T>(path: string, method = 'GET', body?: unknown): Prom
   }
   if (!response.ok) {
     const messages: Record<number, string> = { 400: '입력 형식과 비밀번호 조건을 확인해 주세요.', 401: '로그인 정보가 올바르지 않거나 세션이 만료되었습니다.', 403: '권한 또는 초대 정보를 확인해 주세요.', 404: '접근할 수 있는 항목이 없습니다.', 409: '이미 처리되었거나 현재 상태에서 진행할 수 없습니다.', 429: '요청이 많습니다. 잠시 후 다시 시도해 주세요.', 503: '서비스 연결이 원활하지 않습니다. 잠시 후 다시 시도해 주세요.' };
-    throw new Error(messages[response.status] ?? '요청을 처리할 수 없습니다.');
+    throw new ApiError(response.status, messages[response.status] ?? '요청을 처리할 수 없습니다.');
   }
   return response.status === 204 ? undefined as T : response.json() as Promise<T>;
 }

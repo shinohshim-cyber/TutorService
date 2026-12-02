@@ -1,5 +1,7 @@
 # 데이터베이스 설계
 
+V5는 aichat.ai_jobs, ai_tombstones, ai_cleanup, ai_dead_letters와 세션 generation/next_job_seq/active_job, AI Outbox 전달 상태/lease를 추가한다. V4 원본은 보존하고 기존 Outbox는 DELIVERED로 전진 처리하여 과거 질문이 재실행되지 않도록 한다. 새 job.id는 turn.id와1:1, (session_id,seq) UNIQUE이고 answer_id는 원본 삭제 시 SET NULL이다. 세션 행이 thread의 active job·단조 fence를 소유한다. terminal/삭제/재시도와 결과는 같은 행 잠금 순서로 처리하며 실제 시간 비교는 clock_timestamp()를 사용한다. 삭제 원본은 cleanup에서 정리하되 tombstone/terminal ID는 재실행 방지용으로 보존한다. 상세 계약은 [AI_ASYNC_DESIGN](AI_ASYNC_DESIGN.md)이다.
+
 상태: 단계별 구현 중. V1은 확장·schema·권한, V2는 회원/관계, V3는 일반 채팅·공통 Outbox/알림, V4는 aichat.ai_sessions/ai_turns/ai_messages/ai_outbox_events를 생성한다. 기억/RAG 및 비동기 jobs는 이후 단계다. PostgreSQL은 업무·게시 상태의 단일 원본이다. PK는 서버 생성 UUID, 시간은 timestamptz를 사용한다.
 
 4단계 AI 기본 테이블은 [AI_BASIC_DESIGN](AI_BASIC_DESIGN.md)을 따른다. ai_sessions는 학생·서버 thread·OPEN/CLOSED·next_seq·active_turn·fence·lease_until을 소유한다. ai_turns는 `(session_id,client_message_id)` UNIQUE와 요청 hash, RUNNING/SUCCEEDED/FAILED, fence를 가진다. ai_messages는 `(session_id,message_seq)` 및 `(turn_id,role)` UNIQUE로 질문/답변 중복을 막는다. ai_outbox_events는 `(turn_id,type,fence)` UNIQUE의 요청·완료·실패 메타데이터이며4단계에는 DB 기록만 수행한다. 아래 jobs/세대/기억 관련 열은5단계 이후 목표 모델이며 V4 적용 완료와 혼동하지 않는다.

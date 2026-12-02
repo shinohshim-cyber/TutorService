@@ -28,6 +28,8 @@ FastAPI/Redis/PostgreSQL/Neo4j/Ollama는 외부 공개하지 않는다. 내부 J
 
 ## AI 및 RAG 보안
 
+5단계는 [AI_ASYNC_DESIGN](AI_ASYNC_DESIGN.md)의 별도 AI_WORKER_JWT_KEY를 worker/Spring에만 주입한다. FastAPI용·외부 Access JWT는 worker 권한으로 사용하지 않는다. 내부 경로만 별도 stateless 인증 체인이며 외부 API의 CSRF/Origin 검증을 유지한다. worker에는 DB 접속 자격정보를 주지 않고 Redis에는 ID 이벤트만 넣는다. claim/heartbeat/preview/result/failure는 DB 학생·session·job 상태/세대/attempt/fence/worker UUID/lease를 검증한다. 삭제는 tombstone과 cleanup으로 원본을 정리하며 조회를 즉시 차단한다. raw token·질문·출력은 로그에 남기지 않고 preview는 DB/Redis 본문으로 저장하지 않는다. 상태 변경 후 outbound에서도 preview를 재검사한다. 초기 worker1·Spring1이며 운영 TLS/서비스 키 교체·부하/백업 검증은12단계다.
+
 4단계 AI 기본 계약은 [AI_BASIC_DESIGN](AI_BASIC_DESIGN.md)을 따른다. Spring은 현재 DB의 학생 역할·세션 소유권으로 범위를 결정한다. 별도32바이트 서비스 키와 최대30초 HS256 JWT의 issuer/audience/sub/scope/시간/jti/bodyHash를 FastAPI에서 확인하며 외부 Access를 재사용하지 않는다. FastAPI와 Ollama의 호스트 포트는 새로 공개하지 않는다. LangSmith tracing은 비활성화하고 Agent에 도구·일반 채팅·기억/RAG를 연결하지 않는다. React는 답변을 일반 텍스트로 escape하여 표시하며 HTML을 직접 렌더링하지 않는다. 질문2,000바이트·완료 원본2쌍/600바이트·출력8,000바이트를 제한하고 실제 모델 digest를 검사한다. 모델 대기 중 계정 탈퇴·실행 lease 만료/새 fence가 발생하면 최종 저장을 거절한다. 세션 삭제/취소·파생 기억 정리는5단계 이후이며 현재 완료로 주장하지 않는다.
 
 프롬프트·자료·기억은 신뢰할 수 없는 데이터다. prompt injection으로 지침이나 검색 필터를 변경할 수 없게 server scope를 고정한다. 파라미터화 SQL/Cypher와 고정 tool schema만 사용한다. 모델 출력은 HTML sanitize 및 안전한 Markdown 렌더링을 거친다. 임의 파일·shell·네트워크 도구를 제공하지 않는다.

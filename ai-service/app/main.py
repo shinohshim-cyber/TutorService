@@ -8,16 +8,12 @@ from pydantic import Field
 from pydantic_settings import BaseSettings
 from sqlalchemy import create_engine, text
 from sqlalchemy.exc import SQLAlchemyError
-from app.tutor import Tutor, TutorInput, service_auth
+from app.tutor import Tutor, TutorInput, service_auth, ModelSettings
 
 
-class Settings(BaseSettings):
+class Settings(ModelSettings):
     ai_db_url: str
     ai_service_jwt_key: str = Field(pattern=r'^[0-9a-fA-F]{64}$')
-    ollama_url: str = 'http://host.docker.internal:11434'
-    ollama_model: str = 'gemma4:e2b'
-    ollama_model_digest: str = 'b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2'
-    ai_model_timeout_seconds: float = Field(default=90, gt=0, le=90)
 
 
 @asynccontextmanager
