@@ -86,12 +86,22 @@ class Worker:
             if len(pending.encode()) >= 96:
                 await flush()
 
-        task = asyncio.create_task(self.tutor.run(TutorInput(**claim['input']), on_delta=delta))
+        async def generate():
+            loaded = await self.rpc('/jobs/' + job + '/memory/load', execution)
+            if loaded.status_code != 200:
+                raise StaleExecution() if loaded.status_code == 409 else RuntimeError('Memory unavailable')
+            payload = {**claim['input'], 'history': loaded.json()['history']}
+            return await self.tutor.run(TutorInput(**payload), on_delta=delta)
+        task = asyncio.create_task(generate())
         beat = asyncio.create_task(self.heartbeat(job, execution, task))
         try:
             answer = (await task)['answer']
             await flush()
             result = {**execution, 'body': answer, 'resultHash': hashlib.sha256(answer.encode()).hexdigest()}
+            saved = await self.rpc('/jobs/' + job + '/memory/save', result)
+            if saved.status_code != 200:
+                raise StaleExecution() if saved.status_code == 409 else RuntimeError('Memory unavailable')
+            result['checkpointId'] = saved.json()['checkpointId']
             # A lost response after commit resubmits exactly the same accepted attempt/hash.
             for _ in range(3):
                 try:

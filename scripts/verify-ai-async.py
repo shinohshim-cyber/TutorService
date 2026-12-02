@@ -94,7 +94,8 @@ def main():
             final=wait(lambda:job(student,registered['jobId']) if state(registered['jobId'],'SUCCEEDED') else None,120)
             messages=student.call('GET','/ai/sessions/'+s+'/messages')[1]['items'];answer=next(m['body'] for m in messages if m['role']=='ASSISTANT')
             assert re.search(r'3\s*/\s*4|4분의\s*3|\\frac\{3\}\{4\}',answer)
-            out=ROOT/'outputs/ai-async-verification/live-result.json';out.parent.mkdir(parents=True,exist_ok=True)
+            assert env.sql("SELECT config IS NOT NULL FROM aichat.ai_context_heads WHERE session_id='"+s+"'")=='t'
+            out=ROOT/'outputs/memory-verification/live-result.json';out.parent.mkdir(parents=True,exist_ok=True)
             metrics={'elapsedSeconds':round(time.monotonic()-start,3),'attempt':final['attempt'],'answerBytes':len(answer.encode()),'qualityArithmetic':True}
             out.write_text(json.dumps(metrics),encoding='utf-8');print('PASS LIVE: actual async worker/Ollama answer persisted '+json.dumps(metrics),flush=True);return
 
@@ -126,7 +127,9 @@ def main():
         print('PASS JOB-01/SECURITY: student scope, worker JWT, concurrent idempotency and atomic registration rollback',flush=True)
 
         worker=str(uuid.uuid4());c1=claimed(j1,worker);e1=execution(c1,worker)
-        assert c1['input']['history']==[{'role':'USER','content':'legacy question'},{'role':'ASSISTANT','content':'legacy answer'}]
+        assert c1['input']['history']==[]  # Phase6 context comes only from the accepted unexpired head.
+        legacy_messages=student.call('GET','/ai/sessions/'+s+'/messages')[1]['items']
+        assert any(m['body']=='legacy answer' for m in legacy_messages)
         rpc('/jobs/'+j1+'/claim',{'workerId':str(uuid.uuid4())},409)
         j2=enqueue(student,s)['jobId'];rpc('/jobs/'+j2+'/claim',{'workerId':worker},409)
         worker3=str(uuid.uuid4());s2=session(student);j3=enqueue(student,s2)['jobId'];c3=claimed(j3,worker3);e3=execution(c3,worker3)
@@ -253,6 +256,9 @@ def main():
         env.command('stop','ai-worker')
         env.sql('DROP TRIGGER IF EXISTS '+fault+' ON aichat.ai_outbox_events; DROP FUNCTION IF EXISTS aichat.'+fault+'()')
         if SESSIONS:
+            for session_id in SESSIONS:
+                own=[key for key in env.redis('checkpoint-redis','KEYS','*:'+session_id+'-*').splitlines() if key]
+                if own:env.redis('checkpoint-redis','DEL',*own)
             ids="'"+"','".join(SESSIONS)+"'"
             env.sql('BEGIN; UPDATE aichat.ai_sessions SET active_job=NULL,active_turn=NULL WHERE id IN ('+ids+'); DELETE FROM aichat.ai_dead_letters WHERE job_id IN (SELECT id FROM aichat.ai_jobs WHERE session_id IN ('+ids+')); DELETE FROM aichat.ai_outbox_events WHERE session_id IN ('+ids+'); DELETE FROM aichat.ai_messages WHERE session_id IN ('+ids+'); DELETE FROM aichat.ai_jobs WHERE session_id IN ('+ids+'); DELETE FROM aichat.ai_turns WHERE session_id IN ('+ids+'); DELETE FROM aichat.ai_tombstones WHERE session_id IN ('+ids+'); DELETE FROM aichat.ai_cleanup WHERE session_id IN ('+ids+'); DELETE FROM aichat.ai_sessions WHERE id IN ('+ids+'); COMMIT')
         for family in auth.FAMILIES:env.redis('redis','DEL','tutor:auth:family:'+family)

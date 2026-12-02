@@ -173,3 +173,23 @@ CI 필수 `build-and-integration`은 Java/프런트/AI 테스트, Compose 기동
 중간 LangGraph 콜백 누락은 RunnableConfig 전달로 수정했고 저장소 프록시의 필드 직접 접근은 Repository 메서드로 옮겼다. 기동/장애 검증 순서를 직렬화하고 공백 preview 조각, UI 재시도/terminal 정리·삭제 확인 표시를 보완한 후 해당 검증을 다시 통과했다. uv 캐시 접근 거절은 승인된 실행에서 pip check를 다시 수행해60개 호환을 확인했다. 실패·미실행을 통과로 계산하지 않았다.
 
 실제 모델·Chrome 검증은 로컬이며 CI는 가상 모델과 실제 서비스 통합을 실행한다. worker1/Spring1의 기능 검증이다. 다중 Spring fanout·부하/50명·운영 TLS/키 교체/백업·전체 접근성·기억/Checkpointer/RAG는 이번 완료 범위가 아니다.
+
+## 6단계 실제 검증 기록
+
+2026-12-02, TUT-9/TUT-63~67. [SHORT_MEMORY_DESIGN](SHORT_MEMORY_DESIGN.md)과 [PHASE_06_REPORT](PHASE_06_REPORT.md)의 범위다. 실제 원격 필수 CI와 최종 병합은 PR/Jira에 연결한 뒤 완료 처리한다.
+
+| 검증 | 실제 결과 |
+| --- | --- |
+| Java21 Gradle build/JUnit | PASS,8개 실패0 |
+| Python pytest·해시 lock | PASS,20개. UTF-8/600바이트/완전한 문답 쌍3개·체크포인트 거절 시 결과 미제출1개 추가, 설치67개 호환 |
+| verify-memory.py | PASS, 실제 PG/Redis/Saver8그룹. JSON checkpoint·pending-write·latest·registry4유형, 후보 비공개/다른 hash409·승인 head 원자 승격 |
+| 재시작·수명 | PASS, 프로세스 재시작 후 승인 state 복구, terminal+24h/23h 시각 이동, Saver 실제 읽기와 UI 조회의 TTL 비연장, enqueue/이전 terminal barrier 후 sweep이 active pin 유지, 만료 후 빈 문맥 |
+| 취소·삭제·권한 | PASS, 이전 정상 head 유지·취소 후보 폐기, 세션 삭제/탈퇴·직접 FastAPI stale guard409·새 attempt/fence·save/delete barrier·전체 key 정리, 학생 범위·원본/업무 직접 권한 없음·PUBLIC 함수 EXECUTE 없음 |
+| Redis 장애/복원 | PASS, 중지 시 새 enqueue503·DB 삭제 유지, 복구 후 key 삭제와 별도 ai_checkpoint_cleanup DONE, 최초 DB 기반 sweep 후 준비 |
+| 기존 AI 회귀 | PASS, verify-ai.py9그룹. 질문/job/Outbox rollback·중복·직렬화·취소/삭제·preview/final·XADD/큐 유실·SIGKILL/PEL·XACK/restart·로그/DB 권한 |
+| 실제 Ollama | PASS, 고정 gemma4:e2b/num_ctx4096·한국어 분수 풀이3/4·답변398바이트·승인 head 저장,75.25초/attempt1. CPU 표본1개이며 SLA/p95/학습효과 검증 아님 |
+| 환경·소스 | PASS,8서비스 healthy/비공개 포트·DB 역할/pgvector·독립 Redis JSON/Query·Neo4j·Spring 재시작 Flyway1~7 각1건. 소스167파일에서 로컬 비밀정보10개 원문 없음, Markdown27개 UTF-8/상대 링크/코드블록·diff check·가상 브라우저 자격정보 제거 |
+
+시간 검증은 소유 UUID의 DB 완료/만료 시각만 이동했고24시간을 실제 대기한 부하 시험은 아니다. token 생성 중간 복구 대신 승인된 대화 state를 새 attempt에서 사용한다. 초기 state는 기존 최대2문답/600 UTF-8바이트이며7단계 요약·최근10개·압축/RAG를 완료한 것으로 해석하지 않는다.
+
+중간 실패는 통과로 세지 않았다. SQLAlchemy asyncio greenlet 누락, subgraph 예약 namespace 사용, 내부 HTTP 프로토콜과 checkpoint Redis 연결 대기 문제를 수정하고 실제 재시작·장애 경로를 재실행했다. 이미 적용한 V6을 수정하지 않고 별도 Redis 정리 ledger를 V7로 추가했다. 전체 백업/재해 복구·운영 부하/다중 Spring·키 교체는 후속 검증이다. 원격 필수 CI는 기존 frontend/인증/일반 채팅과 본 기억 검증을 함께 수행한다.

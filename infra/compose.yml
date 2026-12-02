@@ -87,6 +87,7 @@ services:
       AUTH_REFRESH_HMAC_KEY: ${AUTH_REFRESH_HMAC_KEY:?Run Initialize-Environment.ps1}
       AI_SERVICE_JWT_KEY: ${AI_SERVICE_JWT_KEY:?Run Initialize-Environment.ps1}
       AI_WORKER_JWT_KEY: ${AI_WORKER_JWT_KEY:?Run Initialize-Environment.ps1}
+      CHECKPOINT_REDIS_PASSWORD: ${CHECKPOINT_REDIS_PASSWORD:?Generate local secrets}
       AUTH_JWT_KID: ${AUTH_JWT_KID:-local-v1}
       AUTH_JWT_PREVIOUS_KEY: ${AUTH_JWT_PREVIOUS_KEY:-}
       AUTH_JWT_PREVIOUS_KID: ${AUTH_JWT_PREVIOUS_KID:-local-v0}
@@ -111,6 +112,7 @@ services:
     build: ../ai-service
     environment:
       AI_DB_URL: postgresql+psycopg://${AI_DB_USER:?Generate local environment}:${AI_DB_PASSWORD:?Generate local secrets}@postgres:5432/tutor
+      CHECKPOINT_REDIS_PASSWORD: ${CHECKPOINT_REDIS_PASSWORD:?Generate local secrets}
       AI_SERVICE_JWT_KEY: ${AI_SERVICE_JWT_KEY:?Run Initialize-Environment.ps1}
       OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
       LANGSMITH_TRACING: 'false'

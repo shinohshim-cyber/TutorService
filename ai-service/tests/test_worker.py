@@ -43,6 +43,10 @@ def test_worker_batches_utf8_preview_and_retries_identical_result(monkeypatch):
         worker.tutor = Fake()
         async def rpc(path, data):
             calls.append((path, data))
+            if path.endswith('/memory/load'):
+                return httpx.Response(200,json={'history':[]})
+            if path.endswith('/memory/save'):
+                return httpx.Response(200,json={'checkpointId':str(uuid.uuid4())})
             if path.endswith('/result'):
                 if len([p for p, _ in calls if p.endswith('/result')]) == 1:
                     raise httpx.ReadError('lost response')
@@ -74,11 +78,37 @@ def test_worker_rejected_preview_never_submits_result(monkeypatch):
         worker.tutor = Fake()
         async def rpc(path, data):
             calls.append(path)
+            if path.endswith('/memory/load'):
+                return httpx.Response(200,json={'history':[]})
             return httpx.Response(409)
         monkeypatch.setattr(worker, 'rpc', rpc)
         try:
             assert not await worker.execute(claim())
             assert not any(path.endswith('/result') for path in calls)
+        finally:
+            await worker.http.aclose()
+            worker.redis.close()
+    asyncio.run(scenario())
+
+
+def test_worker_rejected_checkpoint_never_submits_result(monkeypatch):
+    async def scenario():
+        worker=Worker(Settings(redis_password='unused',ai_worker_jwt_key='ab'*32))
+        calls=[]
+        class Fake:
+            async def run(self,payload,on_delta):
+                return {'answer':'가상 답변'}
+        worker.tutor=Fake()
+        async def rpc(path,data):
+            calls.append(path)
+            if path.endswith('/memory/load'):
+                return httpx.Response(200,json={'history':[]})
+            return httpx.Response(409)
+        monkeypatch.setattr(worker,'rpc',rpc)
+        try:
+            assert not await worker.execute(claim())
+            assert any(p.endswith('/memory/save') for p in calls)
+            assert not any(p.endswith('/result') for p in calls)
         finally:
             await worker.http.aclose()
             worker.redis.close()

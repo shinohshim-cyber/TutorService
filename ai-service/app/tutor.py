@@ -67,7 +67,8 @@ async def service_auth(request: Request):
                             issuer='tutor-spring', audience='tutor-ai',
                             options={'require': ['exp', 'iat', 'nbf', 'jti', 'sub', 'scope', 'bodyHash']})
         UUID(claims['jti'])
-        if claims['sub'] != 'tutor-backend' or claims['scope'] != 'tutor:generate':
+        expected_scope = 'tutor:memory' if request.url.path.startswith('/internal/v1/ai/memory/') else 'tutor:generate'
+        if claims['sub'] != 'tutor-backend' or claims['scope'] != expected_scope:
             raise ValueError()
         if not 0 < claims['exp'] - claims['iat'] <= 30 or claims['nbf'] != claims['iat']:
             raise ValueError()

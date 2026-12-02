@@ -1,5 +1,7 @@
 # 시스템 아키텍처
 
+6단계 기억 경로는 worker → Spring 내부 worker 인증/실행 검사 → FastAPI memory adapter → 제한 DB 함수의 동일 행 잠금 → 전용 checkpoint-redis AsyncRedisSaver다. worker는 DB/체크포인트 자격을 받지 않는다. Spring 결과 트랜잭션이 승인 head를 소유하고 FastAPI 정리기가 같은 DB lifecycle 잠금 아래 pin/절대 만료/삭제를 적용한다. 상세 계약은 [SHORT_MEMORY_DESIGN](SHORT_MEMORY_DESIGN.md)을 따른다.
+
 상태: 검토용 초안. 초기 배포는 모듈형 Spring Boot 애플리케이션, 내부 FastAPI, 별도 Python worker를 사용한다.
 
 현재5단계는 [AI_ASYNC_DESIGN](AI_ASYNC_DESIGN.md)의 비동기 경로다. React→Spring202 등록→PostgreSQL Outbox→Redis Streams→별도 Python ai-worker/LangGraph/ChatOllama→Spring 조건부 저장→최종 Outbox/STOMP로 연결한다. 초기 worker1·Spring1 replica,8개 Compose 서비스다. worker는 DB 자격정보 없이 별도 JWT로 실행 권한/입력/heartbeat를 받고 임시 조각만 preview로 전송한다. 취소·삭제·세대/lease/fence와 결과 저장은 Spring/PostgreSQL의 권위다. 체크포인트·기억/RAG는6단계 이후이며 아래 전체 목표 구조와 현재 완료 범위를 구분한다.

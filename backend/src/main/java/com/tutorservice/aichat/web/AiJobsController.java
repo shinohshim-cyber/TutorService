@@ -23,4 +23,6 @@ public class AiJobsController {
     @PostMapping("/internal/v1/ai/jobs/{id}/failure") @ResponseStatus(HttpStatus.NO_CONTENT) public void failure(@PathVariable("id") UUID id,@Valid @RequestBody Failure input){jobs.failure(id,input);}
     @PostMapping("/internal/v1/ai/jobs/{id}/preview") @ResponseStatus(HttpStatus.NO_CONTENT) public void preview(@PathVariable("id") UUID id,@Valid @RequestBody Preview input){jobs.preview(id,input);}
     @GetMapping("/internal/v1/ai/metrics") public Map<String,Object> metrics(){return jobs.metrics();}
+    @PostMapping("/internal/v1/ai/jobs/{id}/memory/load") public Object load(@PathVariable("id") UUID id,@Valid @RequestBody Execution input){return jobs.memory(id,input,null);}
+    @PostMapping("/internal/v1/ai/jobs/{id}/memory/save") public Object save(@PathVariable("id") UUID id,@Valid @RequestBody Result input){return jobs.memory(id,new Execution(input.workerId(),input.generation(),input.attempt(),input.fence()),input);}
 }

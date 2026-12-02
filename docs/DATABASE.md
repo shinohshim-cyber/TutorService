@@ -1,5 +1,7 @@
 # 데이터베이스 설계
 
+6단계 V6은 ai_context_heads(session PK/세대/config/최종 완료/절대 만료), ai_checkpoint_candidates(job PK/attempt/fence/config/answer hash)를 추가한다. V7은 원본 정리와 별개인 ai_checkpoint_cleanup ledger 및 조건부 완료 함수를 추가한다. 답변 수락과 head 승격은 같은 트랜잭션이며 terminal 후보와 삭제 head는 DB에서 정리한다. tutor_ai에는 원본 SELECT/업무 UPDATE 대신 검색 경로를 고정한 checkpoint_scope/guard/stage/sessions/swept SECURITY DEFINER 함수의 EXECUTE만 부여하고 PUBLIC 권한을 회수한다. 함수가 사용자→session→job을 잠그고 세대·lease·worker·tombstone을 재검사한다. 실제 열/검증은 [SHORT_MEMORY_DESIGN](SHORT_MEMORY_DESIGN.md)을 따른다. 아래 장기 기억/RAG 등은 후속 목표다.
+
 V5는 aichat.ai_jobs, ai_tombstones, ai_cleanup, ai_dead_letters와 세션 generation/next_job_seq/active_job, AI Outbox 전달 상태/lease를 추가한다. V4 원본은 보존하고 기존 Outbox는 DELIVERED로 전진 처리하여 과거 질문이 재실행되지 않도록 한다. 새 job.id는 turn.id와1:1, (session_id,seq) UNIQUE이고 answer_id는 원본 삭제 시 SET NULL이다. 세션 행이 thread의 active job·단조 fence를 소유한다. terminal/삭제/재시도와 결과는 같은 행 잠금 순서로 처리하며 실제 시간 비교는 clock_timestamp()를 사용한다. 삭제 원본은 cleanup에서 정리하되 tombstone/terminal ID는 재실행 방지용으로 보존한다. 상세 계약은 [AI_ASYNC_DESIGN](AI_ASYNC_DESIGN.md)이다.
 
 상태: 단계별 구현 중. V1은 확장·schema·권한, V2는 회원/관계, V3는 일반 채팅·공통 Outbox/알림, V4는 aichat.ai_sessions/ai_turns/ai_messages/ai_outbox_events를 생성한다. 기억/RAG 및 비동기 jobs는 이후 단계다. PostgreSQL은 업무·게시 상태의 단일 원본이다. PK는 서버 생성 UUID, 시간은 timestamptz를 사용한다.

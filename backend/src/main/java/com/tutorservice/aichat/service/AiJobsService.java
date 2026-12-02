@@ -15,7 +15,8 @@ import org.springframework.transaction.support.*;
 @Service
 public class AiJobsService {
     private final AiJobRepository r;private final AiRepository originals;private final AuthVerifier auth;private final RefreshStore rate;private final AiJobEvents events;private final TransactionTemplate tx;
-    public AiJobsService(AiJobRepository r,AiRepository originals,AuthVerifier auth,RefreshStore rate,AiJobEvents events,PlatformTransactionManager manager) { this.r=r;this.originals=originals;this.auth=auth;this.rate=rate;this.events=events;tx=new TransactionTemplate(manager); }
+    private final CheckpointPin checkpoints;private final AiGateway gateway;
+    public AiJobsService(AiJobRepository r,AiRepository originals,AuthVerifier auth,RefreshStore rate,AiJobEvents events,PlatformTransactionManager manager,CheckpointPin checkpoints,AiGateway gateway) { this.r=r;this.originals=originals;this.auth=auth;this.rate=rate;this.events=events;this.checkpoints=checkpoints;this.gateway=gateway;tx=new TransactionTemplate(manager); }
     public static JobView view(AiJob j) { return new JobView(j.id(),j.sessionId(),j.seq(),j.status(),j.attempt(),j.fence(),j.generation(),j.answerId(),j.error()); }
     private static ApiException conflict() { return new ApiException(409,"JOB_CONFLICT","작업의 현재 상태를 확인해 주세요."); }
     private void student(AuthPrincipal a) { originals.student(a,true);auth.current(a); }
@@ -27,7 +28,7 @@ public class AiJobsService {
             if(old.isPresent()) { if(!hash.equals(old.get().hash())) throw conflict();AiJob j=r.get(old.get().id(),true);return new Registered(j.id(),originals.turnMessages(j.id()).getFirst().id(),j.status()); }
             if(!"OPEN".equals(s.get("status"))) throw conflict();
             if(r.pendingCount(a.userId())>=20) throw new ApiException(429,"JOB_LIMIT","대기 중인 상담이 많습니다.");
-            return r.enqueue(session,input.clientMessageId(),hash,body,s);
+            checkpoints.pin(session);return r.enqueue(session,input.clientMessageId(),hash,body,s);
         });
     }
     public JobView get(AuthPrincipal a,UUID id) { originals.student(a,false);auth.current(a);var j=r.get(id,false);if(!r.visible(a.userId(),j.sessionId())) throw ApiException.missing();return view(j); }
@@ -43,7 +44,7 @@ public class AiJobsService {
             if(!Set.of("QUEUED","RETRY_WAIT").contains(j.status())||j.availableAt().isAfter(r.now())||!j.deadline().isAfter(r.now())||l.session().get("active_job")!=null) throw conflict();
             if(r.hasEarlier(j)) throw conflict();
             var current=r.start(j,l.session(),request.workerId());String question=originals.turnMessages(id).stream().filter(m->m.role().equals("USER")).findFirst().orElseThrow().body();
-            return new Claimed(id,j.generation(),current.attempt(),current.fence(),current.leaseUntil().toString(),new Input(j.sessionId(),(UUID)l.session().get("thread_id"),id,current.fence(),r.history(j),question));
+            return new Claimed(id,j.generation(),current.attempt(),current.fence(),current.leaseUntil().toString(),new Input(j.sessionId(),(UUID)l.session().get("thread_id"),id,current.fence(),List.of(),question));
         });
     }
     public void heartbeat(UUID id,Execution e) { tx.executeWithoutResult(t->{var l=lock(id);running(l,e);r.heartbeat(id);}); }
@@ -52,7 +53,7 @@ public class AiJobsService {
         return tx.execute(t->{var l=lock(id);allowed(l);var j=l.job();
             if(j.status().equals("SUCCEEDED")) { if(j.fence()!=input.fence()||j.attempt()!=input.attempt()||j.generation()!=input.generation()||!input.workerId().equals(j.workerId())||!hash.equals(j.resultHash())) throw conflict();return view(j); }
             running(l,new Execution(input.workerId(),input.generation(),input.attempt(),input.fence()));
-            r.complete(j,l.session(),answer,hash);return view(r.get(id,false));
+            r.acceptCheckpoint(j,input.checkpointId(),hash);r.complete(j,l.session(),answer,hash);return view(r.get(id,false));
         });
     }
     public void failure(UUID id,Failure input) { tx.executeWithoutResult(t->{var l=lock(id);running(l,new Execution(input.workerId(),input.generation(),input.attempt(),input.fence()));retry(l.job(),input.errorCode());}); }
@@ -80,4 +81,10 @@ public class AiJobsService {
         for(UUID id:r.pendingCleanup()) tx.executeWithoutResult(t->{r.lockUser(r.owner(id));var s=r.lockSession(id);if(s.get("status").equals("DELETING")) r.cleanupData(id);});
     }
     public Map<String,Object> metrics() {return r.metrics();}
+    public Object memory(UUID id,Execution input,Result save) {
+        var payload=tx.execute(t->{var l=lock(id);running(l,input);var data=new HashMap<String,Object>();data.put("workerId",input.workerId());data.put("generation",input.generation());data.put("attempt",input.attempt());data.put("fence",input.fence());
+            if(save!=null){String answer=AiService.answer(save.body());if(!MemberService.sha256(answer).equals(save.resultHash()))throw conflict();data.put("answer",answer);data.put("question",originals.turnMessages(id).stream().filter(m->m.role().equals("USER")).findFirst().orElseThrow().body());}return data;});
+        // FastAPI rechecks under the same row-lock order; never hold a lock across HTTP.
+        return gateway.memory(id,save!=null,payload);
+    }
 }

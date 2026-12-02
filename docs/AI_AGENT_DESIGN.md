@@ -2,7 +2,7 @@
 
 LangGraph가 학습 상담 흐름을 실행하고 LangChain Ollama 어댑터가 모델을 호출한다. Spring은 작업·세션·게시의 권위를 소유한다. Python worker는 생성 실행자다.
 
-4단계 기본 Agent와 원본 이력은 [AI_BASIC_DESIGN](AI_BASIC_DESIGN.md), 현재5단계 jobs/큐·취소·삭제·preview 구현 계약은 [AI_ASYNC_DESIGN](AI_ASYNC_DESIGN.md)을 따른다. 아래 체크포인트·memory epoch·파생 기억은6단계 이후 목표이며 이번 단계 완료로 보고하지 않는다. 현재 잠금 순서는 사용자→session→job이며 session 행이 thread lease/fence를 함께 소유한다. 기억 제어 행은 도입 시 앞에 추가한다.
+4단계 기본 Agent/원본은 [AI_BASIC_DESIGN](AI_BASIC_DESIGN.md), 5단계 jobs/큐·취소/삭제·preview는 [AI_ASYNC_DESIGN](AI_ASYNC_DESIGN.md), 6단계 Checkpointer의 실제 계약은 [SHORT_MEMORY_DESIGN](SHORT_MEMORY_DESIGN.md)을 따른다. 아래 memory epoch·추출·요약/RAG는7단계 이후 목표다. 잠금 순서는 사용자→session→job이며 기억 adapter의 제한 DB 함수도 같은 순서를 따른다. 모델 호출 중에는 잠금을 보유하지 않는다.
 
 ## 세션·작업 상태
 
@@ -52,7 +52,7 @@ DB thread lease가 현재 job과 단조 fence를 소유한다. Redis lock/consum
 ## Checkpoint 격리와 재생성 차단
 
 표준 Saver만으로 stale worker의 쓰기를 막았다고 가정하지 않는다. 각 실행은 서버가 발급한 `thread/generation/attempt` namespace에서만 쓰고, 다음 작업은 DB가 수락한 head만 읽는다. 결과 거절된 namespace는 항상 읽기 불가다.
-checkpoint adapter는 쓰기 직전 generation/fence를 확인하고, Redis의 fence/tombstone을 같은 원자 관문으로 검사한다. 라이브러리의 직접 쓰기 경로 전체를 감쌀 수 있는지 6단계에서 검증한다. 검증 전에는 이 기능을 완료 처리하지 않는다. 삭제 시 쓰기 관문 폐쇄 후 worker 정지 확인·namespace 전체 정리를 재시도한다. Redis 유실·복구 시 DB tombstone/fence를 먼저 복원하고 체크포인트 writer를 개방한다.
+6단계 adapter는 짧은 Redis 작업 전체 동안 DB의 사용자→session→job 잠금을 유지한다. Spring 취소/삭제/결과와 같은 잠금을 사용하므로 단순한 Redis 캐시 fence의 사전 검사 후 쓰기 방식에 의존하지 않는다. 고정 Saver의 graph checkpoint·pending writes·pointer·registry 쓰기가 완료된 후에만 잠금을 해제하며 candidate 등록 전에 lease를 다시 검사한다. 모델 생성 중에는 잠금을 보유하지 않는다. 삭제는 DB 관문을 즉시 닫고 Redis 정리를 별도 ledger로 재시도한다. Redis 유실/복원 후에는 DB tombstone과 승인 head 기반 sweep을 먼저 완료하고 writer를 개방한다. 중간 모델 호출 자체의 이어 실행은 지원하지 않으며 승인 state를 복구해 새 attempt에서 생성한다.
 
 ## 큐·재시도·복구
 
