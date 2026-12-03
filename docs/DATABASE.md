@@ -1,5 +1,7 @@
 # 데이터베이스 설계
 
+11단계는 신규 migration이 없다. learning overview가 기존 aichat session/job, memory 원본/유효 출처, rag ACL/자료·개념 관찰을 인증 학생 범위로 집계한다. 기본 페이지 크기를 전체 통계로 사용하지 않으며 삭제/삭제 중 상담은 제외한다. 최근7일은 Asia/Seoul의 질문 등록 날짜별 현재 완료 여부다. 분석 테이블/AI 파생 기억·일반 채팅 수집을 만들지 않는다.
+
 10단계 Flyway V11은 rag.graph_concepts/prerequisites, graph_observations(기억 revision/confidence/TTL), graph_scopes(단조 version/token/dirty/lease/tombstone), graph_state(store 식별·audit cursor), job_graph_contexts/observations(attempt/fence)를 추가한다. 원본 source trigger가 같은 PG 트랜잭션에서 dirty를 기록한다. source가 삭제돼도 scope tombstone과 실행 참조의 부정 검사를 유지한다. observation_valid와 job_memory_valid는 현재 기억·출처·만료·계정 범위를 검사한다. Neo4j 스키마는 별도 V001 Cypher/checksum ledger이며 시작 시 자동 DDL을 하지 않는다. 상세 [구현 계약](GRAPH_RAG_IMPLEMENTATION.md).
 
 9단계 V10은 rag.documents(owner/client 멱등·raw bytea/checksum/revision/profile·상태/fence/lease/시도/기한), grants, chunks(페이지/절/offset/ordinal/본문/hash/vector1024/profile), job_refs(실행 attempt/fence/노출 label 순서)를 추가한다. rag.accessible은 현재 활성 계정/owner·grant를 검사하고 검색은 이 ACL을 먼저 적용해 exact cosine·같은 본문 hash 제거·top5를 수행한다. job_memory_valid는 기존 기억과 RAG 출처/ACL/revision을 함께 검사한다. 삭제 document tombstone은 유지하고 raw/청크/벡터를 제거한다. tutor_ai의 rag 테이블 SELECT/default 권한을 회수한다. 이전 migration은 변경하지 않는다.

@@ -10,7 +10,8 @@ type Relation = { id: string; teacherId: string; studentId: string };
 type History = Page<Message> & { beforeCursor: string | null; afterCursor: string };
 type Pending = { clientMessageId: string; body: string; replyToId: string | null; state: 'sending' | 'failed' };
 type Notification = { id: string; roomId: string; messageId: string; readAt: string | null };
-export function ChatPanel({ user }: { user: Profile }) {
+export function ChatPanel({ user,visible=true }: { user: Profile;visible?:boolean }) {
+  const visibleRef=useRef(visible);visibleRef.current=visible;
   const [rooms, setRooms] = useState<Room[]>([]);
   const [relations, setRelations] = useState<Relation[]>([]);
   const [selected, setSelected] = useState<Room | null>(null);
@@ -44,8 +45,9 @@ export function ChatPanel({ user }: { user: Profile }) {
       else { selectedRef.current = next; setSelected(next); }
     }
   }
-  async function read(room: string, seq: number) { if (seq > 0 && document.visibilityState === 'visible') await api('/chat/rooms/' + room + '/read', 'PATCH', { lastReadSeq: seq }); }
+  async function read(room: string, seq: number) { if (seq > 0 && visibleRef.current && document.visibilityState === 'visible') await api('/chat/rooms/' + room + '/read', 'PATCH', { lastReadSeq: seq }); }
   async function open(room: Room) {
+    if(selectedRef.current?.id!==room.id)setDraft('');
     const version = ++generation.current; selectedRef.current = room; afterRef.current = null; setSelected(room); setMessages([]); setPending([]); setReply(null); setError('');
     try {
       const page = await api<History>('/chat/rooms/' + room.id + '/messages');
@@ -106,11 +108,12 @@ export function ChatPanel({ user }: { user: Profile }) {
     client.onWebSocketClose = () => { if (!disposed) setConnected(false); };
     client.onStompError = () => { if (!disposed) setError('실시간 연결을 갱신하고 있습니다.'); };
     client.activate(); void lists().catch((e: unknown) => setError(e instanceof Error ? e.message : '대화를 불러올 수 없습니다.'));
-    const onVisible = () => { if (document.visibilityState === 'visible') void recover().catch(() => {}); };
-    document.addEventListener('visibilitychange', onVisible);
-    return () => { disposed = true; generation.current++; void client.deactivate(); document.removeEventListener('visibilitychange', onVisible); };
+    const onVisible = () => { if (visibleRef.current && document.visibilityState === 'visible') void recover().catch(() => {}); };
+    document.addEventListener('visibilitychange', onVisible);window.addEventListener('online',onVisible);
+    return () => { disposed = true; generation.current++; void client.deactivate(); document.removeEventListener('visibilitychange', onVisible);window.removeEventListener('online',onVisible); };
   }, [user.id]);
-  useEffect(() => { bottom.current?.scrollIntoView({ block: 'nearest' }); }, [messages.length, pending.length]);
+  useEffect(() => { if(visible)bottom.current?.scrollIntoView({ block: 'nearest' }); }, [messages.length, pending.length,visible]);
+  useEffect(()=>{if(visible)void recover().catch(()=>setError('대화 동기화를 다시 시도해 주세요.'));},[visible]);
   useEffect(() => {
     if (!selected) return;
     const id = selected.id;

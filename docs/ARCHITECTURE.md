@@ -1,5 +1,7 @@
 # 시스템 아키텍처
 
+11단계 learning overview는 Spring의 읽기 집계 Repository/Service/Controller로 분리한다. 기존 PG 원본/graph provenance 검사를 재사용하며 Neo4j/모델 호출·새 DDL/파생 기억은 없다. React 메뉴는 ChatPanel의 WS/AI 이벤트 연결을 유지하고 숨겨진 일반 대화의 읽음·스크롤을 차단한다. 학습 분석은 별도 학생 컴포넌트로 관리하고 요청 세대/오류 시 데이터 비움으로 늦은 응답을 차단한다.
+
 10단계는 Spring graphScheduler→내부 FastAPI 고정 Neo4j adapter를 추가한다. PostgreSQL의 trigger/outbox·scope version/token·원본 ACL이 권위이며 Neo4j는 다시 만들 수 있는 metadata 투영이다. 검색 HTTP 중 PG 잠금을 유지하지 않고 결과 소비 시 현재 원본을 재검증한다. 외부 진입점/서비스 수는 유지하며 그래프 장애는 Vector 검색으로 복구한다. 상세 [GraphRAG 계약](GRAPH_RAG_IMPLEMENTATION.md).
 
 로컬9단계 자원 정책은 공유 Linux flock으로 ai-service 임베딩과 ai-worker 생성 호출을 직렬화하고 전후 모델을 메모리에서 내린다. 기존9개 서비스에 model-lock-data 메타데이터 볼륨을 추가하며 사용자 본문/비밀정보는 저장하지 않는다. 업무 상태·동일 thread 직렬화·삭제 일관성의 권위는 여전히 PostgreSQL seq/lease/fence/epoch다. 이 파일 잠금은 단일 Compose 호스트에만 적용되며 분산 모델 스케줄러를 구현한 것으로 해석하지 않는다.
