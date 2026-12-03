@@ -14,7 +14,7 @@ from langchain_ollama import ChatOllama
 from langgraph.graph import START, END, StateGraph
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
-from app.context import Budget,ContextLimit,SYSTEM,estimate,memory_quotes,rag_quotes
+from app.context import Budget,ContextLimit,SYSTEM,estimate,memory_quotes,rag_quotes,graph_quotes
 from app.ollama_transport import NoTruncationTransport
 from app.model_slot import model_slot
 
@@ -53,6 +53,15 @@ class RagQuote(BaseModel):
     body:str=Field(min_length=1,max_length=500)
 
 
+class GraphQuote(BaseModel):
+    model_config=ConfigDict(extra='forbid')
+    id:Literal['fraction','numerator','denominator','common-denominator','fraction-addition','simplification','multiplication','division','equation','function','probability','graph']
+    label:str=Field(min_length=1,max_length=30)
+    depth:int=Field(ge=0,le=2)
+    selfReportedDifficulty:bool
+    confidence:float=Field(ge=0,le=1,allow_inf_nan=False)
+
+
 class TutorInput(BaseModel):
     model_config = ConfigDict(extra='forbid')
     sessionId: UUID
@@ -63,6 +72,7 @@ class TutorInput(BaseModel):
     summary: str = Field(default='',max_length=2048)
     memories:list[MemoryQuote]=Field(default_factory=list,max_length=3)
     rag:list[RagQuote]=Field(default_factory=list,max_length=5)
+    graph:list[GraphQuote]=Field(default_factory=list,max_length=5)
     question: str = Field(min_length=1, max_length=2000)
 
     @field_validator('question')
@@ -85,7 +95,7 @@ class TutorInput(BaseModel):
 async def service_auth(request: Request):
     value = request.headers.get('authorization', '')
     raw = await request.body()
-    limit=180000 if request.url.path=='/internal/v1/ai/rag/parse' else 16384
+    limit=180000 if request.url.path in ('/internal/v1/ai/rag/parse','/internal/v1/ai/graph/project') else 16384
     if len(raw) > limit:
         raise HTTPException(413, detail='Request too large')
     try:
@@ -95,7 +105,7 @@ async def service_auth(request: Request):
                             issuer='tutor-spring', audience='tutor-ai',
                             options={'require': ['exp', 'iat', 'nbf', 'jti', 'sub', 'scope', 'bodyHash']})
         UUID(claims['jti'])
-        expected_scope = 'tutor:rag' if request.url.path.startswith('/internal/v1/ai/rag/') else 'tutor:memory' if request.url.path.startswith('/internal/v1/ai/memory/') else 'tutor:generate'
+        expected_scope = 'tutor:graph' if request.url.path.startswith('/internal/v1/ai/graph/') else 'tutor:rag' if request.url.path.startswith('/internal/v1/ai/rag/') else 'tutor:memory' if request.url.path.startswith('/internal/v1/ai/memory/') else 'tutor:generate'
         if claims['sub'] != 'tutor-backend' or claims['scope'] != expected_scope:
             raise ValueError()
         if not 0 < claims['exp'] - claims['iat'] <= 30 or claims['nbf'] != claims['iat']:
@@ -114,6 +124,7 @@ class State(TypedDict):
     usage: dict
     memories:list[MemoryQuote]
     rag:list[RagQuote]
+    graph:list[GraphQuote]
 
 
 class Tutor:
@@ -150,9 +161,11 @@ class Tutor:
         history=[c.model_dump() for c in state['history']]
         memories=[m.model_dump(mode='json') for m in state.get('memories',[])]
         documents=[r.model_dump(mode='json') for r in state.get('rag',[])]
-        projected=estimate(history,state.get('summary',''),state['question'],memory_quotes(memories),rag_quotes(documents))
+        paths=[p.model_dump(mode='json') for p in state.get('graph',[])]
+        projected=estimate(history,state.get('summary',''),state['question'],memory_quotes(memories),rag_quotes(documents),graph_quotes(paths))
         if projected>Budget().input or len(history)+1>10:raise ContextLimit()
         messages = [SystemMessage(content=SYSTEM)]
+        if paths:messages.append(HumanMessage(content=graph_quotes(paths)))
         if documents:messages.append(HumanMessage(content=rag_quotes(documents)))
         if memories:messages.append(HumanMessage(content=memory_quotes(memories)))
         if state.get('summary'):messages.append(HumanMessage(content=re.sub(r'\[자료\d+\]','',state['summary'])))
@@ -188,7 +201,7 @@ class Tutor:
         try:
             async with asyncio.timeout(self.settings.ai_model_timeout_seconds),model_slot(self.settings.ollama_url,self.settings.ollama_serial_path):
                 await self.check_model()
-                initial = {'question': request.question, 'history': request.history, 'answer': '', 'summary':request.summary,'memories':request.memories,'rag':request.rag,'usage':{}}
+                initial = {'question': request.question, 'history': request.history, 'answer': '', 'summary':request.summary,'memories':request.memories,'rag':request.rag,'graph':request.graph,'usage':{}}
                 config = {'recursion_limit': 5, 'callbacks': []}
                 if on_delta is None:
                     state = await self.graph.ainvoke(initial, config=config)

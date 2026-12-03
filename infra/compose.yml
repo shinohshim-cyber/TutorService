@@ -117,6 +117,7 @@ services:
       AI_SERVICE_JWT_KEY: ${AI_SERVICE_JWT_KEY:?Run Initialize-Environment.ps1}
       OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
       RAG_OLLAMA_URL: ${RAG_OLLAMA_URL:-http://host.docker.internal:11434}
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD:?Generate local secrets}
       OLLAMA_SERIAL_PATH: /run/tutor-model/lease.lock
       LANGSMITH_TRACING: 'false'
     depends_on:

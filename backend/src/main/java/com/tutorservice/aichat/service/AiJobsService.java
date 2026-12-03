@@ -95,8 +95,8 @@ public class AiJobsService {
             UUID user=(UUID)l.session().get("student_id");var selected=memories.retrieve(user,(String)data.get("question"));memoryRepository.refs(id,l.job().attempt(),l.job().fence(),selected);data.put("memories",selected);data.put("memoryEpoch",memoryRepository.control(user));
             if(save!=null){String answer=AiService.answer(save.body());if(!MemberService.sha256(answer).equals(save.resultHash()))throw conflict();data.put("answer",answer);}return data;});
         UUID user=r.owner(r.get(id,false).sessionId());
-        String vector=save==null?rag.embedding(user,(String)payload.get("question")):null;
-        tx.executeWithoutResult(t->{var l=lock(id);running(l,input);payload.put("rag",rag.forJob(user,id,input.attempt(),input.fence(),vector,save!=null));});
+        var prepared=save==null?rag.prepare(user,(String)payload.get("question"),"HYBRID"):null;
+        tx.executeWithoutResult(t->{var l=lock(id);running(l,input);payload.put("rag",rag.forJob(user,id,input.attempt(),input.fence(),prepared,save!=null));payload.put("graph",rag.graphForJob(id,input.attempt(),input.fence(),save!=null));});
         // FastAPI rechecks under the same row-lock order; never hold a lock across HTTP.
         Object result=gateway.memory(id,save!=null,payload);
         if(save==null)tx.executeWithoutResult(t->{var l=lock(id);running(l,input);rag.presented(id,input.attempt(),input.fence(),result);});

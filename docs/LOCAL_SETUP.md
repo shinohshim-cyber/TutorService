@@ -1,5 +1,7 @@
 # 로컬 개발 환경 준비
 
+10단계는 V1~11과 기존9서비스를 사용한다. neo4j6.4.1 Python driver를 prod/dev SHA256 lock에 고정했다. Compose up 이후 `python scripts/migrate-graph.py`를 실행해 Neo4j V001 constraints/checksum을 명시 적용한다(재적용 가능, checksum 충돌은 거절). `python scripts/verify-graph.py`는 PG/Neo4j 실제 통합과 fixture 모델을, `--live`는 실제 bge-m3/gemma4를 검증한다. 기존 NEO4J_PASSWORD를 ai-service 내부에 전달하며 신규 공개 포트·키는 없다. schema 미적용/Neo4j 장애 때 기존 Vector 검색은 유지된다.
+
 2026-12-03 로컬 메모리 정책: ai-service/ai-worker의 OLLAMA_SERIAL_PATH와 공유 model-lock-data 볼륨으로 Linux flock을 사용한다. 모델 호출 전후 고정 프로젝트 모델을 unload하며 다른 프로젝트 모델 파일을 지우지 않는다. 최초 기동은 Dockerfile의 UID10001 디렉터리를 볼륨에 초기화한다. 단일 Compose 호스트 기준이며 외부 Ollama 클라이언트/다중 호스트의 동시 실행을 제어하지 않는다. `python scripts/verify-model-slot.py`로 두 컨테이너의 배타 실행과 SIGKILL 해제를 확인한다. 메모리가 부족했던 기존 환경은 Docker Desktop이 실행 중인지 먼저 확인하고 볼륨 초기화 없이 재기동한다.
 
 9단계는 Flyway V1~10, 기존9서비스를 사용한다. pypdf7.0.0을 prod/dev SHA256 lock에 추가했다. 전체 Compose build 후 `python scripts/verify-rag.py`는 private 모델 프로토콜 fixture·실제 PG/파서/ACL/장애를 검증하고 finally에서 복구한다. `python scripts/verify-rag.py --live`는 설치된 bge-m3:latest digest79076464…/1024차원과 gemma4:e2b를 실제 평가한다. 로컬 Ollama가 Docker에서 접근 가능해야 한다. 새 공개 포트·비밀키·볼륨은 추가하지 않는다. 임베딩용 RAG_OLLAMA_URL의 기본은 host.docker.internal:11434이며 모델 변경은 별도 프로필 평가가 필요하다.

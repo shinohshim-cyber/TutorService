@@ -1,5 +1,19 @@
 # API 계약 초안
 
+## 10단계 GraphRAG 추가 계약
+
+모든 공개 경로는 `/api/v1`이며 학생 인증 주체를 사용한다.
+
+| 메서드·경로 | 요청/응답 |
+| --- | --- |
+| GET /learning/graph/catalog | 자체 작성 catalog version, concepts(id/label/aliases), prerequisites(before/after), source |
+| GET /learning/graph/observations | 본인의 유효한 items(id/memoryId/conceptId/label/kind=SELF_REPORTED_DIFFICULTY/confidence/expiresAt/sourceRevision) |
+| POST /learning/search | query, strategy=HYBRID(기본) 또는 VECTOR; 기존 items에 retrieval 추가, mode/graphReason/learningPath/graphAddedChunks/profile |
+
+learningPath는 최대5개(id/label/depth 0~2/selfReportedDifficulty/confidence)다. mode는 HYBRID_GRAPH_VECTOR 또는 VECTOR_ONLY. fallback 사유는 VECTOR_REQUESTED/NO_SEED/PROJECTION_PENDING/GRAPH_NOT_READY/GRAPH_UNAVAILABLE/PROJECTION_CHANGED/PROJECTION_MISMATCH/INVALID_GRAPH_SOURCE/NO_GRAPH_MATCH다. 별도 client studentId/Cypher/필터를 허용하지 않는다. 학생 범위 실패는 fallback으로 우회하지 않는다.
+
+내부 FastAPI POST `/internal/v1/ai/graph/{schema,status,project,lookup,audit}`는 tutor:graph HMAC JWT/bodyHash/30초만 허용한다. schema는 version1 명시 운영, project는 kind/entity/version/token/active와 제한된 metadata만 받는다. lookup은 서버 검증 studentId/seeds<=3/documentIds<=200/observationIds<=50/now만 받는다. 외부 공개하지 않는다.
+
 ## 9단계 자료·검색 구현 계약
 
 학생 전용 `/api/v1/learning` 진입점이며 본인/명시적 공유 권한을 검증한다. 교사403, 타 학생 자료/구 revision 원문404, revision 충돌409, 지원하지 않는 업로드400/413, 파서 실패는 문서 FAILED/INVALID_DOCUMENT로 조회한다. 모든 변경은 CSRF/Origin 검증 대상이다.

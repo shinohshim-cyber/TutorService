@@ -47,8 +47,12 @@ def rag_quotes(rows):
     return '\n'.join(f'[자료{i}] '+json.dumps({k:r[k] for k in ('title','page','body')},ensure_ascii=False,separators=(',',':')) for i,r in enumerate(rows,1))
 
 
-def estimate(history, summary, question, memories='',rag=''):
-    parts=[SYSTEM]+([rag] if rag else [])+([memories] if memories else [])+([summary] if summary else [])+[m['content'] for m in history]+([question] if question else [])
+def graph_quotes(rows):
+    return '개념 선수 경로 인용 자료(어려움은 본인 진술): '+json.dumps(rows,ensure_ascii=False,separators=(',',':')) if rows else ''
+
+
+def estimate(history, summary, question, memories='',rag='',graph=''):
+    parts=[SYSTEM]+([graph] if graph else [])+([rag] if rag else [])+([memories] if memories else [])+([summary] if summary else [])+[m['content'] for m in history]+([question] if question else [])
     return 32+sum(len(p.encode())+32 for p in parts)
 
 
@@ -108,20 +112,23 @@ def compress(previous, turns):
             'lineageHash':hashlib.sha256((previous['lineageHash']+lineage).encode()).hexdigest()}
 
 
-def prepare(original, question, budget=Budget(), summarizer=compress,memories=None,rag=None):
+def prepare(original, question, budget=Budget(), summarizer=compress,memories=None,rag=None,graph=None):
     budget.admit(question)
     state=empty() if corrected(question) else deepcopy(original)
     selected=list(memories or [])
     documents=list(rag or [])
-    while documents and estimate(flatten(state['turns']),render(state['summary']),question,memory_quotes(selected),rag_quotes(documents))>budget.input:documents.pop()
+    paths=list(graph or [])
+    while paths and estimate(flatten(state['turns']),render(state['summary']),question,memory_quotes(selected),rag_quotes(documents),graph_quotes(paths))>budget.input:paths.pop()
+    graph_text=graph_quotes(paths)
+    while documents and estimate(flatten(state['turns']),render(state['summary']),question,memory_quotes(selected),rag_quotes(documents),graph_text)>budget.input:documents.pop()
     evidence=rag_quotes(documents)
     # Optional long memories shrink before sacrificing recent dialogue.
-    while selected and estimate(flatten(state['turns']),render(state['summary']),question,memory_quotes(selected),evidence)>budget.input:selected.pop()
+    while selected and estimate(flatten(state['turns']),render(state['summary']),question,memory_quotes(selected),evidence,graph_text)>budget.input:selected.pop()
     quoted=memory_quotes(selected)
-    before=estimate(flatten(state['turns']),render(state['summary']),question,quoted,evidence)
+    before=estimate(flatten(state['turns']),render(state['summary']),question,quoted,evidence,graph_text)
     removed=[]
     while state['turns'] and (len(state['turns'])>4 or
-            estimate(flatten(state['turns']),render(state['summary']),question,quoted,evidence)>min(4000,budget.input)):
+            estimate(flatten(state['turns']),render(state['summary']),question,quoted,evidence,graph_text)>min(4000,budget.input)):
         removed.append(state['turns'].pop(0))
     failed=False
     if removed:
@@ -133,23 +140,23 @@ def prepare(original, question, budget=Budget(), summarizer=compress,memories=No
             failed=True
     visible=deepcopy(state['summary'])
     history=flatten(state['turns'])
-    while visible['items'] and estimate(history,render(visible),question,quoted,evidence)>budget.input:
+    while visible['items'] and estimate(history,render(visible),question,quoted,evidence,graph_text)>budget.input:
         visible['items'].pop()  # prompt projection only; stored summary retains its sources
-    while history and estimate(history,render(visible),question,quoted,evidence)>budget.input:
+    while history and estimate(history,render(visible),question,quoted,evidence,graph_text)>budget.input:
         # Complete pairs only. Usually handled above, also protects unusual small profiles.
         history=history[2:]
-    after=estimate(history,render(visible),question,quoted,evidence)
+    after=estimate(history,render(visible),question,quoted,evidence,graph_text)
     if after>budget.input or len(history)+1>10:
         raise ContextLimit('Context cannot fit')
     info={'before':before,'after':after,'compressed':bool(removed) and not failed,'fallback':failed,
           'corrected':corrected(question),'sources':[t['source'] for t in removed],
           'sourceFrom':min([t['seq'] for t in removed],default=0),
-          'sourceTo':max([t['seq'] for t in removed],default=0),'estimator':ESTIMATOR,'memoryIds':[str(m['id']) for m in selected],'ragIds':[str(d['id']) for d in documents]}
+          'sourceTo':max([t['seq'] for t in removed],default=0),'estimator':ESTIMATOR,'memoryIds':[str(m['id']) for m in selected],'ragIds':[str(d['id']) for d in documents],'graphIds':[p['id'] for p in paths]}
     return state,history,render(visible),info
 
 
-def remember(original,question,answer,job,seq,budget=Budget(),memories=None,rag=None):
-    state,_,_,info=prepare(original,question,budget,memories=memories,rag=rag)
+def remember(original,question,answer,job,seq,budget=Budget(),memories=None,rag=None,graph=None):
+    state,_,_,info=prepare(original,question,budget,memories=memories,rag=rag,graph=graph)
     state['turns'].append({'question':question,'answer':answer,'source':{'jobId':str(job)},'seq':seq})
     if len(state['turns'])>5:
         raise ValueError('Invalid stored window')

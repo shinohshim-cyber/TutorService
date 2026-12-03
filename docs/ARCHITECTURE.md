@@ -1,5 +1,7 @@
 # 시스템 아키텍처
 
+10단계는 Spring graphScheduler→내부 FastAPI 고정 Neo4j adapter를 추가한다. PostgreSQL의 trigger/outbox·scope version/token·원본 ACL이 권위이며 Neo4j는 다시 만들 수 있는 metadata 투영이다. 검색 HTTP 중 PG 잠금을 유지하지 않고 결과 소비 시 현재 원본을 재검증한다. 외부 진입점/서비스 수는 유지하며 그래프 장애는 Vector 검색으로 복구한다. 상세 [GraphRAG 계약](GRAPH_RAG_IMPLEMENTATION.md).
+
 로컬9단계 자원 정책은 공유 Linux flock으로 ai-service 임베딩과 ai-worker 생성 호출을 직렬화하고 전후 모델을 메모리에서 내린다. 기존9개 서비스에 model-lock-data 메타데이터 볼륨을 추가하며 사용자 본문/비밀정보는 저장하지 않는다. 업무 상태·동일 thread 직렬화·삭제 일관성의 권위는 여전히 PostgreSQL seq/lease/fence/epoch다. 이 파일 잠금은 단일 Compose 호스트에만 적용되며 분산 모델 스케줄러를 구현한 것으로 해석하지 않는다.
 
 9단계는9개 Compose 서비스를 유지한다. React 자료 관리→Spring 권한/DB durable 수집 상태→전용 ragScheduler→내부 FastAPI 격리 parse/bge-m3 embed→Spring revision/fence 조건부 청크/READY 게시다. AI 검색은 질문 임베딩 후 PG ACL/exact cosine, job refs와 FastAPI checkpoint/최종 저장 관문을 연결한다. 모델·파서 HTTP 동안 DB 잠금을 유지하지 않는다. 자료 변경은 advisory mutation lock→영향 사용자/control UUID순→문서→session/job 순서이며 기존 단일 학생 기억/AI 잠금과 충돌하지 않게 한다. [VECTOR_RAG_IMPLEMENTATION](VECTOR_RAG_IMPLEMENTATION.md)을 따른다.

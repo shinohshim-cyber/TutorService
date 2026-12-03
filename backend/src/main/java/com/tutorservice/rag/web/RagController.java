@@ -19,6 +19,6 @@ public class RagController {
  @PostMapping("/documents/{id}/grants") public Object grant(@AuthenticationPrincipal AuthPrincipal a,@PathVariable UUID id,@Valid @RequestBody Grant input){return service.grant(a,id,input.studentId(),true);}
  @DeleteMapping("/documents/{id}/grants/{student}") public Object revoke(@AuthenticationPrincipal AuthPrincipal a,@PathVariable UUID id,@PathVariable UUID student){return service.grant(a,id,student,false);}
  @GetMapping("/documents/{id}/chunks/{ordinal}") public Object chunk(@AuthenticationPrincipal AuthPrincipal a,@PathVariable UUID id,@PathVariable int ordinal,@RequestParam long revision){return service.chunk(a,id,revision,ordinal);}
- @PostMapping("/search") public Object search(@AuthenticationPrincipal AuthPrincipal a,@Valid @RequestBody Query input){return service.search(a,input.query());}
+ @PostMapping("/search") public Object search(@AuthenticationPrincipal AuthPrincipal a,@Valid @RequestBody Query input){return service.search(a,input.query(),input.strategy());}
  @GetMapping("/answers/{job}/sources") public Object sources(@AuthenticationPrincipal AuthPrincipal a,@PathVariable UUID job){return service.sources(a,job);}
 }
