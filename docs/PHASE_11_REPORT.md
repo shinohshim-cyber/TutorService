@@ -28,6 +28,8 @@ learning Overview Repository/Service/Controller, React Workspace/LearningPanel·
 
 최종 Java21 build/JUnit15·frontend 앱/테스트/설정 타입 검사/production build와 환경 검증을 통과했다.9개 healthy·내부 포트 비공개·pgvector/DB 역할·독립 Redis/Neo4j·재시작 후 Flyway1~11 각1건을 확인했다.237소스/비밀11·Markdown37 UTF-8/상대 링크/코드블록·diff check와 가상 자격정보 제거를 통과했다. 동일 head의 Linux 전체/기존 회귀/신규 UI 필수 CI와 develop 정상 병합을 PR/Jira에 연결한 뒤 완료 처리한다.
 
+자체 검토에서 pending 미리보기의 부모 opacity가 작은 글자 대비를 낮출 수 있음을 확인했다. 흐리기 대신 점선 테두리/저장 전 label로 구분하고 preview가 활성인 상태의 axe 검사도 추가해 검증한다.
+
 ## 제약·다음 작업
 
 개인 활동 수치는 현재 보관 중인 원본의 현황이며 성적·학습 효과·취약점 진단이 아니다. 개념/신뢰도는 자체 작성 카탈로그와 본인 진술의 참고값이다. 자동 접근성 검사/가상 모델 E2E를 운영 접근성 인증·모델 의미 품질로 일반화하지 않는다. 최종 운영 부하·백업 복구·보안 검증은12단계이며 이번 단계 완료 후 별도 사용자 확인을 받아 진행한다.
