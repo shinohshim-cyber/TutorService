@@ -14,12 +14,14 @@ import org.springframework.transaction.*;
 import org.springframework.transaction.support.*;
 import com.tutorservice.memory.service.LongMemoryService;
 import com.tutorservice.memory.repository.LongMemoryRepository;
+import com.tutorservice.rag.service.RagService;
 @Service
 public class AiJobsService {
     private final AiJobRepository r;private final AiRepository originals;private final AuthVerifier auth;private final RefreshStore rate;private final AiJobEvents events;private final TransactionTemplate tx;
     private final CheckpointPin checkpoints;private final AiGateway gateway;
     private final LongMemoryService memories;private final LongMemoryRepository memoryRepository;
-    public AiJobsService(AiJobRepository r,AiRepository originals,AuthVerifier auth,RefreshStore rate,AiJobEvents events,PlatformTransactionManager manager,CheckpointPin checkpoints,AiGateway gateway,LongMemoryService memories,LongMemoryRepository memoryRepository) { this.r=r;this.originals=originals;this.auth=auth;this.rate=rate;this.events=events;this.checkpoints=checkpoints;this.gateway=gateway;this.memories=memories;this.memoryRepository=memoryRepository;tx=new TransactionTemplate(manager); }
+    private final RagService rag;
+    public AiJobsService(AiJobRepository r,AiRepository originals,AuthVerifier auth,RefreshStore rate,AiJobEvents events,PlatformTransactionManager manager,CheckpointPin checkpoints,AiGateway gateway,LongMemoryService memories,LongMemoryRepository memoryRepository,RagService rag) { this.r=r;this.originals=originals;this.auth=auth;this.rate=rate;this.events=events;this.checkpoints=checkpoints;this.gateway=gateway;this.memories=memories;this.memoryRepository=memoryRepository;this.rag=rag;tx=new TransactionTemplate(manager); }
     public static JobView view(AiJob j) { return new JobView(j.id(),j.sessionId(),j.seq(),j.status(),j.attempt(),j.fence(),j.generation(),j.answerId(),j.error()); }
     private static ApiException conflict() { return new ApiException(409,"JOB_CONFLICT","작업의 현재 상태를 확인해 주세요."); }
     private void student(AuthPrincipal a) { originals.student(a,true);auth.current(a);r.lockControl(a.userId()); }
@@ -58,7 +60,7 @@ public class AiJobsService {
         return tx.execute(t->{var l=lock(id);allowed(l);var j=l.job();
             if(j.status().equals("SUCCEEDED")) { if(j.fence()!=input.fence()||j.attempt()!=input.attempt()||j.generation()!=input.generation()||!input.workerId().equals(j.workerId())||!hash.equals(j.resultHash())) throw conflict();return view(j); }
             running(l,new Execution(input.workerId(),input.generation(),input.attempt(),input.fence()));
-            r.acceptCheckpoint(j,input.checkpointId(),hash);r.complete(j,l.session(),answer,hash);return view(r.get(id,false));
+            rag.validateCitations(id,j.attempt(),j.fence(),answer);r.acceptCheckpoint(j,input.checkpointId(),hash);r.complete(j,l.session(),answer,hash);return view(r.get(id,false));
         });
     }
     public void failure(UUID id,Failure input) { tx.executeWithoutResult(t->{var l=lock(id);running(l,new Execution(input.workerId(),input.generation(),input.attempt(),input.fence()));if(input.errorCode().equals("CONTEXT_LIMIT"))r.terminal(l.job(),"FAILED",input.errorCode());else retry(l.job(),input.errorCode());}); }
@@ -92,7 +94,12 @@ public class AiJobsService {
             data.put("question",originals.turnMessages(id).stream().filter(m->m.role().equals("USER")).findFirst().orElseThrow().body());
             UUID user=(UUID)l.session().get("student_id");var selected=memories.retrieve(user,(String)data.get("question"));memoryRepository.refs(id,l.job().attempt(),l.job().fence(),selected);data.put("memories",selected);data.put("memoryEpoch",memoryRepository.control(user));
             if(save!=null){String answer=AiService.answer(save.body());if(!MemberService.sha256(answer).equals(save.resultHash()))throw conflict();data.put("answer",answer);}return data;});
+        UUID user=r.owner(r.get(id,false).sessionId());
+        String vector=save==null?rag.embedding(user,(String)payload.get("question")):null;
+        tx.executeWithoutResult(t->{var l=lock(id);running(l,input);payload.put("rag",rag.forJob(user,id,input.attempt(),input.fence(),vector,save!=null));});
         // FastAPI rechecks under the same row-lock order; never hold a lock across HTTP.
-        return gateway.memory(id,save!=null,payload);
+        Object result=gateway.memory(id,save!=null,payload);
+        if(save==null)tx.executeWithoutResult(t->{var l=lock(id);running(l,input);rag.presented(id,input.attempt(),input.fence(),result);});
+        return result;
     }
 }

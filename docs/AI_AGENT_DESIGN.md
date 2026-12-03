@@ -1,5 +1,7 @@
 # AI Agent 및 비동기 작업 설계
 
+9단계는 기존 worker load에 서버 범위 질문 임베딩→pgvector ACL 검색→현재 RAG 인용/기억/문맥 예산을 연결한다. 자료 없는 상담은 임베딩을 호출하지 않는다. 자료 ingest는 Spring의 전용 스케줄러·DB lease/fence로 재시작을 처리하고 내부 FastAPI는 parse/embed만 수행한다. worker는 현재 요청 출처 label만 사용하며 Spring 최종 저장에서도 검증한다. model inference 중 취소/삭제/권한 변경은 동일 epoch/참조 관문으로 차단한다. [VECTOR_RAG_IMPLEMENTATION](VECTOR_RAG_IMPLEMENTATION.md)을 따른다.
+
 8단계는 별도 memory-worker의 LangGraph extractive-v1이 압축/종료 예약의 검증된 학생 진술을 후보로 추출한다. DB 원자 게시/권한·통합·정정·감쇠·수명은 Spring이 소유한다. tutor는 학생 범위에서 선정한 최대3개 기억을 인용 데이터로 받으며 기억을 system 지침으로 승격하지 않는다. 입력 예산에서는 선택 기억부터 줄이고 질문/단기 문맥을 보존한다. 학생별 epoch와 job_refs의 revision/유효 출처·만료를 load/save/최종 게시에서 재검사한다. 수정·삭제 후 이전 실행을 재개하지 않는다. [LONG_MEMORY_DESIGN](LONG_MEMORY_DESIGN.md)을 따른다.
 
 LangGraph가 학습 상담 흐름을 실행하고 LangChain Ollama 어댑터가 모델을 호출한다. Spring은 작업·세션·게시의 권위를 소유한다. Python worker는 생성 실행자다.

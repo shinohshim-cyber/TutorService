@@ -14,9 +14,11 @@ from sqlalchemy.exc import SQLAlchemyError
 from app.tutor import Tutor, TutorInput, service_auth, ModelSettings
 from app.memory import ShortMemory, MemoryRequest
 from app.context import ContextLimit
+from app.rag import Rag,ParseInput,EmbedInput
 
 
 class Settings(ModelSettings):
+    rag_ollama_url: str = 'http://host.docker.internal:11434'
     ai_db_url: str
     ai_service_jwt_key: str = Field(pattern=r'^[0-9a-fA-F]{64}$')
     checkpoint_redis_password: str = ''
@@ -29,6 +31,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.engine = engine
     app.state.settings = settings
     app.state.tutor = Tutor(settings)
+    app.state.rag = Rag(settings)
     app.state.memory = ShortMemory(settings.ai_db_url, settings.checkpoint_redis_password) if settings.checkpoint_redis_password else None
     maintenance = asyncio.create_task(app.state.memory.maintain()) if settings.checkpoint_redis_password else None
     try:
@@ -44,6 +47,16 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(title="TutorService internal AI service", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
+
+
+@app.post('/internal/v1/ai/rag/parse', dependencies=[Depends(service_auth)])
+async def rag_parse(payload:ParseInput,request:Request):
+    return await request.app.state.rag.parse(payload)
+
+
+@app.post('/internal/v1/ai/rag/embed', dependencies=[Depends(service_auth)])
+async def rag_embed(payload:EmbedInput,request:Request):
+    return await request.app.state.rag.embed(payload)
 
 
 @app.exception_handler(ContextLimit)

@@ -1,5 +1,7 @@
 # 보안 및 개인정보 설계
 
+9단계 TXT/PDF는 원본128KiB·JSON180,000바이트·추출32KiB·20페이지·100청크로 제한한다. UTF-8/확장자/MIME/시그니처·민감정보·active/encrypted PDF를 검사하고 subprocess10초/CPU8초/주소 공간384MiB, 컨테이너 read-only/tmpfs 제한을 적용한다. OCR/URL 다운로드/임의 shell 실행은 제공하지 않는다. owner는 인증 주체, 공유는 소유자의 명시 grant이며 SQL ACL→현재 revision→응답/체크포인트/결과 재검증을 적용한다. 임베딩 모델 digest/유한 비영1024차원·truncate=false를 검사한다. 자료는 지시가 아닌 인용 데이터, UI는 React text로 렌더링한다. 삭제/회수는 영향 학생 epoch와 모든 head/진행 실행을 무효화한다. 이미 권한이 있을 때 전달된 원본 대화의 소급 삭제는 별도 대화 삭제 정책이다. 초기 개인정보 규칙은 완전한 탐지 보장이 아니며 운영 정책은12단계에서 검증한다.
+
 8단계 memory-worker의 AI_MEMORY_WORKER_JWT_KEY는 기존 생성 worker/FastAPI 키와 분리한다. JWT issuer=tutor-memory-worker, subject=memory-worker, audience=tutor-spring, scope=memory:worker, 유효30초와 bodyHash를 검증한다. worker는 DB/Redis 자격이 없고 내부 네트워크에서 Spring을 통해 검증된 원문4개씩 받는다. FastAPI tutor_ai는 memory 테이블 SELECT 권한이 없다. 학생 CRUD는 인증 주체/revision으로 제한하고 수정/삭제는 모든 세션 epoch/head/실행을 무효화한다. 저장·체크포인트 관문에서 만료/정정·유효 출처를 다시 확인한다. 민감정보 source 제외·비밀/연락/건강/성격 필터는 보수적 규칙이며 완전한 개인정보 판별기를 보장하지 않는다. 실제 학생 자료 운영 전12단계 정책/보안 검증을 수행한다.
 
 7단계 summary는 출처 있는 인용 데이터로만 전달하고 고정 system 규칙에 합치지 않는다. 추출형 요약이 새로운 개인정보/사실을 만들지 않도록 원문 인용·길이·lineage를 제한한다. 본인 context reset과 세션 삭제는 세대/fence·이벤트/예약을 무효화한다. 실제 usage가 보수 추정/예산을 넘으면 답변/head 수락을 차단한다. NoTruncationTransport는 고정 Ollama client 요청에 truncate=false/shift=false를 전달한다. 요약/질문/토큰은 로그에 기록하지 않으며 운영 metrics는 수치만 저장한다.

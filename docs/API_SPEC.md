@@ -1,5 +1,24 @@
 # API 계약 초안
 
+## 9단계 자료·검색 구현 계약
+
+학생 전용 `/api/v1/learning` 진입점이며 본인/명시적 공유 권한을 검증한다. 교사403, 타 학생 자료/구 revision 원문404, revision 충돌409, 지원하지 않는 업로드400/413, 파서 실패는 문서 FAILED/INVALID_DOCUMENT로 조회한다. 모든 변경은 CSRF/Origin 검증 대상이다.
+
+| API | 요청/응답 |
+| --- | --- |
+| POST /documents | clientDocumentId/filename/mediaType/contentBase64 →202 문서 metadata. 전체 요청180,000바이트·원본128KiB·TXT/PDF |
+| GET /documents | cursor/limit(기본30) →PageResult, 본인/유효 공유 metadata·owned·owner에게만 grants |
+| POST /documents/{id}/replace | revision/filename/mediaType/contentBase64 →202 새 revision·이전 자료 즉시 차단 |
+| POST /documents/{id}/reindex | revision →202 새 revision·동일 고정 프로필 재인덱싱 |
+| DELETE /documents/{id} | revision →DELETED, 본문/벡터 제거 및 tombstone 유지 |
+| POST /documents/{id}/grants | studentId →문서 metadata, 소유자의 명시 공유 부여 |
+| DELETE /documents/{id}/grants/{student} | 공유 회수·영향 학생 epoch/head/실행 무효화 |
+| GET /documents/{id}/chunks/{ordinal}?revision=N | 현재 READY revision·권한 재검증한 원문 청크 |
+| POST /search | query(최대1,600 UTF-8바이트), 학생 필터 지정 불가 →items/EXACT_COSINE/profile, ACL→중복 본문 제거→top5 |
+| GET /answers/{job}/sources | 본인 성공 AI 작업의 현재 유효한 참고 출처·label·documentId/revision/page/ordinal/body |
+
+FastAPI 내부 `/internal/v1/ai/rag/parse`(mediaType/contentBase64)와 `/rag/embed`(texts1~4개, 각1,600 UTF-8바이트 이하)는 tutor:rag scope JWT/bodyHash/30초를 검증한다. parse는 격리 subprocess, embed는 고정 digest/비절단·1024차원을 검증한다. FastAPI의 rag 테이블 SELECT는 허용하지 않는다. Spring load는 `rag:[{id,documentId,revision,ordinal,page,title,body}]`를 Context 예산에 포함하고 실제 노출한 출처만 presented로 기록한다. worker의 load 대기는 임베딩을 포함해70초이며 heartbeat/DB deadline은 유지한다.
+
 ## 8단계 기억 API 구현 계약
 
 과거 단계/목표 초안보다 이 절과 [LONG_MEMORY_DESIGN](LONG_MEMORY_DESIGN.md)이 우선한다. GET `/api/v1/ai/memories?cursor=&limit=30`은 본인 ACTIVE/CONFLICT·미만료·유효 출처 기억을 PageResult로 반환한다. 각 항목은 id/type/value/status/revision/manual/confidence/expiresAt/updatedAt/sources(sessionId/jobId/messageId/createdAt)다. PATCH `/api/v1/ai/memories/{id}`는 `{revision,value}`, DELETE는 `{revision}`이다. 값360 UTF-8바이트 이하의 학습 진술, revision 충돌409·타 학생404·교사403·CSRF/Origin 검증을 적용한다. 수정은 수정된 기억, 삭제는 `{status:"DELETED"}`를 반환한다.

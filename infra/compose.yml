@@ -116,6 +116,8 @@ services:
       CHECKPOINT_REDIS_PASSWORD: ${CHECKPOINT_REDIS_PASSWORD:?Generate local secrets}
       AI_SERVICE_JWT_KEY: ${AI_SERVICE_JWT_KEY:?Run Initialize-Environment.ps1}
       OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+      RAG_OLLAMA_URL: ${RAG_OLLAMA_URL:-http://host.docker.internal:11434}
+      OLLAMA_SERIAL_PATH: /run/tutor-model/lease.lock
       LANGSMITH_TRACING: 'false'
     depends_on:
       postgres: {condition: service_healthy}
@@ -129,6 +131,8 @@ services:
     tmpfs: [/tmp:size=64m]
     networks: [internal]
 
+    volumes: [model-lock-data:/run/tutor-model]
+
   ai-worker:
     build: ../ai-service
     command: [python, -m, app.worker]
@@ -136,6 +140,7 @@ services:
       REDIS_PASSWORD: ${REDIS_PASSWORD:?Generate local secrets}
       AI_WORKER_JWT_KEY: ${AI_WORKER_JWT_KEY:?Run Initialize-Environment.ps1}
       OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+      OLLAMA_SERIAL_PATH: /run/tutor-model/lease.lock
       LANGSMITH_TRACING: 'false'
     depends_on:
       backend: {condition: service_healthy}
@@ -150,6 +155,8 @@ services:
     read_only: true
     tmpfs: [/tmp:size=64m]
     networks: [internal]
+
+    volumes: [model-lock-data:/run/tutor-model]
 
   memory-worker:
     build: ../ai-service
@@ -192,3 +199,4 @@ volumes:
   redis-data:
   checkpoint-data:
   neo4j-data:
+  model-lock-data:

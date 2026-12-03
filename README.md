@@ -2,11 +2,11 @@
 
 학생·선생님의 실시간 1:1 채팅과 학생 전용 AI 학습 상담을 통합한다. AI 상담은 단기·장기 기억, Context Engineering, pgvector 검색과 Neo4j GraphRAG를 단계적으로 도입한다.
 
-현재 상태: **8단계 AI 장기 기억 구현 및 검증**. 7단계는 [PR #8](https://github.com/shinohshim-cyber/TutorService/pull/8)로 develop에 병합했다. Java21·비동기/단기 기억·Context를 유지하며 출처 기반 추출/통합·학생별 기억 관리·보관/감쇠·삭제 전파를 구현한다. 기준일2026-12-02(Asia/Seoul), 범위는 [LONG_MEMORY_DESIGN](docs/LONG_MEMORY_DESIGN.md)과 [TUT-11](https://gad03302.atlassian.net/browse/TUT-11)/TUT-73~79다. RAG는9단계 이후다. 실행법은 [LOCAL_SETUP](docs/LOCAL_SETUP.md)을 따른다.
+현재 상태: **9단계 Vector RAG 구현 및 검증**. 8단계는 [PR #9](https://github.com/shinohshim-cyber/TutorService/pull/9)로 develop에 병합했다. Java21·기존 기억/채팅을 유지하며 학생 자료 수집·청킹/임베딩·권한 있는 검색/인용·문서 변경/삭제 전파를 구현한다. 기준일2026-12-02(Asia/Seoul), 범위는 [VECTOR_RAG_IMPLEMENTATION](docs/VECTOR_RAG_IMPLEMENTATION.md)과 [TUT-12](https://gad03302.atlassian.net/browse/TUT-12)/TUT-80~85다. GraphRAG는10단계 이후다. 실행법은 [LOCAL_SETUP](docs/LOCAL_SETUP.md)을 따른다.
 
 ## 로컬 실행
 
-이번 단계의 구현·검증·제약은 [8단계 보고](docs/PHASE_08_REPORT.md)에 기록한다.
+이번 단계의 구현·검증·제약은 [9단계 보고](docs/PHASE_09_REPORT.md)에 기록한다.
 
 Docker Desktop을 시작하고 저장소 루트의 새 PowerShell 터미널에서 실행한다.
 
@@ -20,6 +20,7 @@ python scripts/verify-ai.py
 python scripts/verify-memory.py
 python scripts/verify-context.py
 python scripts/verify-long-memory.py
+python scripts/verify-rag.py
 ```
 
 화면은 `http://127.0.0.1:5173`, Spring API는 `http://127.0.0.1:18080`이다. `.env`에 생성되는 실제 비밀정보는 커밋·공유하지 않는다. 상세한 개발·중지 명령과 버전 정책은 LOCAL_SETUP을 따른다.

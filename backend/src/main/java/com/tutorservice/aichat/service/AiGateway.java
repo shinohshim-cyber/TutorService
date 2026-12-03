@@ -46,4 +46,17 @@ public class AiGateway {
             return json.readValue(response.body(),Map.class);
         } catch(ApiException e){throw e;} catch(InterruptedException e){Thread.currentThread().interrupt();throw ApiException.unavailable();} catch(Exception e){throw ApiException.unavailable();}
     }
+    public Map<String,Object> rag(String operation,Object payload) {
+        if(!Set.of("parse","embed").contains(operation))throw ApiException.invalid();
+        try {
+            String body=json.writeValueAsString(payload);Instant now=Instant.now();
+            var claims=new JWTClaimsSet.Builder().issuer("tutor-spring").audience("tutor-ai").subject("tutor-backend").jwtID(UUID.randomUUID().toString()).issueTime(Date.from(now)).notBeforeTime(Date.from(now)).expirationTime(Date.from(now.plusSeconds(30))).claim("scope","tutor:rag").claim("bodyHash",MemberService.sha256(body)).build();
+            var jwt=new SignedJWT(new JWSHeader(JWSAlgorithm.HS256),claims);jwt.sign(new MACSigner(key));
+            var request=HttpRequest.newBuilder(URI.create(base+"/internal/v1/ai/rag/"+operation)).timeout(Duration.ofSeconds(55)).header("Content-Type","application/json").header("Authorization","Bearer "+jwt.serialize()).POST(HttpRequest.BodyPublishers.ofString(body)).build();
+            var response=client.send(request,HttpResponse.BodyHandlers.ofString());
+            if(response.statusCode()==422)throw new ApiException(422,"INVALID_DOCUMENT","지원하지 않는 학습 자료입니다.");
+            if(response.statusCode()!=200||response.body().length()>180000)throw ApiException.unavailable();
+            return json.readValue(response.body(),Map.class);
+        } catch(ApiException e){throw e;} catch(InterruptedException e){Thread.currentThread().interrupt();throw ApiException.unavailable();}catch(Exception e){throw ApiException.unavailable();}
+    }
 }

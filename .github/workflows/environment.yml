@@ -58,6 +58,10 @@ jobs:
         run: python scripts/verify-context.py
       - name: Verify long memory provenance, conflicts and deletion fencing
         run: python scripts/verify-long-memory.py
+      - name: Verify vector RAG ingestion, ACL and stale citation rejection
+        run: python scripts/verify-rag.py
+      - name: Verify shared model lock and process death recovery
+        run: python scripts/verify-model-slot.py
       - name: Stop CI services
         if: always()
         run: docker compose --env-file .env -f infra/compose.yml down

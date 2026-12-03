@@ -43,7 +43,8 @@ class Worker:
         now = int(time.time())
         claims = {'iss': 'tutor-worker', 'aud': 'tutor-spring', 'sub': 'ai-worker', 'scope': 'ai:worker', 'jti': str(uuid.uuid4()), 'iat': now, 'nbf': now, 'exp': now + 30, 'bodyHash': hashlib.sha256(raw).hexdigest()}
         token = jwt.encode(claims, bytes.fromhex(self.settings.ai_worker_jwt_key), algorithm='HS256')
-        return await self.http.post(self.settings.spring_url + '/internal/v1/ai' + path, content=raw, headers={'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json'})
+        timeout=70 if path.endswith('/memory/load') else 15 if path.endswith('/memory/save') else 5
+        return await self.http.post(self.settings.spring_url + '/internal/v1/ai' + path, content=raw, headers={'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json'},timeout=timeout)
 
     async def heartbeat(self, job, execution, generation):
         while not generation.done():
@@ -92,7 +93,7 @@ class Worker:
             if loaded.status_code != 200:
                 if loaded.status_code==413:raise ContextLimit()
                 raise StaleExecution() if loaded.status_code == 409 else RuntimeError('Memory unavailable')
-            payload = {**claim['input'], 'history': loaded.json()['history'],'summary':loaded.json().get('summary',''),'memories':loaded.json().get('memories',[])}
+            payload = {**claim['input'], 'history': loaded.json()['history'],'summary':loaded.json().get('summary',''),'memories':loaded.json().get('memories',[]),'rag':loaded.json().get('rag',[])}
             return await self.tutor.run(TutorInput(**payload), on_delta=delta)
         task = asyncio.create_task(generate())
         beat = asyncio.create_task(self.heartbeat(job, execution, task))
@@ -125,7 +126,9 @@ class Worker:
             return False
         except (asyncio.CancelledError, StaleExecution):
             return False
-        except Exception:
+        except Exception as error:
+            # Class only: never log provider bodies, prompts, tokens or student material.
+            print('AI generation failed: '+type(error).__name__,flush=True)
             with contextlib.suppress(Exception):
                 await self.rpc('/jobs/' + job + '/failure', {**execution, 'errorCode': 'MODEL_UNAVAILABLE'})
         finally:

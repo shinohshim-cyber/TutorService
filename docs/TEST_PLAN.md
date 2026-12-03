@@ -1,5 +1,22 @@
 # 테스트 및 완료 기준
 
+## 9단계 현재 검증 기록
+
+2026-12-02 착수,2026-12-03 모델 메모리 보완. TUT-12/TUT-80~85, [구현 계약](VECTOR_RAG_IMPLEMENTATION.md)과 [9단계 보고](PHASE_09_REPORT.md)을 따른다.
+
+| 검증 | 실제 결과 |
+| --- | --- |
+| Java21 | Gradle build/JUnit13개 PASS. 업로드 형식/경로/UTF-8·실제 크기, 유한 비영1024차원 검증 추가 |
+| Python | Windows61 PASS/1 SKIP. PDF 본문/active/encrypted/OCR·타입/민감/크기·한국어/이모지 청킹/offset/overlap·자료 budget/가짜 label·격리 parser timeout kill·provider 차원/NaN/zero/digest·disabled slot 검증. Linux flock 시험은 CI에서 실행 |
+| frontend | typecheck/production build PASS |
+| 실제 PG/HTTP·프로토콜 모형 | verify-rag.py PASS. 수집·SQL ACL/공유/회수·revision·PDF/원문·원자 게시 rollback·late embed delete·SIGKILL lease 복구·차원/프로필 거절·주입/가짜 인용·stale FastAPI/모든 head·탈퇴 정리 |
+| 실제 모델 | 메모리 보완 후 verify-rag.py --live PASS. bge-m3/1024·현재 근거+gemma4:e2b 한국어3/4/[자료1]·54.45초.7질의 recall@5=1.0, 단일 답변 근거1/1, 관측 최대 검색4.906초. 작은 fixture이며 p95/SLA 아님 |
+| 공유 모델 잠금 | 실제 ai-service holder→ai-worker BLOCKED, 소유 helper SIGKILL 후 ACQUIRED, 가상 marker 제거. 프로세스 종료 뒤 stale lock 없음 |
+| Chrome UI | PASS, 업로드/수집/검색·공유/회수·AI 인용 원문·교체/재인덱싱/삭제/reload·교사 제외,1440/390px·가로 넘침/page error/storage 토큰 없음. 자료/답변 화면 직접 확인 |
+| 환경/소스 | PASS,9개 healthy·내부 포트 비공개·pgvector/DB 역할·Redis JSON/Query·Neo4j·Spring 재시작 Flyway1~10 각1건.213소스/비밀11개 원문 없음, Markdown33개/UTF-8/상대 링크/코드블록·diff check·가상 자격정보 정리 |
+
+메모리/페이징 부족과 Compose 들여쓰기 오류로 중단된 검증은 통과로 세지 않았다. 가상 UUID/원문만 사용하고 복구 시 확인된 fixture만 정리했다. 모델 파일·운영/타 프로젝트 볼륨은 삭제하지 않았다. 최종 브라우저·환경·필수 CI/병합 증거는 단계 보고/PR/Jira에 기록한다.
+
 ## 8단계 현재 검증 기록
 
 2026-12-02, TUT-11/TUT-73~79. [LONG_MEMORY_DESIGN](LONG_MEMORY_DESIGN.md), [PHASE_08_REPORT](PHASE_08_REPORT.md)을 따른다.
