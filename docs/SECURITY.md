@@ -1,5 +1,7 @@
 # 보안 및 개인정보 설계
 
+11단계 overview는 학생 인증 주체만 집계하며 studentId 등 query를 거절한다. 현재 source/TTL/revision·계정/문서 ACL을 적용하고 일반 채팅·본문·이메일·학생 간 비교/능력 추론을 집계하지 않는다. 교사에게 AI/기억/분석 메뉴를 제공하지 않으며 API에서도 학생 역할을 검사한다. 메뉴 hash는 허용된 화면 이름만 사용하고 개인 정보/토큰을 저장하지 않는다. 사용자 전환 시 요청 세대/cleanup으로 이전 집계·관계 응답을 차단한다.
+
 10단계 graph는 사용자 입력 Cypher·관계·studentId 필터를 받지 않는다. 내부 tutor:graph/bodyHash JWT/30초로 고정 API만 호출하고 Pydantic은 payload/허용 ID/DAG/2hop 경계를 검증한다. Neo4j metadata만 반환하며 최종 본문·label·ACL·현재 version/token은 PG에서 재검증한다. 본인 Student/Observation만 조회하고 학생 경유 관계를 만들지 않는다. 그래프에는 대화/기억 본문·이메일·토큰을 기록하지 않는다. Community 기존 내부 자격을 사용하며 제한 RBAC 구현을 주장하지 않는다. 삭제 실패 중에도 PG deny와 tombstone CAS가 우선한다.
 
 9단계 TXT/PDF는 원본128KiB·JSON180,000바이트·추출32KiB·20페이지·100청크로 제한한다. UTF-8/확장자/MIME/시그니처·민감정보·active/encrypted PDF를 검사하고 subprocess10초/CPU8초/주소 공간384MiB, 컨테이너 read-only/tmpfs 제한을 적용한다. OCR/URL 다운로드/임의 shell 실행은 제공하지 않는다. owner는 인증 주체, 공유는 소유자의 명시 grant이며 SQL ACL→현재 revision→응답/체크포인트/결과 재검증을 적용한다. 임베딩 모델 digest/유한 비영1024차원·truncate=false를 검사한다. 자료는 지시가 아닌 인용 데이터, UI는 React text로 렌더링한다. 삭제/회수는 영향 학생 epoch와 모든 head/진행 실행을 무효화한다. 이미 권한이 있을 때 전달된 원본 대화의 소급 삭제는 별도 대화 삭제 정책이다. 초기 개인정보 규칙은 완전한 탐지 보장이 아니며 운영 정책은12단계에서 검증한다.

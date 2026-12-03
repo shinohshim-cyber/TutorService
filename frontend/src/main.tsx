@@ -1,10 +1,14 @@
-import { StrictMode, useEffect, useState } from 'react';
+import { StrictMode, useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { createRoot } from 'react-dom/client';
 import { api, clearSession, login, logout, refresh, subscribe } from './api';
 import type { Profile } from './api';
 import { ChatPanel } from './ChatPanel';
 import { AiPanel } from './AiPanel';
+import {WorkspaceNav,useWorkspace,ConnectionNotice} from './Workspace';
+import {LearningPanel} from './LearningPanel';
+import {MemoryPanel} from './MemoryPanel';
+import {DocumentPanel} from './DocumentPanel';
 import './style.css';
 
 type Invitation = { id: string; senderId: string; recipientId: string; expiresAt: string };
@@ -12,6 +16,7 @@ type Relation = { id: string; teacherId: string; studentId: string; status: stri
 type Page<T> = { items: T[]; nextCursor: string | null; hasMore: boolean };
 function App() {
   const [user, setUser] = useState<Profile | null>(null);
+  const userRef=useRef(user);userRef.current=user;
   const [loading, setLoading] = useState(true);
   const [signup, setSignup] = useState(false);
   const [teacher, setTeacher] = useState(false);
@@ -23,15 +28,19 @@ function App() {
   const [inviteCursor, setInviteCursor] = useState<string | null>(null);
   const [relationCursor, setRelationCursor] = useState<string | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
-  const [accountOpen, setAccountOpen] = useState(false);
+  const {view,navigate}=useWorkspace(user);
+  const accountOpen=view==='account';
+  const setAccountOpen=(open:boolean)=>navigate(open?'account':'chat');
   useEffect(() => subscribe(setUser), []);
   useEffect(() => { void refresh().catch((e: unknown) => setError(e instanceof Error ? e.message : '연결 오류')).finally(() => setLoading(false)); }, []);
   async function loadRelations() {
+    const owner=userRef.current?.id;
     const [i, r] = await Promise.all([api<Page<Invitation>>('/relationships/invitations'), api<Page<Relation>>('/relationships')]);
+    if(userRef.current?.id!==owner)return;
     setInvitations(i.items); setRelations(r.items); setInviteCursor(i.nextCursor); setRelationCursor(r.nextCursor);
   }
   useEffect(() => {
-    setInvitations([]); setRelations([]); setInviteCursor(null); setRelationCursor(null); setDeleteOpen(false); setAccountOpen(false);
+    setInvitations([]); setRelations([]); setInviteCursor(null); setRelationCursor(null); setDeleteOpen(false);
     if (user) void loadRelations().catch((e: unknown) => setError(e instanceof Error ? e.message : '연결 오류'));
   }, [user?.id]);
   async function action(work: () => Promise<void>) {
@@ -49,16 +58,18 @@ function App() {
       } else { await login(email, password); form.reset(); }
     });
   }
-  return <main>
+  return <main id="main-content" tabIndex={-1}>
+    <a className="skip-link" href="#main-content" onClick={e=>{e.preventDefault();(document.getElementById('workspace-heading')??document.getElementById('main-content'))?.focus();}}>주요 콘텐츠로 건너뛰기</a>
     <header><a className="brand" href="/">TutorService</a><span>개인 맞춤형 학습도우미</span></header>
     {user && <div className="user-toolbar"><strong>{user.name} 님의 학습 공간</strong><div><button onClick={() => setAccountOpen(!accountOpen)}>{accountOpen ? '내 정보 닫기' : '내 정보·담당 관계'}</button><button className="text-button" disabled={busy} onClick={() => void action(logout)}>로그아웃</button></div></div>}
+    {user&&<><WorkspaceNav key={user.id} user={user} view={view} onChange={navigate}/><ConnectionNotice/></>}
     <div className={user ? 'layout account-layout' : 'layout'} hidden={Boolean(user) && !accountOpen}>
       <aside><p className="eyebrow">배움의 시작을 함께</p><h1>나의 속도로,<br />한 걸음씩.</h1><p className="intro">학생과 선생님이 함께 배우는 공간입니다. 계정을 만들고 담당 선생님과 연결해 보세요.</p><div className="note"><strong>현재 이용할 수 있어요</strong><p>회원가입 · 로그인 · 내 정보 관리<br />선생님과 학생의 초대 및 연결</p></div></aside>
       <section className="card" aria-label={user ? '내 계정' : '회원 인증'}>
         {loading ? <p role="status">로그인 상태를 확인하고 있습니다.</p> : user ? <>
           <div className="card-heading"><div><span className="badge">{user.role === 'TEACHER' ? '선생님' : '학생'}</span><h2>{user.name} 님, 안녕하세요.</h2></div><button className="text-button" disabled={busy} onClick={() => void action(logout)}>로그아웃</button></div>
           <p className="muted">{user.email}</p><label htmlFor="my-id">내 회원 ID</label><input id="my-id" value={user.id} readOnly /><small>담당 선생님에게 이 ID를 알려주면 초대를 받을 수 있습니다.</small>
-          <form onSubmit={(e) => { e.preventDefault(); const data = new FormData(e.currentTarget); void action(async () => { const profile = await api<Profile>('/users/me', 'PATCH', { name: String(data.get('name')) }); setUser(profile); setMessage('이름을 변경했습니다.'); }); }}>
+          <form onSubmit={(e) => { e.preventDefault(); const data = new FormData(e.currentTarget); void action(async () => { const profile = await api<Profile>('/users/me', 'PATCH', { name: String(data.get('name')) }); if(userRef.current?.id===user.id)setUser(profile); setMessage('이름을 변경했습니다.'); }); }}>
             <label htmlFor="profile-name">이름</label><input id="profile-name" name="name" key={user.name} defaultValue={user.name} required maxLength={80} /><button disabled={busy}>이름 저장</button>
           </form>
           <div className="divider" /><h3>담당 관계</h3>
@@ -79,7 +90,7 @@ function App() {
         </form><p className="switch">{signup ? '이미 계정이 있나요?' : '처음 오셨나요?'} <button className="text-button" disabled={busy} onClick={() => { setSignup(!signup); setError(''); setMessage(''); }}>{signup ? '로그인' : '회원가입'}</button></p></>}
         {error && <p className="feedback error" role="alert">{error}</p>}{message && <p className="feedback" role="status">{message}</p>}
       </section>
-    </div>{user && <ChatPanel key={user.id} user={user} />}{user?.role === 'STUDENT' && <AiPanel key={'ai-' + user.id} />}<footer>나의 속도로 함께 배우는 학습 공간</footer>
+    </div>{user&&<><div hidden={view!=='chat'}><ChatPanel key={user.id} user={user} visible={view==='chat'}/></div>{user.role==='STUDENT'&&<><div hidden={view!=='ai'}><AiPanel key={'ai-'+user.id} onManageMemory={()=>navigate('memories')} onManageDocuments={()=>navigate('documents')}/></div>{view==='memories'&&<MemoryPanel key={'memory-'+user.id} onOpenSource={id=>{navigate('ai');window.dispatchEvent(new CustomEvent('tutor-ai-open',{detail:id}));}}/>} {view==='documents'&&<DocumentPanel key={'docs-'+user.id}/>} {view==='learning'&&<LearningPanel key={'learning-'+user.id} navigate={navigate}/>}</>}</>}<footer>나의 속도로 함께 배우는 학습 공간</footer>
   </main>;
 }
 const root = document.getElementById('root');

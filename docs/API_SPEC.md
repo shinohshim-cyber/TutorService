@@ -1,5 +1,9 @@
 # API 계약 초안
 
+## 11단계 개인 학습 집계
+
+학생 전용 GET `/api/v1/learning/overview`. query parameter/studentId를 받지 않는다(400), 교사403/미인증401. 응답: generatedAt(ISO)/timezone=Asia/Seoul, sessions(total/open/closed), jobs(status/count), activity(date/questions/completed, 최근7일), memories(type/status/count, 현재 유효 ACTIVE/CONFLICT), documents(owned/status/count, 본인/유효 공유), observations(기존 본인 유효 관찰), observationsPending(본인 투영 갱신 대기), catalog(기존 자체 작성 개념/관계). 삭제/삭제 중 상담의 작업은 제외한다. 활동은 등록 날짜별 질문 중 현재 완료된 건수이며 성적/능력/학습효과를 추론하지 않는다. 본문·질문·일반 채팅·이메일은 집계하지 않는다. 단순 조회이며 새 파생 기억/DDL은 없다. [통합 UI 계약](INTEGRATED_UI_IMPLEMENTATION.md)을 따른다.
+
 ## 10단계 GraphRAG 추가 계약
 
 모든 공개 경로는 `/api/v1`이며 학생 인증 주체를 사용한다.

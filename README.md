@@ -1,6 +1,8 @@
 # AI 기반 개인 맞춤형 학습도우미 — TutorService
 
-현재 작업: **10단계 GraphRAG 구현·검증**(2026-12-03). 9단계는 PR #10으로 develop에 병합했다. TUT-13/TUT-86~91 범위는 [GraphRAG 구현 계약](docs/GRAPH_RAG_IMPLEMENTATION.md)을 따른다. 기존9서비스·Java21을 유지하며 Neo4j 스키마는 Compose 기동 후 `python scripts/migrate-graph.py`로 명시 적용한다. `python scripts/verify-graph.py`는 실제 PG/Neo4j와 모델 프로토콜 fixture, `--live`는 설치된 실제 모델을 사용한다. 전체 분석 UI는11단계다.
+현재 작업: **11단계 통합 UI·학습 분석**(2026-12-03). 10단계는 [PR #11](https://github.com/shinohshim-cyber/TutorService/pull/11), develop deb90d6으로 병합했다. TUT-14/TUT-92~96 범위는 [통합 UI 계약](docs/INTEGRATED_UI_IMPLEMENTATION.md)을 따른다. 학생 메뉴에서 일반/AI 대화·기억·자료·개인 학습 기록을 나누고 선생님에게는 담당 대화/관계만 제공한다. Java21·기존9서비스·Flyway V1~11을 유지한다.
+
+10단계 기록: **GraphRAG 구현·검증**(2026-12-03). 9단계는 PR #10으로 develop에 병합했다. TUT-13/TUT-86~91 범위는 [GraphRAG 구현 계약](docs/GRAPH_RAG_IMPLEMENTATION.md)을 따른다. 기존9서비스·Java21을 유지하며 Neo4j 스키마는 Compose 기동 후 `python scripts/migrate-graph.py`로 명시 적용한다. `python scripts/verify-graph.py`는 실제 PG/Neo4j와 모델 프로토콜 fixture, `--live`는 설치된 실제 모델을 사용한다. 전체 분석 UI는11단계다.
 
 학생·선생님의 실시간 1:1 채팅과 학생 전용 AI 학습 상담을 통합한다. AI 상담은 단기·장기 기억, Context Engineering, pgvector 검색과 Neo4j GraphRAG를 단계적으로 도입한다.
 
@@ -8,7 +10,7 @@
 
 ## 로컬 실행
 
-이번 단계의 구현·검증·제약은 [10단계 보고](docs/PHASE_10_REPORT.md)에 기록한다. 9단계 결과는 [이전 보고](docs/PHASE_09_REPORT.md)에 보존한다.
+이번 단계의 구현·검증·제약은 [11단계 보고](docs/PHASE_11_REPORT.md)에 기록한다. 10단계 결과는 [이전 보고](docs/PHASE_10_REPORT.md)에 보존한다.
 
 Docker Desktop을 시작하고 저장소 루트의 새 PowerShell 터미널에서 실행한다.
 
@@ -25,6 +27,7 @@ python scripts/verify-context.py
 python scripts/verify-long-memory.py
 python scripts/verify-rag.py
 python scripts/verify-graph.py
+python scripts/verify-ui.py
 ```
 
 화면은 `http://127.0.0.1:5173`, Spring API는 `http://127.0.0.1:18080`이다. `.env`에 생성되는 실제 비밀정보는 커밋·공유하지 않는다. 상세한 개발·중지 명령과 버전 정책은 LOCAL_SETUP을 따른다.

@@ -1,5 +1,7 @@
 # 단계별 구현 계획 및 현재 상태
 
+2026-12-03: 사용자가11단계 통합 UI/학습 분석 WBS11.01~11.05(TUT-92~96)을 승인했다. TUT-14/`feature/TUT-92-integrated-workspace`에서 [통합 UI 계약](INTEGRATED_UI_IMPLEMENTATION.md)에 따라 역할/메뉴·상태/재시도/오프라인·개인 분석/근거·접근성/반응형과 실제 E2E를 구현·검증한다. 필수 CI/develop 병합 확인 전에는 완료 처리하지 않으며12단계 운영 통합/보안 검증은 후속 사용자 확인 후 진행한다.
+
 2026-12-03: 사용자가10단계 GraphRAG WBS10.01~10.06(TUT-86~91)을 승인했다. `feature/TUT-86-graph-rag`에서 TUT-13 범위를 구현·검증한다. [구현 계약](GRAPH_RAG_IMPLEMENTATION.md)에 따라 스키마/개념·관찰·혼합 검색·삭제와 장애 검증을 수행하며 필수 CI·develop 병합 전에는 완료로 기록하지 않는다. 다음11단계는 별도 사용자 확인 후 진행한다.
 
 이전9단계 착수 기록(2026-12-02): 8단계 AI 장기 기억 [PR #9](https://github.com/shinohshim-cyber/TutorService/pull/9)를 develop에 병합했다(71886fa). 사용자가 승인한 **9단계 Vector RAG WBS09.01~09.06(TUT-80~85)**을 `feature/TUT-80-vector-rag`에서 구현·검증한다. 에픽은 [TUT-12](https://gad03302.atlassian.net/browse/TUT-12)이다. 필수 CI·develop 병합 후 완료 처리하며 GraphRAG는 후속 단계다. [9단계 보고](PHASE_09_REPORT.md)를 따른다.

@@ -1,5 +1,9 @@
 # 테스트 및 완료 기준
 
+## 11단계 현재 검증
+
+TUT-14/TUT-92~96. [통합 UI 계약](INTEGRATED_UI_IMPLEMENTATION.md)에 따라 verify-ui.py와 frontend/tests/workspace.spec.ts로 실제 HTTP/PG의 scope·전체 집계/날짜·삭제와 역할별 메뉴/hash·키보드·읽음/오프라인 cursor·AI ACK 유실/preview/취소/재시도·자료/근거·기억 정정/삭제·분석 오류/접근성을 검증한다. 자동 axe 검사와1440/768/390px 캡처는 운영 접근성 인증을 대신하지 않는다. 로컬 API와 E2E2개(58.6초, fixture)·1440/768/390/axe0·Java21 JUnit15·앱/테스트 TypeScript/production build·Windows Python66 PASS/1 SKIP·9서비스/재시작 Flyway1~11·237소스/비밀11/Markdown37 점검을 통과했다. 실패/수정과 Linux 필수 CI/병합 최종 근거는 [11단계 보고](PHASE_11_REPORT.md)와 PR/Jira에 기록한다.
+
 ## 10단계 현재 검증
 
 TUT-13/TUT-86~91. `verify-graph.py`는 실제 PG/Neo4j schema 재적용·strict DTO·투영 멱등/역순/충돌/tombstone·2hop/ACL·WEAKNESS provenance·worker context·stale guard·오염 scope·중단/복구·삭제 전파를 검증한다. 모델 fixture 결과와 `--live` 결과를 구분하며 작은 표본의 선수 자료 적중을 운영 품질/SLA로 일반화하지 않는다. Java21 JUnit15·Windows pytest66 PASS/1 SKIP·TypeScript/production build는 통과했다. 프로토콜 fixture 기반 실제 Neo4j/PG 신규 통합은 통과했고 실제 bge-m3/gemma4 통합·투영 지연/탈퇴 사례도 통과했다. UI1440/390의 검색 전환·선수 개념/본인 진술·기존 자료/AI 여정도 통과했다. Linux 전체/기존 통합 회귀·필수 CI 결과는 실행 후 [10단계 보고](PHASE_10_REPORT.md)에 기록한다.
