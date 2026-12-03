@@ -155,7 +155,7 @@ class Tutor:
         messages = [SystemMessage(content=SYSTEM)]
         if documents:messages.append(HumanMessage(content=rag_quotes(documents)))
         if memories:messages.append(HumanMessage(content=memory_quotes(memories)))
-        if state.get('summary'):messages.append(HumanMessage(content=state['summary']))
+        if state.get('summary'):messages.append(HumanMessage(content=re.sub(r'\[자료\d+\]','',state['summary'])))
         messages += [(HumanMessage if c.role == 'USER' else AIMessage)(content=re.sub(r'\[자료\d+\]','',c.content)) for c in state['history']]
         messages.append(HumanMessage(content=state['question']))
         result = await self.model.ainvoke(messages, config=config)

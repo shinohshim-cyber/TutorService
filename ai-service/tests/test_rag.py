@@ -13,7 +13,8 @@ from pypdf.generic import NameObject,DictionaryObject,DecodedStreamObject
 from app.rag_parser import pages,chunks
 from app.rag import Rag,ParseInput,EmbedInput,MODEL,DIGEST
 from app.context import prepare,empty,Budget,rag_quotes,estimate
-from app.tutor import Tutor
+from app.tutor import Tutor,ModelSettings,Context
+from langchain_core.messages import AIMessage
 
 
 def pdf(text='Fraction addition',active=False,encrypted=False):
@@ -57,6 +58,21 @@ def test_rag_budget_and_forged_source_labels():
     with pytest.raises(ValueError):Tutor.validate({'answer':'가짜 [자료99]','rag':selected})
     with pytest.raises(ValueError):Tutor.validate({'answer':'없는 자료 [자료1]','rag':[]})
     assert Tutor.validate({'answer':'학습 내용 [자료1]','rag':selected})['answer'].endswith('[자료1]')
+
+
+def test_previous_summary_and_dialogue_labels_do_not_become_current_sources():
+    async def scenario():
+        captured=[]
+        class Model:
+            async def ainvoke(self,messages,config=None):
+                captured.extend(m.content for m in messages)
+                return AIMessage(content='자료 없이 일반적으로 설명합니다.',response_metadata={'prompt_eval_count':1,'eval_count':1})
+        tutor=Tutor(ModelSettings());tutor.model=Model()
+        await tutor.generate({'history':[Context(role='USER',content='예전 질문'),Context(role='ASSISTANT',content='예전 답 [자료4]')],'summary':'이전 요약 [자료9]','question':'현재 질문','memories':[],'rag':[]})
+        assert '이전 요약 ' in captured and '예전 답 ' in captured
+        assert not any('[자료4]' in text or '[자료9]' in text for text in captured)
+        assert captured[-1]=='현재 질문'
+    asyncio.run(scenario())
 
 
 def test_isolated_parser_and_timeout_kill(monkeypatch):

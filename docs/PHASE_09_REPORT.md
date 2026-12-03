@@ -22,7 +22,7 @@
 
 2026-12-03 보완: 이전 실제 모델 실행 중 Windows 메모리/페이징 부족으로 검증 프로세스와 Docker가 중단됐다. 실패 실행은 통과로 기록하지 않았고 확인한 가상 fixture만 복구·정리했다. 프로젝트 모델 호출의 공유 flock·완료/취소 후 unload를 추가하고 단위 테스트를 수행했다. Windows의 flock 테스트는 skip으로 구분하고 Linux CI/실제 컨테이너에서 교차 프로세스·종료 해제를 검증한다. 실제 모델·UI/필수 CI의 최종 결과는 아래와 PR/Jira에 기록한다. 두 모델 파일과 기존 데이터 볼륨은 유지한다.
 
-Java21 Gradle build/JUnit13개와 frontend typecheck/production build가 통과했다. 최종 Windows pytest는61개 PASS/1개 SKIP(flock의 Linux 전용 시험)이며 skip을 통과로 세지 않았다. 실제 두 컨테이너의 공유 잠금·SIGKILL 해제 시험도 PASS다. Linux pytest 전체와 기존 회귀는 필수 CI에서 별도로 실행한다.
+Java21 Gradle build/JUnit13개와 frontend typecheck/production build가 통과했다. 최종 Windows pytest는62개 PASS/1개 SKIP(flock의 Linux 전용 시험)다. 자체 검토에서 이전 요약의 인용 label 제거를 보완하고 모델에 전달한 실제 메시지를 검사하는 회귀 시험을 추가했다. skip을 통과로 세지 않았다. 실제 두 컨테이너의 공유 잠금·SIGKILL 해제 시험도 PASS다. Linux pytest 전체와 기존 회귀는 필수 CI에서 별도로 실행한다.
 
 실제 `verify-rag.py` 프로토콜 fixture 검증 PASS: TXT/PDF 실제 격리 파서·입력 제한·중복/출처/revision·SQL owner/grant·권한 회수·직접 stale saver·모델/차원 거절·원자 READY/벡터 rollback·임베딩 중 삭제·backend SIGKILL/lease 복구·주입 자료/가짜 출처 차단·탈퇴 정리를 확인했다. 임베딩/생성 프로토콜 모형의 recall 수치는 의미 품질 지표로 주장하지 않는다.
 

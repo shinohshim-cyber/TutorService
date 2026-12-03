@@ -7,7 +7,7 @@
 | 검증 | 실제 결과 |
 | --- | --- |
 | Java21 | Gradle build/JUnit13개 PASS. 업로드 형식/경로/UTF-8·실제 크기, 유한 비영1024차원 검증 추가 |
-| Python | Windows61 PASS/1 SKIP. PDF 본문/active/encrypted/OCR·타입/민감/크기·한국어/이모지 청킹/offset/overlap·자료 budget/가짜 label·격리 parser timeout kill·provider 차원/NaN/zero/digest·disabled slot 검증. Linux flock 시험은 CI에서 실행 |
+| Python | Windows62 PASS/1 SKIP. PDF 본문/active/encrypted/OCR·타입/민감/크기·한국어/이모지 청킹/offset/overlap·자료 budget/가짜 label·이전 요약/대화 label 제거의 실제 모델 입력·격리 parser timeout kill·provider 차원/NaN/zero/digest·disabled slot 검증. Linux flock 시험은 CI에서 실행 |
 | frontend | typecheck/production build PASS |
 | 실제 PG/HTTP·프로토콜 모형 | verify-rag.py PASS. 수집·SQL ACL/공유/회수·revision·PDF/원문·원자 게시 rollback·late embed delete·SIGKILL lease 복구·차원/프로필 거절·주입/가짜 인용·stale FastAPI/모든 head·탈퇴 정리 |
 | 실제 모델 | 메모리 보완 후 verify-rag.py --live PASS. bge-m3/1024·현재 근거+gemma4:e2b 한국어3/4/[자료1]·54.45초.7질의 recall@5=1.0, 단일 답변 근거1/1, 관측 최대 검색4.906초. 작은 fixture이며 p95/SLA 아님 |
