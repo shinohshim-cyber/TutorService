@@ -1,5 +1,7 @@
 # Vector RAG 및 GraphRAG
 
+9단계 구현 계약은 [VECTOR_RAG_IMPLEMENTATION](VECTOR_RAG_IMPLEMENTATION.md)을 우선한다. TXT/PDF·학생 owner/명시 grant·비공개 자료, 고정 bge-m3/1024·exact cosine·byte500/overlap80·출처/revision/epoch 검증을 구현한다. 아래500 token/공용 자료/GraphRAG는 초기 후보·후속 목표다. GraphRAG는10단계에 진행한다.
+
 9단계 Vector RAG 이후 10단계 GraphRAG를 추가한다. 초기부터 모든 검색 경로의 학생 scope와 자료 출처를 검증한다. 일반 채팅은 수집 대상이 아니다.
 
 ## 문서 수집 및 인덱싱

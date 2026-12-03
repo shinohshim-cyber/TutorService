@@ -37,6 +37,10 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         global active, maximum
         data=json.loads(self.rfile.read(int(self.headers.get('Content-Length','0'))))
+        if self.path=='/api/generate' and data.get('keep_alive')==0:
+            self.reply(200,{'done':True,'done_reason':'unload'});return
+        if self.path=='/api/embed' and data.get('input')==[] and data.get('keep_alive')==0:
+            self.reply(200,{'embeddings':[]});return
         if self.path=='/api/show':
             self.reply(200,{'model_info':{'gemma.context_length':131072}});return
         messages=data.get('messages',[])

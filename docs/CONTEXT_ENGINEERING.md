@@ -1,5 +1,7 @@
 # Context Engineering
 
+9단계부터 RAG top5의 현재 원문/제목/쪽수를 인용 자료로 투입한다. 입력 budget2560에 포함하고 자료 후보→장기 기억을 먼저 줄인 뒤 기존 단기 압축/window를 적용한다. 출처 label은 현재 요청 범위이며 이전 답변의 label을 새 프롬프트에서 제거한다. presented job refs만 최종 인용 허용 대상으로 사용하고 삭제/권한 회수/새 revision은 epoch/head를 무효화한다. 자료가 없으면 인용 없는 일반 설명, 권한 검증 실패는 우회하지 않는다.
+
 8단계는 서버 학생 범위의 장기 기억 최대3개를 유형/값의 인용 자료로 넣는다. 전체 UTF-8/framing 추정에 포함하고 입력 budget2560을 넘으면 장기 기억부터 줄인다. IDs/revision은 job_refs로 관리하고 원문 기억을 system 지시로 사용하지 않는다. 본인 수정·삭제/출처 제거/만료는 학생 epoch를 올려 모든 세션 head/요약·RUNNING 답변/추출을 무효화한다. 새 질문은 새 epoch에서 시작하며 삭제된 요약을 원본으로 자동 복구하지 않는다. 상세는 [LONG_MEMORY_DESIGN](LONG_MEMORY_DESIGN.md)이다.
 
 7단계 실제 구현 계약은 [CONTEXT_IMPLEMENTATION](CONTEXT_IMPLEMENTATION.md)을 따른다. 고정 모델의 UTF-8/framing 보수 추정과 실제 usage 검증, 추출형 extractive-v1 요약, 최대10개 저장/현재 질문 포함10개 이하 입력, 압축 수락 이벤트/추출 예약과 세대 기반 문맥 무효화를 구현한다. 아래 장기 기억/RAG·도구·semantic 요약은 후속 확장 목표다.

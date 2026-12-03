@@ -13,7 +13,7 @@ public class AiRepository {
     private final JdbcTemplate db;
     public AiRepository(JdbcTemplate db) { this.db=db; }
     private static final RowMapper<AiSession> SESSION=(r,n)->new AiSession(r.getObject("id",UUID.class),r.getObject("thread_id",UUID.class),r.getString("title"),r.getString("status"),r.getTimestamp("created_at").toInstant().toString(),r.getLong("next_seq"),r.getLong("fence"),r.getObject("active_turn",UUID.class),r.getBoolean("leased"));
-    private static final RowMapper<Message> MESSAGE=(r,n)->new Message(r.getObject("id",UUID.class),r.getLong("message_seq"),r.getString("role"),r.getString("body"),r.getObject("client_message_id",UUID.class),r.getString("turn_status"),r.getTimestamp("created_at").toInstant().toString());
+    private static final RowMapper<Message> MESSAGE=(r,n)->new Message(r.getObject("id",UUID.class),r.getLong("message_seq"),r.getString("role"),r.getString("body"),r.getObject("client_message_id",UUID.class),r.getString("turn_status"),r.getTimestamp("created_at").toInstant().toString(),r.getObject("turn_id",UUID.class));
     public void student(AuthPrincipal actor,boolean lock) {
         var rows=db.queryForList("SELECT role,status,session_version FROM identity.users WHERE id=?"+(lock?" FOR UPDATE":""),actor.userId());
         if(rows.isEmpty()||!"ACTIVE".equals(rows.getFirst().get("status"))||((Number)rows.getFirst().get("session_version")).longValue()!=actor.version()) throw ApiException.unauthorized();

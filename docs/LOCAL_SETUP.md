@@ -1,5 +1,9 @@
 # 로컬 개발 환경 준비
 
+2026-12-03 로컬 메모리 정책: ai-service/ai-worker의 OLLAMA_SERIAL_PATH와 공유 model-lock-data 볼륨으로 Linux flock을 사용한다. 모델 호출 전후 고정 프로젝트 모델을 unload하며 다른 프로젝트 모델 파일을 지우지 않는다. 최초 기동은 Dockerfile의 UID10001 디렉터리를 볼륨에 초기화한다. 단일 Compose 호스트 기준이며 외부 Ollama 클라이언트/다중 호스트의 동시 실행을 제어하지 않는다. `python scripts/verify-model-slot.py`로 두 컨테이너의 배타 실행과 SIGKILL 해제를 확인한다. 메모리가 부족했던 기존 환경은 Docker Desktop이 실행 중인지 먼저 확인하고 볼륨 초기화 없이 재기동한다.
+
+9단계는 Flyway V1~10, 기존9서비스를 사용한다. pypdf7.0.0을 prod/dev SHA256 lock에 추가했다. 전체 Compose build 후 `python scripts/verify-rag.py`는 private 모델 프로토콜 fixture·실제 PG/파서/ACL/장애를 검증하고 finally에서 복구한다. `python scripts/verify-rag.py --live`는 설치된 bge-m3:latest digest79076464…/1024차원과 gemma4:e2b를 실제 평가한다. 로컬 Ollama가 Docker에서 접근 가능해야 한다. 새 공개 포트·비밀키·볼륨은 추가하지 않는다. 임베딩용 RAG_OLLAMA_URL의 기본은 host.docker.internal:11434이며 모델 변경은 별도 프로필 평가가 필요하다.
+
 8단계부터9개 서비스와 Flyway V1~9를 사용한다. 기존 .env는 `./scripts/Initialize-Environment.ps1`로 누락된 AI_MEMORY_WORKER_JWT_KEY만 추가하고 기존 키를 재생성하지 않는다. `docker compose --env-file .env -f infra/compose.yml up -d --build --wait --wait-timeout 240` 후 `python scripts/verify-long-memory.py`를 실행한다. 기존 verify-ai/verify-memory/verify-context는 가상 데이터 수동 claim 중 memory-worker를 중지하고 finally에서 복구한다. 새 검증도 소유 UUID만 정리하며 볼륨 초기화는 하지 않는다. 실제 모델 검증은 별도로 `python scripts/verify-ai.py --live`다.
 
 기준일: 2026-11-27. 작업 추적: [TUT-2](https://gad03302.atlassian.net/browse/TUT-2). 작업 브랜치는 `chore/TUT-2-development-environment`다.
