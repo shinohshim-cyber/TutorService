@@ -1,5 +1,11 @@
 # 테스트 및 완료 기준
 
+## 12단계 진행 중
+
+[최종 검증 계약](FINAL_VERIFICATION_PLAN.md)과 [진행 기록](PHASE_12_REPORT.md)을 따른다. 사용자 운영 범위는 개발·검증 전용/가상 데이터다. source와 실제 이미지의 SBOM·취약점,50명 REST/WS·AI queue/자원, 최신 삭제 ledger 우선 복원과 전체 회귀를 검증한다. 발견한 계정 전환 CSRF/refresh 경합은 frontend/tests/security.spec.ts로 회귀한다. 실패/미실행은 통과로 기록하지 않는다.
+
+채팅 지연 보완은 [측정 기록](CHAT_PERFORMANCE.md)을 따른다. OutboxPublishTest의 부분 XADD/정산 DB 실패와 실제 verify-chat.py의 소비 중간 rollback→pending 재처리, 기존 XACK 장애/재시작·인증/관계 회수·cursor/중복/로그를 확인한다. 동일50명 부하의 JSON label별 비교에서 표본·누락/중복·지연과 목표 미달을 함께 기록한다.
+
 ## 11단계 현재 검증
 
 TUT-14/TUT-92~96. [통합 UI 계약](INTEGRATED_UI_IMPLEMENTATION.md)에 따라 verify-ui.py와 frontend/tests/workspace.spec.ts로 실제 HTTP/PG의 scope·전체 집계/날짜·삭제와 역할별 메뉴/hash·키보드·읽음/오프라인 cursor·AI ACK 유실/preview/취소/재시도·자료/근거·기억 정정/삭제·분석 오류/접근성을 검증한다. 자동 axe 검사와1440/768/390px 캡처는 운영 접근성 인증을 대신하지 않는다. 로컬 API와 E2E2개(58.6초, fixture)·1440/768/390/axe0·Java21 JUnit15·앱/테스트 TypeScript/production build·Windows Python66 PASS/1 SKIP·9서비스/재시작 Flyway1~11·237소스/비밀11/Markdown37 점검을 통과했다. 실패/수정과 Linux 필수 CI/병합 최종 근거는 [11단계 보고](PHASE_11_REPORT.md)와 PR/Jira에 기록한다.

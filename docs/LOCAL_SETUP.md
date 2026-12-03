@@ -1,5 +1,9 @@
 # 로컬 개발 환경 준비
 
+12단계는 [개발 전용 정책](PRIVACY_POLICY.md)에 따라 가상 데이터만 사용한다. Compose와 V1~11/graph schema를 준비한 뒤 `python scripts/verify-source-security.py`, `python scripts/verify-ui.py`, `python scripts/verify-performance.py`를 순차 실행한다. 부하 시험은 본 프로젝트에 소유 가상50명/25방을 생성해 실제 로그인·REST·WS를 측정하며 다른 테스트/사용자 요청과 동시에 실행하지 않는다. 전용 소유 ID manifest/측정값은 ignored outputs/performance에 저장한다. 실패 후 manifest가 남으면 소유 ID·prefix를 검증해 복구하고 새 실행 전에 상태를 확인한다. 원본 DB/다른 프로젝트 볼륨을 초기화하지 않는다.
+
+의존성 검사는 `python scripts/install-verification-tools.py`로 공식 SHA256 고정 도구를 설치하고 `python scripts/scan-dependencies.py`로 실제 이미지/source의 SBOM과 취약점을 outputs/security에 저장한다. Docker 접근과 advisory DB 다운로드가 필요하다. High/Critical 발견 또는 도구/DB 오류는 실패이며 개발 전용이라는 이유로 통과/무시하지 않는다. `--frontend-only`는 source(dev 포함) 부분 재검사이며 전체 이미지 검사 통과를 의미하지 않는다. 최신 상태와 미실행 항목은 [12단계 진행 기록](PHASE_12_REPORT.md)을 따른다.
+
 11단계 UI 검증은 저장소 루트에서 `npm --prefix frontend ci` 후 `python scripts/verify-ui.py`다. frontend package-lock에 Playwright1.65.2/axe4.14.1을 고정했다. Windows는 기존 Chrome headless를 사용하며 Linux CI는 `cd frontend` 후 `npx playwright install --with-deps chromium`을 적용한다. 기존9서비스·V1~11/graph schema를 먼저 준비한다. 실제 PG/API/역할별 브라우저와 private Ollama fixture를 사용하고 finally에서 소유 가상 데이터/체크포인트·브라우저 자격정보를 정리하고 실제 모델 설정을 복구한다. screenshot/fixture/test-results는 outputs/ui-verification 아래이며 커밋하지 않는다.
 
 10단계는 V1~11과 기존9서비스를 사용한다. neo4j6.4.1 Python driver를 prod/dev SHA256 lock에 고정했다. Compose up 이후 `python scripts/migrate-graph.py`를 실행해 Neo4j V001 constraints/checksum을 명시 적용한다(재적용 가능, checksum 충돌은 거절). `python scripts/verify-graph.py`는 PG/Neo4j 실제 통합과 fixture 모델을, `--live`는 실제 bge-m3/gemma4를 검증한다. 기존 NEO4J_PASSWORD를 ai-service 내부에 전달하며 신규 공개 포트·키는 없다. schema 미적용/Neo4j 장애 때 기존 Vector 검색은 유지된다.

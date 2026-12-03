@@ -1,6 +1,6 @@
 # AI 기반 개인 맞춤형 학습도우미 — TutorService
 
-현재 작업: **11단계 통합 UI·학습 분석**(2026-12-03). 10단계는 [PR #11](https://github.com/shinohshim-cyber/TutorService/pull/11), develop deb90d6으로 병합했다. TUT-14/TUT-92~96 범위는 [통합 UI 계약](docs/INTEGRATED_UI_IMPLEMENTATION.md)을 따른다. 학생 메뉴에서 일반/AI 대화·기억·자료·개인 학습 기록을 나누고 선생님에게는 담당 대화/관계만 제공한다. Java21·기존9서비스·Flyway V1~11을 유지한다.
+현재 작업: **12단계 통합 테스트·보안 검증**(2026-12-03). 11단계는 [PR #12](https://github.com/shinohshim-cyber/TutorService/pull/12), develop45aec11로 병합했다. 사용자 확인에 따라 **개발·검증 전용, 가상 데이터만 사용**한다. [최종 검증 계획](docs/FINAL_VERIFICATION_PLAN.md)과 [개인정보 정책](docs/PRIVACY_POLICY.md)을 따른다. Java21·기존9서비스·Flyway V1~11을 유지한다. 12단계는 진행 중이며 미실행/실패한 검증을 완료로 보지 않는다.
 
 10단계 기록: **GraphRAG 구현·검증**(2026-12-03). 9단계는 PR #10으로 develop에 병합했다. TUT-13/TUT-86~91 범위는 [GraphRAG 구현 계약](docs/GRAPH_RAG_IMPLEMENTATION.md)을 따른다. 기존9서비스·Java21을 유지하며 Neo4j 스키마는 Compose 기동 후 `python scripts/migrate-graph.py`로 명시 적용한다. `python scripts/verify-graph.py`는 실제 PG/Neo4j와 모델 프로토콜 fixture, `--live`는 설치된 실제 모델을 사용한다. 전체 분석 UI는11단계다.
 
@@ -10,7 +10,9 @@
 
 ## 로컬 실행
 
-이번 단계의 구현·검증·제약은 [11단계 보고](docs/PHASE_11_REPORT.md)에 기록한다. 10단계 결과는 [이전 보고](docs/PHASE_10_REPORT.md)에 보존한다.
+이번 단계의 검증 결과·미해결 문제는 [12단계 진행 기록](docs/PHASE_12_REPORT.md)에 기록한다. [11단계 보고](docs/PHASE_11_REPORT.md)와 [10단계 보고](docs/PHASE_10_REPORT.md)는 이전 단계 기록이다.
+
+일반 채팅의50명 부하·Outbox 개선과 지연 목표 미달 결과는 [채팅 성능 기록](docs/CHAT_PERFORMANCE.md)을 따른다. 최종 로컬 수신 p95는30.19초→2.03초이며 쓰기/수신500ms 후보 목표와12단계 전체 검수는 아직 미완료다.
 
 Docker Desktop을 시작하고 저장소 루트의 새 PowerShell 터미널에서 실행한다.
 

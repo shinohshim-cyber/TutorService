@@ -1,5 +1,7 @@
 # 단계별 구현 계획 및 현재 상태
 
+2026-12-03: 11단계 PR12/develop45aec11·TUT-14/TUT-92~96 완료 후 사용자가12단계 WBS12.01~12.08(TUT-97~104)을 승인했다. `feature/TUT-97-system-verification`에서 [검증 계약](FINAL_VERIFICATION_PLAN.md)을 따른다. 운영 범위는 사용자 확인된 개발·검증 전용/가상 데이터이며 [정책](PRIVACY_POLICY.md)과 [진행 기록](PHASE_12_REPORT.md)을 유지한다. 회귀·부하·취약점·삭제/백업 복원·최종 문서·CI/병합이 모두 충족되기 전 TUT-104를 완료하지 않는다.
+
 2026-12-03: 사용자가11단계 통합 UI/학습 분석 WBS11.01~11.05(TUT-92~96)을 승인했다. TUT-14/`feature/TUT-92-integrated-workspace`에서 [통합 UI 계약](INTEGRATED_UI_IMPLEMENTATION.md)에 따라 역할/메뉴·상태/재시도/오프라인·개인 분석/근거·접근성/반응형과 실제 E2E를 구현·검증한다. 필수 CI/develop 병합 확인 전에는 완료 처리하지 않으며12단계 운영 통합/보안 검증은 후속 사용자 확인 후 진행한다.
 
 2026-12-03: 사용자가10단계 GraphRAG WBS10.01~10.06(TUT-86~91)을 승인했다. `feature/TUT-86-graph-rag`에서 TUT-13 범위를 구현·검증한다. [구현 계약](GRAPH_RAG_IMPLEMENTATION.md)에 따라 스키마/개념·관찰·혼합 검색·삭제와 장애 검증을 수행하며 필수 CI·develop 병합 전에는 완료로 기록하지 않는다. 다음11단계는 별도 사용자 확인 후 진행한다.

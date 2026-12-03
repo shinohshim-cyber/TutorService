@@ -168,6 +168,7 @@ def main():
     room_ids = []
     function = 'test_'+uuid.uuid4().hex
     trigger = 'rollback_'+uuid.uuid4().hex
+    batch_function='batch_'+uuid.uuid4().hex;batch_trigger='batch_'+uuid.uuid4().hex
     xadd_blocked = False
     xack_blocked = False
     log_snapshots = []
@@ -282,6 +283,21 @@ def main():
         env.sql('DROP TRIGGER '+trigger+' ON common.outbox_events; DROP FUNCTION common.'+function+'()')
         print('PASS CHAT-02: Outbox insertion failure rolls back message and sequence without delivery',flush=True)
 
+        # Fail consumer bookkeeping after real delivery; the DB rollback must leave Redis unacknowledged.
+        env.sql("CREATE SEQUENCE common."+batch_function+"; CREATE FUNCTION common."+batch_function+"() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF EXISTS(SELECT 1 FROM common.outbox_events WHERE id=NEW.event_id AND room_id='"+rid+"'::uuid) THEN PERFORM nextval('common."+batch_function+"'); RAISE EXCEPTION 'synthetic consumer rollback'; END IF; RETURN NEW; END $$; CREATE TRIGGER "+batch_trigger+" BEFORE INSERT ON common.processed_events FOR EACH ROW EXECUTE FUNCTION common."+batch_function+"()")
+        try:
+            a=student.call('POST','/chat/rooms/'+rid+'/messages',payload(MARKER+' batch-a'))[1]
+            b=student.call('POST','/chat/rooms/'+rid+'/messages',payload(MARKER+' batch-b'))[1]
+            wait_for(lambda:env.sql('SELECT is_called FROM common.'+batch_function)=='t')
+            batch_ids="'"+a['id']+"','"+b['id']+"'"
+            assert env.sql('SELECT count(*) FROM common.processed_events WHERE event_id IN (SELECT id FROM common.outbox_events WHERE message_id IN ('+batch_ids+'))')=='0'
+            assert int(env.redis('redis','XPENDING','tutor:chat:events','chat-v1').splitlines()[0])>0
+        finally:env.sql('DROP TRIGGER '+batch_trigger+' ON common.processed_events; DROP FUNCTION common.'+batch_function+'(); DROP SEQUENCE common.'+batch_function)
+        for message in (a,b):receiver.event(message['id'])
+        wait_for(lambda:env.sql('SELECT count(*) FROM common.processed_events WHERE event_id IN (SELECT id FROM common.outbox_events WHERE message_id IN ('+batch_ids+'))')=='2')
+        assert env.sql('SELECT count(*) FROM common.notifications WHERE message_id IN ('+batch_ids+')')=='2'
+        print('PASS CHAT batch: consumer rollback leaves pending entries; recovery commits2 processed events/notifications without duplicate originals',flush=True)
+
         env.redis('redis','ACL','SETUSER','default','-xadd');xadd_blocked=True
         delayed = student.call('POST','/chat/rooms/'+rid+'/messages',payload(MARKER+' delayed'))[1]
         assert env.sql("SELECT status FROM common.outbox_events WHERE message_id='"+delayed['id']+"'") != 'DELIVERED'
@@ -357,6 +373,7 @@ def main():
         for ws in SOCKETS:
             ws.close()
         env.sql('DROP TRIGGER IF EXISTS '+trigger+' ON common.outbox_events; DROP FUNCTION IF EXISTS common.'+function+'()')
+        env.sql('DROP TRIGGER IF EXISTS '+batch_trigger+' ON common.processed_events; DROP FUNCTION IF EXISTS common.'+batch_function+'(); DROP SEQUENCE IF EXISTS common.'+batch_function)
         if room_ids:
             ids="'"+"','".join(room_ids)+"'"
             env.sql('BEGIN; SELECT id FROM common.outbox_events WHERE room_id IN ('+ids+') FOR UPDATE; DELETE FROM common.notifications WHERE room_id IN ('+ids+'); DELETE FROM common.processed_events WHERE event_id IN (SELECT id FROM common.outbox_events WHERE room_id IN ('+ids+')); DELETE FROM common.outbox_events WHERE room_id IN ('+ids+'); DELETE FROM chat.chat_messages WHERE room_id IN ('+ids+'); DELETE FROM chat.chat_members WHERE room_id IN ('+ids+'); DELETE FROM chat.chat_rooms WHERE id IN ('+ids+'); COMMIT')

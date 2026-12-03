@@ -1,5 +1,9 @@
 # 보안 및 개인정보 설계
 
+12단계 개인정보 운영 범위는 사용자 확인된 **개발·검증 전용/가상 데이터만**이다. [정책 dev-only-v1](PRIVACY_POLICY.md)의 원본/백업 기한과 일반 채팅·교사 권한 기준을 적용한다. 실서비스/실제 학생 처리는 이번 승인에 포함되지 않는다.
+
+프런트엔드는 요청 시작 시 인증 주체의 세대와 access credential을 잡고, CSRF 대기 후·401 refresh 재시도 전후·응답 JSON 반영 전에 같은 주체인지 검사한다. 로그아웃도 같은 검사를 수행한다. 같은 사용자의 정상 토큰 rotation은 허용하고, 계정 변경 후 이전 요청은409로 중단한다. 오래된 refresh 응답은 새 로그인 상태를 덮어쓸 수 없다. 서버의 인증 주체/자원 ACL 검증은 그대로 적용한다.
+
 11단계 overview는 학생 인증 주체만 집계하며 studentId 등 query를 거절한다. 현재 source/TTL/revision·계정/문서 ACL을 적용하고 일반 채팅·본문·이메일·학생 간 비교/능력 추론을 집계하지 않는다. 교사에게 AI/기억/분석 메뉴를 제공하지 않으며 API에서도 학생 역할을 검사한다. 메뉴 hash는 허용된 화면 이름만 사용하고 개인 정보/토큰을 저장하지 않는다. 사용자 전환 시 요청 세대/cleanup으로 이전 집계·관계 응답을 차단한다.
 
 10단계 graph는 사용자 입력 Cypher·관계·studentId 필터를 받지 않는다. 내부 tutor:graph/bodyHash JWT/30초로 고정 API만 호출하고 Pydantic은 payload/허용 ID/DAG/2hop 경계를 검증한다. Neo4j metadata만 반환하며 최종 본문·label·ACL·현재 version/token은 PG에서 재검증한다. 본인 Student/Observation만 조회하고 학생 경유 관계를 만들지 않는다. 그래프에는 대화/기억 본문·이메일·토큰을 기록하지 않는다. Community 기존 내부 자격을 사용하며 제한 RBAC 구현을 주장하지 않는다. 삭제 실패 중에도 PG deny와 tombstone CAS가 우선한다.
