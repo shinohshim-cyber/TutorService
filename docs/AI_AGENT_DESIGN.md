@@ -1,5 +1,7 @@
 # AI Agent 및 비동기 작업 설계
 
+10단계 worker memory/load 앞에서 임베딩·고정 그래프 조회를 SQL 잠금 밖에서 수행하고, user/control 잠금 아래 현재 PG 근거를 재검증해 실행 context를 bind한다. FastAPI는 입력 예산에 맞춘 graph/rag/memories만 worker로 전달한다. save/최종 결과는 관찰·문서·기억 현재성을 재검사하며 취소/삭제 후 재생성을 허용하지 않는다. 별도 graphScheduler가 모델 호출과 독립적으로 dirty scope를 투영한다.
+
 9단계는 기존 worker load에 서버 범위 질문 임베딩→pgvector ACL 검색→현재 RAG 인용/기억/문맥 예산을 연결한다. 자료 없는 상담은 임베딩을 호출하지 않는다. 자료 ingest는 Spring의 전용 스케줄러·DB lease/fence로 재시작을 처리하고 내부 FastAPI는 parse/embed만 수행한다. worker는 현재 요청 출처 label만 사용하며 Spring 최종 저장에서도 검증한다. model inference 중 취소/삭제/권한 변경은 동일 epoch/참조 관문으로 차단한다. [VECTOR_RAG_IMPLEMENTATION](VECTOR_RAG_IMPLEMENTATION.md)을 따른다.
 
 8단계는 별도 memory-worker의 LangGraph extractive-v1이 압축/종료 예약의 검증된 학생 진술을 후보로 추출한다. DB 원자 게시/권한·통합·정정·감쇠·수명은 Spring이 소유한다. tutor는 학생 범위에서 선정한 최대3개 기억을 인용 데이터로 받으며 기억을 system 지침으로 승격하지 않는다. 입력 예산에서는 선택 기억부터 줄이고 질문/단기 문맥을 보존한다. 학생별 epoch와 job_refs의 revision/유효 출처·만료를 load/save/최종 게시에서 재검사한다. 수정·삭제 후 이전 실행을 재개하지 않는다. [LONG_MEMORY_DESIGN](LONG_MEMORY_DESIGN.md)을 따른다.

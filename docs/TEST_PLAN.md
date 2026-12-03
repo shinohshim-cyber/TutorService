@@ -1,5 +1,9 @@
 # 테스트 및 완료 기준
 
+## 10단계 현재 검증
+
+TUT-13/TUT-86~91. `verify-graph.py`는 실제 PG/Neo4j schema 재적용·strict DTO·투영 멱등/역순/충돌/tombstone·2hop/ACL·WEAKNESS provenance·worker context·stale guard·오염 scope·중단/복구·삭제 전파를 검증한다. 모델 fixture 결과와 `--live` 결과를 구분하며 작은 표본의 선수 자료 적중을 운영 품질/SLA로 일반화하지 않는다. Java21 JUnit15·Windows pytest66 PASS/1 SKIP·TypeScript/production build는 통과했다. 프로토콜 fixture 기반 실제 Neo4j/PG 신규 통합은 통과했고 실제 bge-m3/gemma4 통합·투영 지연/탈퇴 사례도 통과했다. UI1440/390의 검색 전환·선수 개념/본인 진술·기존 자료/AI 여정도 통과했다. Linux 전체/기존 통합 회귀·필수 CI 결과는 실행 후 [10단계 보고](PHASE_10_REPORT.md)에 기록한다.
+
 ## 9단계 현재 검증 기록
 
 2026-12-02 착수,2026-12-03 모델 메모리 보완. TUT-12/TUT-80~85, [구현 계약](VECTOR_RAG_IMPLEMENTATION.md)과 [9단계 보고](PHASE_09_REPORT.md)을 따른다.

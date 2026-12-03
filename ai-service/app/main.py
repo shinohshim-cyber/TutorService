@@ -15,9 +15,12 @@ from app.tutor import Tutor, TutorInput, service_auth, ModelSettings
 from app.memory import ShortMemory, MemoryRequest
 from app.context import ContextLimit
 from app.rag import Rag,ParseInput,EmbedInput
+from app.graph import Graph,Schema,Snapshot,Lookup,Audit
 
 
 class Settings(ModelSettings):
+    neo4j_uri:str='bolt://neo4j:7687'
+    neo4j_password:str=''
     rag_ollama_url: str = 'http://host.docker.internal:11434'
     ai_db_url: str
     ai_service_jwt_key: str = Field(pattern=r'^[0-9a-fA-F]{64}$')
@@ -32,6 +35,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.settings = settings
     app.state.tutor = Tutor(settings)
     app.state.rag = Rag(settings)
+    app.state.graph = Graph(settings)
     app.state.memory = ShortMemory(settings.ai_db_url, settings.checkpoint_redis_password) if settings.checkpoint_redis_password else None
     maintenance = asyncio.create_task(app.state.memory.maintain()) if settings.checkpoint_redis_password else None
     try:
@@ -43,10 +47,39 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
                 await maintenance
         if app.state.memory:
             await app.state.memory.close()
+        await app.state.graph.close()
         engine.dispose()
 
 
 app = FastAPI(title="TutorService internal AI service", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
+
+
+async def graph_call(request,method,payload=None):
+    try:
+        async with asyncio.timeout(45 if method=='schema' else 4):
+            return await getattr(request.app.state.graph,method)(payload) if payload is not None else await getattr(request.app.state.graph,method)()
+    except HTTPException:raise
+    except Exception:raise HTTPException(503,detail='Graph unavailable') from None
+
+
+@app.post('/internal/v1/ai/graph/schema', dependencies=[Depends(service_auth)])
+async def graph_schema(payload:Schema,request:Request):return await graph_call(request,'schema',payload)
+
+
+@app.post('/internal/v1/ai/graph/status', dependencies=[Depends(service_auth)])
+async def graph_status(request:Request):return await graph_call(request,'status')
+
+
+@app.post('/internal/v1/ai/graph/project', dependencies=[Depends(service_auth)])
+async def graph_project(payload:Snapshot,request:Request):return await graph_call(request,'project',payload)
+
+
+@app.post('/internal/v1/ai/graph/lookup', dependencies=[Depends(service_auth)])
+async def graph_lookup(payload:Lookup,request:Request):return await graph_call(request,'lookup',payload)
+
+
+@app.post('/internal/v1/ai/graph/audit', dependencies=[Depends(service_auth)])
+async def graph_audit(payload:Audit,request:Request):return await graph_call(request,'audit',payload)
 
 
 @app.post('/internal/v1/ai/rag/parse', dependencies=[Depends(service_auth)])

@@ -59,4 +59,16 @@ public class AiGateway {
             return json.readValue(response.body(),Map.class);
         } catch(ApiException e){throw e;} catch(InterruptedException e){Thread.currentThread().interrupt();throw ApiException.unavailable();}catch(Exception e){throw ApiException.unavailable();}
     }
+    public Map<String,Object> graph(String operation,Object payload) {
+        if(!Set.of("schema","status","project","lookup","audit").contains(operation))throw ApiException.invalid();
+        try {
+            String body=json.writeValueAsString(payload);Instant now=Instant.now();
+            var claims=new JWTClaimsSet.Builder().issuer("tutor-spring").audience("tutor-ai").subject("tutor-backend").jwtID(UUID.randomUUID().toString()).issueTime(Date.from(now)).notBeforeTime(Date.from(now)).expirationTime(Date.from(now.plusSeconds(30))).claim("scope","tutor:graph").claim("bodyHash",MemberService.sha256(body)).build();
+            var jwt=new SignedJWT(new JWSHeader(JWSAlgorithm.HS256),claims);jwt.sign(new MACSigner(key));
+            var request=HttpRequest.newBuilder(URI.create(base+"/internal/v1/ai/graph/"+operation)).timeout(Duration.ofSeconds(operation.equals("schema")?55:6)).header("Content-Type","application/json").header("Authorization","Bearer "+jwt.serialize()).POST(HttpRequest.BodyPublishers.ofString(body)).build();
+            var response=client.send(request,HttpResponse.BodyHandlers.ofString());
+            if(response.statusCode()!=200||response.body().length()>180000)throw ApiException.unavailable();
+            return json.readValue(response.body(),Map.class);
+        } catch(ApiException e){throw e;} catch(InterruptedException e){Thread.currentThread().interrupt();throw ApiException.unavailable();}catch(Exception e){throw ApiException.unavailable();}
+    }
 }

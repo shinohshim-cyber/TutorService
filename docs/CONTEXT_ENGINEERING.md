@@ -1,5 +1,7 @@
 # Context Engineering
 
+10단계 개념 경로 최대5개는 신뢰된 PG 개념 label/깊이와 검증된 본인 진술 여부·confidence만 인용 데이터로 제공한다. 입력2560 예산에서 그래프 경로→자료→장기 기억 순으로 먼저 줄인다. 실제 전달된 graphIds를 저장하되 원문 대화/요약에 그래프를 복사하지 않는다. 실행 observation 근거는 attempt/fence와 현재 memory revision·TTL·source 관문을 거친다. 본인 진술은 능력 진단이 아니다.
+
 9단계부터 RAG top5의 현재 원문/제목/쪽수를 인용 자료로 투입한다. 입력 budget2560에 포함하고 자료 후보→장기 기억을 먼저 줄인 뒤 기존 단기 압축/window를 적용한다. 출처 label은 현재 요청 범위이며 이전 답변의 label을 새 프롬프트에서 제거한다. presented job refs만 최종 인용 허용 대상으로 사용하고 삭제/권한 회수/새 revision은 epoch/head를 무효화한다. 자료가 없으면 인용 없는 일반 설명, 권한 검증 실패는 우회하지 않는다.
 
 8단계는 서버 학생 범위의 장기 기억 최대3개를 유형/값의 인용 자료로 넣는다. 전체 UTF-8/framing 추정에 포함하고 입력 budget2560을 넘으면 장기 기억부터 줄인다. IDs/revision은 job_refs로 관리하고 원문 기억을 system 지시로 사용하지 않는다. 본인 수정·삭제/출처 제거/만료는 학생 epoch를 올려 모든 세션 head/요약·RUNNING 답변/추출을 무효화한다. 새 질문은 새 epoch에서 시작하며 삭제된 요약을 원본으로 자동 복구하지 않는다. 상세는 [LONG_MEMORY_DESIGN](LONG_MEMORY_DESIGN.md)이다.
