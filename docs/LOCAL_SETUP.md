@@ -4,6 +4,12 @@
 
 의존성 검사는 `python scripts/install-verification-tools.py`로 공식 SHA256 고정 도구를 설치하고 `python scripts/scan-dependencies.py`로 실제 이미지/source의 SBOM과 취약점을 outputs/security에 저장한다. Docker 접근과 advisory DB 다운로드가 필요하다. High/Critical 발견 또는 도구/DB 오류는 실패이며 개발 전용이라는 이유로 통과/무시하지 않는다. `--frontend-only`는 source(dev 포함) 부분 재검사이며 전체 이미지 검사 통과를 의미하지 않는다. 최신 상태와 미실행 항목은 [12단계 진행 기록](PHASE_12_REPORT.md)을 따른다.
 
+TUT-99 패치에서는 PostgreSQL/Redis도 로컬 Dockerfile로 빌드하므로 최초 기동·이미지 수정 뒤에는 위 Compose 명령의 `--build`를 사용한다. PostgreSQL17/Redis8.12·기존 볼륨은 유지한다. 공식 digest·정확한 OS 패키지 버전·gosu 소스/Go 도구 입력은 [보안 패치 기록](SECURITY_REMEDIATION.md)을 따른다. `python scripts/verify-redis-image-compat.py`는 빌드된 `tutorservice-redis:8.12.0-security`의 실제 image ID를 고정하고 nonce 전용 scratch volume에서 왕복 검증·정리한다. 원본 프로젝트 볼륨을 이 시험에 연결하지 않는다.
+
+이미 가동 중인 DB/Redis 컨테이너를 교체하는 유지보수에서는 애플리케이션 연결도 갱신한다. `docker compose --env-file .env -f infra/compose.yml restart backend ai-service ai-worker memory-worker` 후 `docker compose --env-file .env -f infra/compose.yml up -d --wait --wait-timeout 180`와 환경/기억 검증을 수행한다. TUT-99 로컬 교체 직후 readiness503을 관찰했으므로 컨테이너 health의 유예 상태만으로 성공 처리하지 않는다. 무중단 교체·자동 연결 회복의 보장이 아니며 볼륨 삭제 명령을 사용하지 않는다.
+
+재검사는 `python scripts/scan-dependencies.py --label 검사용-영문숫자`처럼 소문자 영문·숫자·하이픈40자 이내의 고유 label을 사용한다. 예: `--label final-20261204-r3`. `--only`/`--frontend-only` 결과는 부분 검사다. 전체 실행9서비스/고유 이미지·프런트엔드 dev 포함 범위와 manifest의 coverage_complete/security_pass를 함께 확인한다. 검사 설정·DB72시간/업데이트·원본 결과·입력/보고서 hash를 보존하고, 검사 도중 이미지가 바뀌면 다시 실행한다. 검사기 거절 시험은 `python -m unittest discover -s scripts/tests -p test_security_inventory.py -v`다.
+
 11단계 UI 검증은 저장소 루트에서 `npm --prefix frontend ci` 후 `python scripts/verify-ui.py`다. frontend package-lock에 Playwright1.65.2/axe4.14.1을 고정했다. Windows는 기존 Chrome headless를 사용하며 Linux CI는 `cd frontend` 후 `npx playwright install --with-deps chromium`을 적용한다. 기존9서비스·V1~11/graph schema를 먼저 준비한다. 실제 PG/API/역할별 브라우저와 private Ollama fixture를 사용하고 finally에서 소유 가상 데이터/체크포인트·브라우저 자격정보를 정리하고 실제 모델 설정을 복구한다. screenshot/fixture/test-results는 outputs/ui-verification 아래이며 커밋하지 않는다.
 
 10단계는 V1~11과 기존9서비스를 사용한다. neo4j6.4.1 Python driver를 prod/dev SHA256 lock에 고정했다. Compose up 이후 `python scripts/migrate-graph.py`를 실행해 Neo4j V001 constraints/checksum을 명시 적용한다(재적용 가능, checksum 충돌은 거절). `python scripts/verify-graph.py`는 PG/Neo4j 실제 통합과 fixture 모델을, `--live`는 실제 bge-m3/gemma4를 검증한다. 기존 NEO4J_PASSWORD를 ai-service 내부에 전달하며 신규 공개 포트·키는 없다. schema 미적용/Neo4j 장애 때 기존 Vector 검색은 유지된다.
@@ -64,7 +70,7 @@ winget install --id Docker.DockerDesktop --exact --version 4.100.1 --source wing
 
 ## 프로젝트 실행
 
-저장소 루트에서 새 PowerShell 터미널을 사용한다. Java 21, Node 24.22.1, Python 3.12와 Docker Desktop이 필요하다. 로컬 secret은 아래 스크립트가 생성하며 기존 `.env`는 덮어쓰지 않는다. `.env`와 `.local-data`를 Git·Drive에 업로드하지 않는다.
+저장소 루트에서 새 PowerShell 터미널을 사용한다. Java21, Node24 계열(CI/이미지는24.23.0, 기존 호스트 검증은24.22.1), Python3.12와 Docker Desktop이 필요하다. 로컬 secret은 아래 스크립트가 생성하며 기존 `.env`는 덮어쓰지 않는다. `.env`와 `.local-data`를 Git·Drive에 업로드하지 않는다.
 
 ```powershell
 ./scripts/Initialize-Environment.ps1
@@ -119,7 +125,7 @@ python scripts/create-teacher-invitation.py --email teacher@example.test --verif
 
 | 영역 | 잠금/검증 |
 | --- | --- |
-| frontend | React 19.3.1, TypeScript 7.0.2, Vite 8.4.0, @stomp/stompjs 7.5.0, npm package-lock.json |
+| frontend | React19.3.1, TypeScript6.0.3 JS compiler, Vite8.4.0, @stomp/stompjs7.5.0, npm package-lock.json |
 | backend | Java21, Boot4.0.10 BOM, Gradle8.14.3 Wrapper SHA256, gradle.lockfile 및 dependency verification SHA256 |
 | AI API | Python3.12, FastAPI0.162.7, Uvicorn0.54.0, SQLAlchemy2.1.9, psycopg3.3.9, Pydantic2.14.4, requirements.lock의 해시 |
 | AI 테스트 | pytest9.2.0, Starlette가 요구하는 httpx2로 맞춰 기존 httpx 폐기 경고 해소. requirements-dev.lock 별도 |

@@ -1,6 +1,6 @@
 # 12단계 진행 기록
 
-기준일2026-12-03, TUT-15/TUT-97~104. 11단계 PR12/develop45aec11 이후 사용자 승인으로 착수했다. 이 문서는 **진행 기록**이며 최종 검수/출시 승인이나 전체 단계 완료 보고가 아니다.
+기준일2026-12-04, TUT-15/TUT-97~104. 11단계 PR12/develop45aec11 이후 사용자 승인으로 착수했다. 이 문서는 **진행 기록**이며 최종 검수/출시 승인이나 전체 단계 완료 보고가 아니다.
 
 ## 확정 범위
 
@@ -20,7 +20,37 @@ Syft1.57.2/Grype0.122.1 공식 배포를 verification/tools.lock.json의 archive
 
 초기 검사에서 OS 패키지·Tomcat11.0.27·빌드 도구 등의 High/Critical이 보고되어 검사는 **실패**했다. dev 의존성을 포함한 frontend 재검사도91 artefact(npm79/go11/binary1)에서 High18/Critical2/Medium7 일치 항목으로 실패했다. 이는 Go 빌드 바이너리의 전이 의존성도 포함하며 배포 JS 번들의 취약점 수를 의미하지 않는다. 동일 패키지가 여러 이미지·업스트림 CPE/배포판 항목에 중복되므로 단순 합계를 고유 취약점 수로 주장하지 않는다. vendor backport/노출 경로·패치 버전 확인과 재검사가 남아 있다. '수정 없음' 상태를 자동 예외 처리하거나 개발 전용이라는 이유로 무시하지 않는다. [Tomcat 공식 보안 공지](https://tomcat.apache.org/security-11.html)를 함께 확인했다. 최신 tag digest 조회는 수행했지만 기존 이미지 잠금 값을 임의 변경하지 않았다.
 
-## 남은 검증
+## TUT-99 보안 패치·최종 로컬 재검사(2026-12-04)
+
+Tomcat embed3종11.0.29·Java21/Node24/Neo4j5.26 이미지 digest, Nginx 공식 새 레지스트리1.30.8, TypeScript6.0.3 JS compiler를 고정했다. AI/PG의 Bookworm PAM/zlib·Nginx/Redis의 Alpine minor별 BusyBox/OpenSSL/zlib를 정확한 버전으로 패치했다. PostgreSQL17/pgvector0.8.7은 유지하며 gosu1.20 공식 소스를 SHA256 고정 Go1.27.4로 재빌드했다. Redis8.12·JSON/Search와 기존 볼륨/비밀값·Flyway V1~11은 유지했다. [패치 입력·항목별 근거](SECURITY_REMEDIATION.md)를 따른다.
+
+변경 파일은 backend의 build.gradle/lock/SHA 검증·Dockerfile, frontend의 package/lock·.node-version·Dockerfile, ai-service/Dockerfile, infra의 compose/images.lock·postgres/redis Dockerfile이다. scripts/scan-dependencies.py와 verification의 고정 설정은 inventory/보고서 충돌·외부 필터·DB 검증·검사 중 입력/이미지 변경을 거절하며, scripts/tests/test_security_inventory.py·verify-redis-image-compat.py를 필수 Linux 기능 CI에 추가했다. 원본 SBOM/Grype JSON은 ignored outputs/security/final-20261204-r3에 보존하고 공개 가능한 이미지/보고서 hash·집계는 [검사 기록 JSON](../verification/security-scan-20261204.json)에 남겼다.
+
+전체 실행9서비스/고유8이미지와 설치된 Windows frontend dev 의존성59개를09:57~10:07 KST에 검사했다. Syft1.57.2/Grype0.122.1, 유효 DB built2026-12-03T06:27:31Z·hash/72시간/업데이트 검증, 빈 사용자 제외/VEX 및 기본 kernel-header 제외 해제를 적용했다. 검사 전후 이미지와 입력 hash가 일치해 coverage_complete=true다. **security_pass=false, 원본 보안 게이트 실패**다. 기능 CI와 구분한다.
+
+| 대상 | 식별 artefact | 원본 High | 원본 Critical |
+| --- | --- | --- | --- |
+| frontend 실행 이미지 | 70 | 0 | 0 |
+| Redis 공유 이미지(2서비스) | 24 | 0 | 0 |
+| frontend 설치 dev 포함 source | 59 | 0 | 0 |
+| backend | 272 | 73 | 19 |
+| PostgreSQL | 168 | 115 | 7 |
+| Neo4j | 351 | 246 | 20 |
+| ai-service/ai-worker/memory-worker 각각 | 183 | 91 | 4 |
+
+원본 일치 수는 이미지 간 중복·CPE/배포판 중복을 포함하며 고유/실제 악용 가능한 취약점 수가 아니다. Neo4j의137 High/20 Critical은 kernel-header 기본 제외를 해제해 추가로 드러난 범위다. 중간 동일 PG OS 이미지의 Go1.24.6→1.27.4에서 High32/Critical3(35항목)이 제거됐다. Medium/Low/Unknown 결과도 보존하며 위0개를 모든 취약점 부재로 해석하지 않는다. 로컬 frontend source는 Windows 설치 범위이며 다른 플랫폼 optional 의존성이나 빌드 단계 OS 이미지까지 검사했다고 주장하지 않는다.
+
+로컬 검증 결과:
+
+- Java21 strict Gradle build 성공, 현재 JUnit XML17건/실패0/skip0(당일 재빌드는 up-to-date 포함). frontend 앱/설정/시험 TypeScript6.0.3·production build 성공.
+- Windows Python66 PASS/1 SKIP(Linux flock는 실제 Compose/CI에서 검증), pytest cache 쓰기 권한 warning1. 건너뜀/경고를 실패 없는 전체67실행으로 기록하지 않는다.
+- 패치 적용 중 환경·graph schema·인증·일반 채팅·AI 비동기·단기/Context/장기 기억·Vector/GraphRAG·모델 잠금·UI 순차12명령 성공(합계1304.7초). 실제 API/Chrome UI4여정은 최종 Nginx OS 패치 이미지에서 통과했다. 프로토콜 fixture 검증이며 새 실제 모델 품질/부하 시험이 아니다.
+- 위 회귀 뒤 최종 PG gosu/Redis OS 이미지를 적용하고 환경/마이그레이션 재기동·실제 단기 기억/late saver·삭제/취소·TTL·장애·계정 격리를 재검증해 통과했다. 인프라 교체 직후 첫 환경 검증은 readiness503으로 실패했으며 애플리케이션 재시작 후 재시험을 통과했다. 무중단 자동 회복 검증으로 주장하지 않는다.
+- 검사 범위/필터/DB fail-closed 단위시험8건 성공. 최종 Redis의 nonce 전용 AOF 왕복·JSON/Search/Streams PEL reclaim/ACK·쓰기·정리를 확인했다. AOF를 끈 별도 컨테이너에서 독립 RDB 파일도 기존→최종 패치→기존 방향으로 복원해 JSON/Search·pending0·추가 쓰기를 검증했고, 소유 자원 정리까지 통과했다. 재빌드 gosu1.20/Go1.27.4의 UID/GID 전환·종료 코드 전달 성공. arm64 실행은 미실행이다.
+
+Tomcat 클러스터 코드 부재와 Ubuntu OpenSSL 단일 backport의 제한된 [수동 근거](../verification/vendor-evidence-20261204.json)를 확보했지만 자동 예외/VEX를 적용하지 않는다. Bookworm glibc/SQLite의 no-dsa와 나머지 CPE·헤더/OS 항목은 실제 호출 조건·파일/공급자 근거별 판정이 남아 있다. 미패치 항목을 통째로 무시하거나 OS major/원본 볼륨을 변경하지 않았다. TUT-99는 진행 중이고 PR13은 초안/develop 미병합이다. 최신 변경 커밋의 필수 Linux CI 결과는 PR13/Jira에서 별도로 확인하며 이전 bcf081a의 성공을 이번 변경 검증으로 사용하지 않는다.
+
+## 후속 검증
 
 채팅 지연 보완은 [상세 기록](CHAT_PERFORMANCE.md)을 따른다. Outbox 최대50건 claim/정산·소비 묶음과50ms poll, 매 전송 fresh 사용자 상태 조회, 중복 인증 조회 제거, Hikari 상한10을 적용했다. 같은 날 기준→최종 수신 p95=30188→2031ms(93.3% 감소), 읽기718→437ms, 쓰기1250→1422ms였다. 쓰기/수신 후보500ms는 미달이다. 최종 Java21 JUnit17·인증/일반 채팅 장애 회귀·UI4여정·50명250메시지/500수신 무결성·소유 데이터 정리를 통과했다. 인가·취소/삭제·DB 커밋 후 전달·lease/멱등 조건은 유지하며 Linux CI/PR/develop 확인 전 완료로 처리하지 않는다.
 

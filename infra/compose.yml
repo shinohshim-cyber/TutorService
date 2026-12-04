@@ -2,7 +2,7 @@ name: tutorservice
 
 services:
   postgres:
-    image: pgvector/pgvector:0.8.7-pg17@sha256:b513c48566e4777cd3370451400000c78eda6a08131d68f4c31d4a76f27bd8fd
+    build: ./postgres
     command: [postgres, -c, log_error_verbosity=terse, -c, log_min_error_statement=panic, -c, log_parameter_max_length_on_error=0]
     environment:
       POSTGRES_DB: tutor
@@ -23,7 +23,8 @@ services:
     networks: [internal]
 
   redis:
-    image: redis:8@sha256:56a1737794e36c3ebe8a4544a8ab421af3ab1a6488fb2238aec228c404933fed
+    image: tutorservice-redis:8.12.0-security
+    build: ./redis
     user: redis
     environment:
       REDIS_PASSWORD: ${REDIS_PASSWORD:?Generate local secrets}
@@ -40,7 +41,8 @@ services:
     networks: [internal]
 
   checkpoint-redis:
-    image: redis:8@sha256:56a1737794e36c3ebe8a4544a8ab421af3ab1a6488fb2238aec228c404933fed
+    image: tutorservice-redis:8.12.0-security
+    build: ./redis
     user: redis
     environment:
       REDIS_PASSWORD: ${CHECKPOINT_REDIS_PASSWORD:?Generate local secrets}
@@ -58,7 +60,7 @@ services:
     networks: [internal]
 
   neo4j:
-    image: neo4j:5.26-community@sha256:c5fd91e41d44858ea678813fd53f8e60602e771a7656c502385247ffbcb0aec0
+    image: neo4j:5.26-community@sha256:0bf0ec1c55ca60ea3841fe33615921909b3dd355cd77c1f37ef121fb7192cc88
     environment:
       NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:?Generate local secrets}
       NEO4J_server_memory_heap_initial__size: 256m

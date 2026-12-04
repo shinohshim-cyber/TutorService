@@ -1,6 +1,6 @@
 # AI 기반 개인 맞춤형 학습도우미 — TutorService
 
-현재 작업: **12단계 통합 테스트·보안 검증**(2026-12-03). 11단계는 [PR #12](https://github.com/shinohshim-cyber/TutorService/pull/12), develop45aec11로 병합했다. 사용자 확인에 따라 **개발·검증 전용, 가상 데이터만 사용**한다. [최종 검증 계획](docs/FINAL_VERIFICATION_PLAN.md)과 [개인정보 정책](docs/PRIVACY_POLICY.md)을 따른다. Java21·기존9서비스·Flyway V1~11을 유지한다. 12단계는 진행 중이며 미실행/실패한 검증을 완료로 보지 않는다.
+현재 작업: **12단계 통합 테스트·보안 검증**(2026-12-04, TUT-99 보안 패치/재검사). 11단계는 [PR #12](https://github.com/shinohshim-cyber/TutorService/pull/12), develop45aec11로 병합했다. 사용자 확인에 따라 **개발·검증 전용, 가상 데이터만 사용**한다. [최종 검증 계획](docs/FINAL_VERIFICATION_PLAN.md)과 [개인정보 정책](docs/PRIVACY_POLICY.md)을 따른다. Java21·기존9서비스·Flyway V1~11을 유지한다. 패치 입력·검사 범위와 남은 차단은 [보안 패치 기록](docs/SECURITY_REMEDIATION.md)을 따른다. 12단계는 진행 중이며 미실행/실패한 검증을 완료로 보지 않는다.
 
 10단계 기록: **GraphRAG 구현·검증**(2026-12-03). 9단계는 PR #10으로 develop에 병합했다. TUT-13/TUT-86~91 범위는 [GraphRAG 구현 계약](docs/GRAPH_RAG_IMPLEMENTATION.md)을 따른다. 기존9서비스·Java21을 유지하며 Neo4j 스키마는 Compose 기동 후 `python scripts/migrate-graph.py`로 명시 적용한다. `python scripts/verify-graph.py`는 실제 PG/Neo4j와 모델 프로토콜 fixture, `--live`는 설치된 실제 모델을 사용한다. 전체 분석 UI는11단계다.
 
@@ -71,7 +71,7 @@ Ollama 로컬 모델: bge-m3, qwen3-vl:4b, embeddinggemma, gemma4:e2b, gemma2. `
 | 영역 | 제안 | 의존성·검증 항목 |
 | --- | --- | --- |
 | JVM | JDK21 + Spring Boot4.0.10 + Gradle8.14.3 | BOM·lock·SHA256 검증. Security/JWT는2단계, STOMP는3단계 |
-| Frontend | Node24.22.1 + React19.3.1 + TypeScript7.0.2 + Vite8.4.0 | npm lock·typecheck/build 확인. STOMP는 3단계 |
+| Frontend | Node24.23.0(CI/이미지) + React19.3.1 + TypeScript6.0.3 + Vite8.4.0 | TUT-99에서 native compiler의 Go 취약점 때문에 JS compiler6.0.3으로 고정. 기존 호스트 Node24.22.1에서도 typecheck/build 확인 |
 | AI API | Python3.12 + FastAPI0.162.7 + Pydantic2.14.4 + Uvicorn0.54.0 | prod/dev 해시 잠금 파일, 내부 health/readiness 테스트 |
 | AI Agent | LangChain / LangGraph + langchain-ollama + langgraph-checkpoint-redis | 개별 최신 버전을 섞지 않고 공통 core/checkpoint 제약을 resolve하고 저장·재개 API 확인 |
 | ORM | Spring Data JPA / SQLAlchemy2.1.9 + psycopg3.3.9 | Runtime DB 계정 분리·Flyway validate, Python memory/rag 범위 |
