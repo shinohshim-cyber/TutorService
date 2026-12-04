@@ -1,5 +1,7 @@
 # 보안 및 개인정보 설계
 
+TUT-99의 원본 SBOM/Grype 결과와 공급자 근거 판정은 [보안 패치 기록](SECURITY_REMEDIATION.md)과 [판정 계약](SECURITY_ASSESSMENT.md)을 따른다. 원본 finding은 삭제하지 않으며 별도 판정도 정확한 이미지·배포판/source package·CVE·파일 무결성·유효기간을 요구한다. no-dsa/비공개 네트워크/개발 전용이나 단순 코드 검색은 예외 근거가 아니다. 미지원·불일치·만료는 unresolved로 차단한다.
+
 12단계 개인정보 운영 범위는 사용자 확인된 **개발·검증 전용/가상 데이터만**이다. [정책 dev-only-v1](PRIVACY_POLICY.md)의 원본/백업 기한과 일반 채팅·교사 권한 기준을 적용한다. 실서비스/실제 학생 처리는 이번 승인에 포함되지 않는다.
 
 TUT-99 의존성/컨테이너 패치·SBOM 범위·원본 차단 및 항목별 검토 기준은 [보안 패치 기록](SECURITY_REMEDIATION.md)을 따른다. 기능 회귀/CI 성공과 High/Critical 보안 게이트는 별도로 판정한다. 내부 네트워크·비root·개발용이라는 이유로 취약점을 일괄 제외하지 않는다.

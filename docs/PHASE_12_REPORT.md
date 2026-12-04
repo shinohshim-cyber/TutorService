@@ -1,5 +1,29 @@
 # 12단계 진행 기록
 
+## 2026-12-04 TUT-99 추가 패치·공급자 판정
+
+Java21/기존9서비스·원본 볼륨/비밀값을 유지했다. backend 빌드/실행 OpenSSL/libssl3를 Ubuntu3.0.2-0ubuntu1.31로 올리고 Neo4j5.26 동일 베이스에서 libc6-dev/linux-libc-dev 두 개발 패키지만 제거했다. [판정 계약](SECURITY_ASSESSMENT.md)을 작성한 뒤 scripts/assess-security.py·거절 시험·별도 OpenSCAP Dockerfile·검토된 USN 정책을 추가했다. CI의 보안 단위시험 glob과 README/LOCAL_SETUP/SECURITY/TASKS/TEST_PLAN/패치 문서도 갱신한다. 기존 수동 근거는 당시 이미지의 이력이며 새 이미지의 자동 예외가 아니다.
+
+최종 전체 원본 검사는 [r4 공개 기록](../verification/security-scan-20261204-r4.json), 원본 SBOM/Grype JSON은 ignored outputs/security/vendor-final-20261204에 보존한다. 11:48~11:57 KST 9서비스/고유8이미지+Windows frontend dev59개를 검사했고 coverage_complete=true, security_pass=false다. Neo4j High246→108/Critical20→0, artefact351→349이며 전체 High/Critical tuple765→607이다. 그 외 대상의 H/C는 이전 표와 같다. 이는 개발 파일 제거 전후의 원본 일치 수이며 ignore/VEX나 고유 CVE 감소로 해석하지 않는다.
+
+공급자 통합 판정은11:58~12:01 KST 완료했다. 현재 이미지/입력 hash가 전후 일치하고607개 원본 High/Critical tuple 전부에 별도 판정을 기록했다. [공개 판정/근거 hash](../verification/vendor-assessment-20261204.json), 전체 파일/패키지 근거는 ignored outputs/security/vendor-final-assessment-20261204/assessment.json이다. 수집 완료는 보안 통과가 아니며 raw/assessed_security_pass 모두false, 잔여 차단으로 exit1이다.
+
+| 별도 판정 | 원본 일치 tuple 수 |
+| --- | --- |
+| Debian 공급자 수정 버전/실제 무결성 확인 | 31 |
+| Ubuntu 정확한 OVAL 조건 false/무결성 확인 | 77 |
+| 최신 USN 세 CVE 수정/무결성 확인 | 3 |
+| 공급자 affected/open 또는 수정 버전 미달 | 466 |
+| 자료/지원 조건/파일 근거 미확인 | 30 |
+
+111개는 해당 원본 tuple에 대한 제한된 공급자 근거이며 전체 CVE 해소 수가 아니다. 496개는 계속 차단한다. 예로 Kerberos CVE-2024-37371의4이미지 Critical binary 항목은 실제 source1.20.1-2+deb12u5·수정 기준u2와 라이브러리 파일 hash/MD5를 대조했다. Ubuntu OVAL은 inventory true, 실제 CVE-2022-2068 false와 별도 취약 메타데이터 positive control true를 확인했다. 최신 USN의 OpenSSL 세 항목은 이전 OVAL true도 보존하고 정확한 공지/수정판으로 대조했다. Ubuntu feed는2026-12-05 21:59 KST 이전, 나머지도각72시간/정책 기한 또는 이미지 변경 시 재검토한다.
+
+추가 패치 후 순차 환경/인증/일반 채팅/GraphRAG/UI 5명령 모두 exit0, 합계563.859초다. UI4여정·가상 fixture 정리/원래 모델 복구를 통과했다. 보안 범위/판정 거절 단위시험26개도 PASS다. 새 커밋의 필수 Linux CI는 별도 확인하며 이전 dae1d41의 성공으로 대체하지 않는다.
+
+실패·복구 이력도 보존한다. 초기 OpenSCAP1.3.7의 dpkg 초기화/exit139와1.4.2 전체374MB XML prototype의 Docker EOF/exit125는 유효 판정으로 인정하지 않았다. 당시9컨테이너가 동일 시각 exit255/OOMKilled=false로 종료된 것을 관찰했으나 원인은 확정하지 않았다. 같은 이미지/원본 볼륨으로 복구한 뒤 환경 검증 및 인증/채팅/AI/단기 기억4명령(330.641초)을 통과했다. 원본 XML byte slice·전체 참조 closure로 필요한 정의만 보존하고1.2GB/CPU1 제한과 네트워크 없는 격리 평가로 변경했다. 원본에 없는 취약 버전 메타데이터는 별도 positive control에서만 사용한다.
+
+첫 패치 후 raw 검사는 UI finally의 worker 복구와 겹쳐 종료 inventory 검증이 실패했다(coverage_complete=false). 이를 최종 근거로 쓰지 않고 모든 회귀 종료 후 안정 상태에서 위 r4 전체 검사를 다시 수행했다. 원본 파일과 실패 로그를 삭제/수정하지 않았다. TUT-99 진행 중·PR13 초안·develop 미병합을 유지한다.
+
 기준일2026-12-04, TUT-15/TUT-97~104. 11단계 PR12/develop45aec11 이후 사용자 승인으로 착수했다. 이 문서는 **진행 기록**이며 최종 검수/출시 승인이나 전체 단계 완료 보고가 아니다.
 
 ## 확정 범위

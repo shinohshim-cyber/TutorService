@@ -8,7 +8,16 @@ TUT-99 패치에서는 PostgreSQL/Redis도 로컬 Dockerfile로 빌드하므로 
 
 이미 가동 중인 DB/Redis 컨테이너를 교체하는 유지보수에서는 애플리케이션 연결도 갱신한다. `docker compose --env-file .env -f infra/compose.yml restart backend ai-service ai-worker memory-worker` 후 `docker compose --env-file .env -f infra/compose.yml up -d --wait --wait-timeout 180`와 환경/기억 검증을 수행한다. TUT-99 로컬 교체 직후 readiness503을 관찰했으므로 컨테이너 health의 유예 상태만으로 성공 처리하지 않는다. 무중단 교체·자동 연결 회복의 보장이 아니며 볼륨 삭제 명령을 사용하지 않는다.
 
-재검사는 `python scripts/scan-dependencies.py --label 검사용-영문숫자`처럼 소문자 영문·숫자·하이픈40자 이내의 고유 label을 사용한다. 예: `--label final-20261204-r3`. `--only`/`--frontend-only` 결과는 부분 검사다. 전체 실행9서비스/고유 이미지·프런트엔드 dev 포함 범위와 manifest의 coverage_complete/security_pass를 함께 확인한다. 검사 설정·DB72시간/업데이트·원본 결과·입력/보고서 hash를 보존하고, 검사 도중 이미지가 바뀌면 다시 실행한다. 검사기 거절 시험은 `python -m unittest discover -s scripts/tests -p test_security_inventory.py -v`다.
+재검사는 `python scripts/scan-dependencies.py --label 검사용-영문숫자`처럼 소문자 영문·숫자·하이픈40자 이내의 고유 label을 사용한다. 예: `--label final-20261204-r3`. `--only`/`--frontend-only` 결과는 부분 검사다. 전체 실행9서비스/고유 이미지·프런트엔드 dev 포함 범위와 manifest의 coverage_complete/security_pass를 함께 확인한다. 검사 설정·DB72시간/업데이트·원본 결과·입력/보고서 hash를 보존하고, 검사 도중 이미지가 바뀌면 다시 실행한다. 검사기 거절 시험은 `python -m unittest discover -s scripts/tests -p 'test_security_*.py' -v`다.
+
+2026-12-04 추가 패치부터 Neo4j도 동일5.26 digest의 로컬 Dockerfile로 빌드하며 개발용 헤더 두 패키지만 제거한다. backend는 Java21을 유지하고 빌드/실행 양쪽 OpenSSL을 Ubuntu 수정판으로 고정한다. 원본 볼륨은 유지한다. [공급자 판정 계약](SECURITY_ASSESSMENT.md)에 따라 원본 검사와 별도의 근거를 수집한다.
+
+```powershell
+docker build -t tutorservice-openscap:1.4.2 verification/openscap
+python scripts/assess-security.py --scan-dir outputs/security/vendor-final-20261204 --reference verification/security-scan-20261204-r4.json --label vendor-review-new
+```
+
+위 예시는 해당 날짜의 보존된 raw 보고서/SBOM과 정확히 같은 이미지에만 유효하다. 이후에는 새 전체 검사의 hash·inventory를 검토해 새로운 reference를 준비한다. 만료된 공급자 자료/DB, 다른 이미지, 누락된 원본은 거절한다. 원본 검사와 assessment 모두 상태를 바꾸는 기능 회귀/서비스 재시작과 동시에 실행하지 않는다. 수집 완료와 보안 통과를 구분하며 unresolved/affected가 남으면 exit1이다. OpenSCAP은 별도 네트워크 없는 자원 제한 컨테이너에서 이미지 export만 읽고 실제 데이터/비밀값을 받지 않는다.
 
 11단계 UI 검증은 저장소 루트에서 `npm --prefix frontend ci` 후 `python scripts/verify-ui.py`다. frontend package-lock에 Playwright1.65.2/axe4.14.1을 고정했다. Windows는 기존 Chrome headless를 사용하며 Linux CI는 `cd frontend` 후 `npx playwright install --with-deps chromium`을 적용한다. 기존9서비스·V1~11/graph schema를 먼저 준비한다. 실제 PG/API/역할별 브라우저와 private Ollama fixture를 사용하고 finally에서 소유 가상 데이터/체크포인트·브라우저 자격정보를 정리하고 실제 모델 설정을 복구한다. screenshot/fixture/test-results는 outputs/ui-verification 아래이며 커밋하지 않는다.
 

@@ -2,6 +2,8 @@
 
 ## 12단계 진행 중
 
+TUT-99 공급자 판정은 [별도 계약](SECURITY_ASSESSMENT.md)을 따른다. `python -m unittest discover -s scripts/tests -p 'test_security_*.py' -v`로 원본 범위8개와 근거 판정18개를 검증한다. 다른 이미지/만료/변경된 hash·no-dsa·불명 OVAL/host 조건·잘못된 파일 무결성·부분 라이브러리 업그레이드·공지 범위 변경은 자동 예외가 될 수 없다. 실제 OpenSCAP은 Ubuntu inventory true와 취약 버전 메타데이터 positive control true를 요구한다. raw와 assessment 중 하나라도 수집 실패 또는 보안 차단이면 완료로 기록하지 않는다.
+
 TUT-99 추가 검증은 [보안 패치 계약](SECURITY_REMEDIATION.md)을 따른다. `python -m unittest discover -s scripts/tests -p test_security_inventory.py -v`의8개 시험으로 검사 대상 누락/중복·보고서 충돌·외부 제외 주입·필터/DB 검증 해제를 거절한다. `verify-redis-image-compat.py`는 nonce 전용 volume에서 기존→최종 패치→기존 Redis의 AOF/RDB·JSON/Search·Streams PEL reclaim/ACK·쓰기와 정리를 확인한다. 이 두 검증을 필수 Linux 기능 CI에 포함한다. 실제 실행 이미지·frontend dev 의존성 전체 SBOM/Grype 검사는 별도 보안 게이트이며, 기능 CI의 성공을 취약점 해소로 기록하지 않는다.
 
 [최종 검증 계약](FINAL_VERIFICATION_PLAN.md)과 [진행 기록](PHASE_12_REPORT.md)을 따른다. 사용자 운영 범위는 개발·검증 전용/가상 데이터다. source와 실제 이미지의 SBOM·취약점,50명 REST/WS·AI queue/자원, 최신 삭제 ledger 우선 복원과 전체 회귀를 검증한다. 발견한 계정 전환 CSRF/refresh 경합은 frontend/tests/security.spec.ts로 회귀한다. 실패/미실행은 통과로 기록하지 않는다.

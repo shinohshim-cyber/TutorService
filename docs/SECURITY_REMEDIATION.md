@@ -1,5 +1,17 @@
 # TUT-99 의존성·컨테이너 취약점 검토 계약
 
+## 2026-12-04 추가 패치와 공급자 근거 판정
+
+이전 수동 근거는 당시 이미지에 한정된 이력이다. 추가 패치 후의 현재 판정은 [별도 계약](SECURITY_ASSESSMENT.md), [원본 r4](../verification/security-scan-20261204-r4.json)와 새 assessment를 따른다. 기존 raw/수동 근거 파일은 보존하며 다른 이미지에 그대로 적용하지 않는다.
+
+backend의 JDK21/JRE21 양쪽에 Ubuntu OpenSSL/libssl3 3.0.2-0ubuntu1.31을 정확히 적용했다. [USN-9466-1](https://ubuntu.com/security/notices/USN-9466-1)의 Jammy source/fix와 세 CVE만 대조한다. Neo4j5.26 동일 digest는 libc6-dev/linux-libc-dev만 제거하는 로컬 Dockerfile로 빌드한다. purge 예정 목록이 정확히 두 패키지인지 먼저 확인하고 autoremove하지 않는다. 실제 GraphRAG/Neo4j 중단·복구/UI 회귀를 통과했고 기존 서버/JRE/데이터 볼륨은 유지했다.
+
+상태 변경 회귀를 모두 끝낸 뒤 11:48~11:57 KST 전체 원본 검사를 실행했다. 9서비스/고유8이미지+Windows frontend dev59개, 입력/이미지 hash·DB 유효성/필터 계약이 일치해 coverage_complete=true다. Neo4j는 artefact351→349, High246→108, Critical20→0이며 불필요한 개발 파일 제거로 High138/Critical20 일치 항목이 줄었다. 다른 대상의 High/Critical 집계는 직전과 같다. 전체 원본 High/Critical tuple은765→607이며 중복 이미지/CPE를 포함하므로 고유 CVE 수가 아니다. security_pass=false를 유지한다.
+
+실제 프로세스의 제한된 [동적 라이브러리 경로 기록](../verification/runtime-review-20261204.json)과 PostgreSQL 연결/고정 PDF parser child 소스도 확인했다. 매핑 부재나 문자열 검색은 정적 링크·나중 로드·실행하지 않은 경로의 부재를 증명하지 않는다. glibc/SQLite/OpenSSL의 남은 공급자 취약 판정을 이 자료로 예외 처리하지 않는다.
+
+원본 검사와 별도인 scripts/assess-security.py는 공식 Debian Tracker/Canonical OVAL·USN, 실제 dpkg source/version·소유권·패키지 MD5/파일 SHA256, 관련 라이브러리 수정 버전까지 연결한다. 최대72시간·현재 이미지·원본 hash와 Ubuntu inventory/positive control을 요구한다. unsupported/오류/누락/no-dsa는 통과시키지 않는다. 필수 CI는 기존 범위8개와 판정 거절18개 시험을 함께 실행한다. [최종 판정 기록](../verification/vendor-assessment-20261204.json)은607 tuple 전부 수집 완료, 수정/조건 false111개·affected466개·unresolved30개다. raw/assessed 게이트 모두false이며 원본을 필터링하지 않는다. 최신 검증/장애 이력은 [12단계 보고](PHASE_12_REPORT.md)에 기록한다.
+
 ## 작업 중단·재개 지점
 
 2026-12-04 사용자가 명시적으로 진행을 요청해 재개했다. Docker 엔진을 기동하고 기존 볼륨9서비스 healthy·필수 모듈/역할을 확인했다. Docker 이미지 저장소 이름이 비어 있는 행에서 보고서 이름 충돌 가능성을 발견해 service 이름 fallback·9서비스 inventory/고유 보고서명 검증·coverage manifest를 추가하고 재검사한다. 빌드 중/이름 누락 상태의 중간 보고서는 최종 검사로 사용하지 않는다.
