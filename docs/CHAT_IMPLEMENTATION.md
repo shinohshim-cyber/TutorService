@@ -10,6 +10,12 @@ TUT-6/TUT-37~46, WBS03.01~03.10. 단일 Spring replica와 PostgreSQL을 원본�
 
 ## Outbox와 Redis Streams
 
+12단계 지연 개선은 최대50건을 한 claim 트랜잭션으로 확보하고 XADD 성공/미전송을 같은 lease 조건으로 묶어 정산한다. 일부 XADD 실패 시 미전송만2초 후 재시도하며, 정산 DB 장애 시30초 lease 만료로 복구한다. 이미 DELIVERED인 행이나 새 lease를 이전 게시자가 덮어쓸 수 없다. 소비는 최대50개 이벤트를 UUID 오름차순으로 잠그고 원래 Stream 순서로 전달·processed/DELIVERED를 한 트랜잭션으로 확정한 뒤 ACK한다. 중간 실패는 bookkeeping 전체를 rollback하고 이미 보인 프레임은 재전달될 수 있다. 수신자는 eventId/messageId로 중복 제거한다. 게시 정산과 소비가 같은 행 잠금 순서를 사용한다. idle poll은50ms이며 단일 replica·고정 consumer·원본 커밋 후 전달 원칙은 유지한다.
+
+묶음 소비 중에도 인가는 매 전송마다 확인한다. 사용자 상태/인증 version은 JPA entity 재사용 대신 fresh scalar query로 읽어 같은 batch의 1차 캐시가 계정 회수를 가리지 않도록 한다. Redis family·JWT 시각·현재 관계/방 ACL과 기존 WS 회수 이벤트 검사는 유지한다. DB 스키마·인덱스/보관 정책 변경은 없다.
+
+WebSocket interceptor는 SocketRegistry.require()의 현재 계정/version·family·JWT 시각 확인 뒤 별도의 현재 방 ACL query를 수행한다. 같은 interceptor 안에서 인증 전체를 두 번 반복하지 않으며, 변경 유스케이스의 잠금 아래 검증은 그대로 둔다. 로컬50명 비교에서 관찰한 DB 연결 대기를 줄이기 위해 Hikari 상한을5→10으로 조정한다. 다른 환경의 최대 연결 수/메모리 예산은 별도 산정하며 무제한 pool이나 인증 캐시는 사용하지 않는다.
+
 일반 채팅 전용 `tutor:chat:events`, `chat-v1` group, 단일 replica 고정 consumer를 사용한다. 이벤트에는 eventId만 넣고 본문·JWT는 넣지 않는다. DB lease/SKIP LOCKED로 claim하고 XADD 후 SENT로 갱신한다. consumer는 원본과 현재 권한을 조회해 전달하고 DELIVERED/processed_events를 기록한 뒤 ACK한다. 자체 pending부터 복구한다. 게시 후 장애는 재게시될 수 있으며 eventId/notification UNIQUE로 수렴한다. SENT 미완료60초/만료 lease는 DB에서 재게시해 stream 유실도 복구한다. delivered 원본은 후속 운영 보관 정책에 따라 정리한다.
 
 현재 고정 consumer는 단일 Spring replica 전용이다. 다중 replica 운영 전 broker/user destination fanout과 consumer 소유권을 재설계한다. 전달은 at-least-once이며 WS 전송 자체를 영구 수신 보장으로 간주하지 않는다. 재접속의 기준은 DB cursor다.

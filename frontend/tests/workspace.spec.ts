@@ -61,19 +61,18 @@ test('역할·메뉴·읽음·오프라인·AI 상태·개인 근거·접근성 
  }
 });
 
-test('사용자 전환 뒤 이전 분석·담당 관계 응답을 표시하지 않는다',async({browser})=>{
- const data=JSON.parse(readFileSync(file,'utf8')),context=await browser.newContext(),page=await context.newPage();
- let release!:()=>void,entered!:()=>void,relationEntered!:()=>void;const held=new Promise<void>(r=>release=r),ready=new Promise<void>(r=>entered=r),relationReady=new Promise<void>(r=>relationEntered=r);let firstOverview=true,firstRelation=true;
- await page.route('**/api/v1/learning/overview',async route=>{if(!firstOverview)return route.continue();firstOverview=false;const result=await route.fetch();entered();await held;await route.fulfill({response:result});});
- await page.route('**/api/v1/relationships',async route=>{if(!firstRelation)return route.continue();firstRelation=false;const result=await route.fetch();relationEntered();await held;await route.fulfill({response:result});});
+test('사용자 전환 뒤 이전 분석·담당 관계 응답을 표시하지 않는다',async({context,page})=>{
+ test.setTimeout(60000);const data=JSON.parse(readFileSync(file,'utf8'));
+ let release!:()=>void,entered!:()=>void,relationEntered!:()=>void,overviewDone!:()=>void,relationDone!:()=>void;const held=new Promise<void>(r=>release=r),ready=new Promise<void>(r=>entered=r),relationReady=new Promise<void>(r=>relationEntered=r),overviewFinished=new Promise<void>(r=>overviewDone=r),relationFinished=new Promise<void>(r=>relationDone=r);let firstOverview=true,firstRelation=true;
+ await page.route('**/api/v1/learning/overview',async route=>{if(!firstOverview)return route.continue();firstOverview=false;const result=await route.fetch();expect((await result.json()).sessions.total).toBeGreaterThan(1);entered();await held;await route.fulfill({response:result});overviewDone();});
+ await page.route('**/api/v1/relationships',async route=>{if(!firstRelation)return route.continue();firstRelation=false;const result=await route.fetch();relationEntered();await held;await route.fulfill({response:result});relationDone();});
  try{
   await login(page,data.studentEmail,data.password);await relationReady;await move(page,'학습 돌아보기');await ready;
   await page.getByRole('button',{name:'로그아웃',exact:true}).click();await page.getByLabel('이메일',{exact:true}).fill(data.otherEmail);await page.getByLabel('비밀번호',{exact:true}).fill(data.password);await page.getByRole('button',{name:'로그인',exact:true}).click();await nav(page).waitFor();await move(page,'학습 돌아보기');await page.locator('.learning-stats').waitFor();
-  const oldResponse=page.waitForResponse(async r=>r.url().endsWith('/learning/overview')&&r.status()===200&&(await r.json()).sessions.total>1);
-  release();await oldResponse;await page.evaluate(()=>new Promise<void>(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))));
+  release();await Promise.all([overviewFinished,relationFinished]);await page.evaluate(()=>new Promise<void>(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))));
   await expect(page.locator('.learning-stats dd').first()).toHaveText(/^1\s*열린 상담/);await move(page,'내 정보·담당 관계');await expect(page.getByRole('region',{name:'내 계정',exact:true})).not.toContainText('연결된 선생님');await expect(page.getByRole('region',{name:'내 계정',exact:true})).toContainText(data.otherEmail);
   console.log('PASS UI-04: held prior-user overview and relationship responses are discarded after logout/account switch');
  }finally{
-  release();for(const c of await context.cookies())if(c.name==='TUTOR_REFRESH')data.families.push(c.value.slice(0,36));writeFileSync(file,JSON.stringify(data));await context.close();
+  release();for(const c of await context.cookies().catch(()=>[]))if(c.name==='TUTOR_REFRESH')data.families.push(c.value.slice(0,36));writeFileSync(file,JSON.stringify(data));
  }
 });

@@ -1,6 +1,6 @@
 # AI 기반 개인 맞춤형 학습도우미 — TutorService
 
-현재 작업: **11단계 통합 UI·학습 분석**(2026-12-03). 10단계는 [PR #11](https://github.com/shinohshim-cyber/TutorService/pull/11), develop deb90d6으로 병합했다. TUT-14/TUT-92~96 범위는 [통합 UI 계약](docs/INTEGRATED_UI_IMPLEMENTATION.md)을 따른다. 학생 메뉴에서 일반/AI 대화·기억·자료·개인 학습 기록을 나누고 선생님에게는 담당 대화/관계만 제공한다. Java21·기존9서비스·Flyway V1~11을 유지한다.
+현재 작업: **12단계 통합 테스트·보안 검증**(2026-12-04, TUT-99 보안 패치/재검사). 11단계는 [PR #12](https://github.com/shinohshim-cyber/TutorService/pull/12), develop45aec11로 병합했다. 사용자 확인에 따라 **개발·검증 전용, 가상 데이터만 사용**한다. [최종 검증 계획](docs/FINAL_VERIFICATION_PLAN.md)과 [개인정보 정책](docs/PRIVACY_POLICY.md)을 따른다. Java21·기존9서비스·Flyway V1~11을 유지한다. 패치 입력·검사 범위와 남은 차단은 [보안 패치 기록](docs/SECURITY_REMEDIATION.md)을 따른다. 12단계는 진행 중이며 미실행/실패한 검증을 완료로 보지 않는다.
 
 10단계 기록: **GraphRAG 구현·검증**(2026-12-03). 9단계는 PR #10으로 develop에 병합했다. TUT-13/TUT-86~91 범위는 [GraphRAG 구현 계약](docs/GRAPH_RAG_IMPLEMENTATION.md)을 따른다. 기존9서비스·Java21을 유지하며 Neo4j 스키마는 Compose 기동 후 `python scripts/migrate-graph.py`로 명시 적용한다. `python scripts/verify-graph.py`는 실제 PG/Neo4j와 모델 프로토콜 fixture, `--live`는 설치된 실제 모델을 사용한다. 전체 분석 UI는11단계다.
 
@@ -10,7 +10,13 @@
 
 ## 로컬 실행
 
-이번 단계의 구현·검증·제약은 [11단계 보고](docs/PHASE_11_REPORT.md)에 기록한다. 10단계 결과는 [이전 보고](docs/PHASE_10_REPORT.md)에 보존한다.
+TUT-99 추가 패치와 원본 검사/공급자 근거의 별도 판정은 [보안 판정 계약](docs/SECURITY_ASSESSMENT.md)을 따른다. Java21·Neo4j5.26·기존 데이터를 유지하며 OpenSSL 패치/개발 헤더 제거를 적용했다. 기능 회귀 성공과 잔여 취약점 해소는 구분한다.
+
+후속 실행 이미지 최소화로 backend의 미사용 curl/libcurl과 PostgreSQL의 빌드용 GPG/SQLite를 제거한다. `python scripts/verify-runtime-minimal.py`로 Java/PG 파일과 native 의존성이 유지되는지 확인한다. AI 이미지에서는 Python의 SQLite 확장 기능을 유지한다.
+
+이번 단계의 검증 결과·미해결 문제는 [12단계 진행 기록](docs/PHASE_12_REPORT.md)에 기록한다. [11단계 보고](docs/PHASE_11_REPORT.md)와 [10단계 보고](docs/PHASE_10_REPORT.md)는 이전 단계 기록이다.
+
+일반 채팅의50명 부하·Outbox 개선과 지연 목표 미달 결과는 [채팅 성능 기록](docs/CHAT_PERFORMANCE.md)을 따른다. 최종 로컬 수신 p95는30.19초→2.03초이며 쓰기/수신500ms 후보 목표와12단계 전체 검수는 아직 미완료다.
 
 Docker Desktop을 시작하고 저장소 루트의 새 PowerShell 터미널에서 실행한다.
 
@@ -69,7 +75,7 @@ Ollama 로컬 모델: bge-m3, qwen3-vl:4b, embeddinggemma, gemma4:e2b, gemma2. `
 | 영역 | 제안 | 의존성·검증 항목 |
 | --- | --- | --- |
 | JVM | JDK21 + Spring Boot4.0.10 + Gradle8.14.3 | BOM·lock·SHA256 검증. Security/JWT는2단계, STOMP는3단계 |
-| Frontend | Node24.22.1 + React19.3.1 + TypeScript7.0.2 + Vite8.4.0 | npm lock·typecheck/build 확인. STOMP는 3단계 |
+| Frontend | Node24.23.0(CI/이미지) + React19.3.1 + TypeScript6.0.3 + Vite8.4.0 | TUT-99에서 native compiler의 Go 취약점 때문에 JS compiler6.0.3으로 고정. 기존 호스트 Node24.22.1에서도 typecheck/build 확인 |
 | AI API | Python3.12 + FastAPI0.162.7 + Pydantic2.14.4 + Uvicorn0.54.0 | prod/dev 해시 잠금 파일, 내부 health/readiness 테스트 |
 | AI Agent | LangChain / LangGraph + langchain-ollama + langgraph-checkpoint-redis | 개별 최신 버전을 섞지 않고 공통 core/checkpoint 제약을 resolve하고 저장·재개 API 확인 |
 | ORM | Spring Data JPA / SQLAlchemy2.1.9 + psycopg3.3.9 | Runtime DB 계정 분리·Flyway validate, Python memory/rag 범위 |

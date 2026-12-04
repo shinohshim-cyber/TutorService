@@ -1,0 +1,55 @@
+{
+  "passed": true,
+  "runtimes": [
+    {
+      "service": "backend",
+      "image": "sha256:d7bbafcee545f7a379da22427137ebd6592f7f057766b0f0ca939a8f9da8ecc3",
+      "base": "eclipse-temurin:21-jre-jammy@sha256:a1f290685211bdddc1bae17d9de360807e6e2c21db84111d9420416786905e9c",
+      "removed": [
+        "curl",
+        "libcurl4"
+      ],
+      "unchanged_files": 112,
+      "manifest_sha256": "9c8bbc879115ce4a2df5965bc7b6b311cefb50d9d6ad2725fff46a6521d244b5",
+      "native": {
+        "native_files": 37,
+        "missing_libraries": [
+          "libX11.so.6",
+          "libXext.so.6",
+          "libXi.so.6",
+          "libXrender.so.1",
+          "libXtst.so.6",
+          "libasound.so.2"
+        ]
+      }
+    },
+    {
+      "service": "postgres",
+      "image": "sha256:2b35edfa6b74b30f2904cb279f69dfbb51a742f8c7c9d8dc2a74dda11ae19dff",
+      "base": "pgvector/pgvector:0.8.7-pg17@sha256:b513c48566e4777cd3370451400000c78eda6a08131d68f4c31d4a76f27bd8fd",
+      "removed": [
+        "gnupg",
+        "gpg",
+        "gpg-wks-client",
+        "gpg-wks-server",
+        "libsqlite3-0"
+      ],
+      "unchanged_files": 1121,
+      "manifest_sha256": "00e1eb39a323a00f9999303301035fc8a577433c131cbc5942b84f251c8afcf3",
+      "native": {
+        "native_files": 81,
+        "missing_libraries": []
+      }
+    }
+  ],
+  "ai_sqlite_preserved": true,
+  "limits": "ELF dependency and file equality checks do not prove every possible dynamic-load call path. JRE missing GUI/audio libraries are unchanged baseline limitations.",
+  "checked_at": "2026-12-04T05:09:11.671773+00:00",
+  "raw_output_sha256": "74c8d0ea5b2da766b898b14393200c19006cb20bb21bfd9e43633d4125e16b0c",
+  "input_sha256": {
+    "scripts/verify-runtime-minimal.py": "e8444a25aed688596f77cc883ee7b2591a424fba957e94d71d62c409714a4162",
+    "scripts/assess-security.py": "8b78d1c804c2bc5667fabf7809f703cb3de1338e32fd13700854c2a05fdcf371",
+    "backend/Dockerfile": "9e0fc81407383687e27a17670132195f5ee3e2010a9b4f2ee58e9d46c758797f",
+    "infra/postgres/Dockerfile": "c0dc1b0f6c510c19deb8b13b36e057e92143f91101dbb5b833a5dc0185bb17f1"
+  }
+}

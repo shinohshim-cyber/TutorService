@@ -21,7 +21,7 @@ public class AuthVerifier {
         } catch(JwtException|IllegalArgumentException e) { throw ApiException.unauthorized(); }
     }
     public void current(AuthPrincipal auth) {
-        var s=sessions.session(auth.family());var u=users.findById(auth.userId()).filter(x->x.active()).orElseThrow(ApiException::unauthorized);
+        var s=sessions.session(auth.family());var u=users.authState(auth.userId()).filter(x->"ACTIVE".equals(x.getStatus())).orElseThrow(ApiException::unauthorized);
         if(!s.userId().equals(auth.userId())||s.version()!=auth.version()||u.getSessionVersion()!=auth.version()) throw ApiException.unauthorized();
     }
 }
