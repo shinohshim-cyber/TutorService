@@ -1,0 +1,17 @@
+# TUT-99: raw matches stay visible; no blanket exclusions or fix-state filters.
+check-for-app-update: false
+ignore: []
+exclude: []
+only-fixed: false
+only-notfixed: false
+ignore-wontfix: ''
+vex-documents: []
+# Disable the tool's implicit kernel-header ignore rules as well.
+match-upstream-kernel-headers: true
+include-matcher-suppressions: true
+db:
+  auto-update: true
+  validate-by-hash-on-start: true
+  validate-age: true
+  max-allowed-built-age: 72h
+  require-update-check: true

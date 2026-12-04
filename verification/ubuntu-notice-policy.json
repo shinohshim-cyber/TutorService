@@ -1,0 +1,13 @@
+{
+  "notice": "USN-9466-1",
+  "url": "https://ubuntu.com/security/notices/USN-9466-1.json",
+  "body_sha256": "02c9be01d13a9f30a6a1762b54b0ce355d275a8717aeb4b262253834ab28ea92",
+  "reviewed_at": "2026-12-04T02:29:49+00:00",
+  "review_before": "2026-12-07T02:29:49+00:00",
+  "source_package": "openssl",
+  "release": "jammy",
+  "fixed_version": "3.0.2-0ubuntu1.31",
+  "cves": ["CVE-2026-107493", "CVE-2026-107496", "CVE-2026-84786"],
+  "supersedes_oval_sha256": "8e609cf2719dcb1a15d8bad8cb1d9058109b79de90db459f03ecfa01d2e21aa0",
+  "scope": "Only these three CVEs, matching source/release, exact notice body and old OVAL snapshot, current package/file integrity and dpkg version check; never a blanket OpenSSL exception"
+}

@@ -86,7 +86,8 @@ public class SocketConfig implements WebSocketMessageBrokerConfigurer {
                 } else if(h.getCommand()==StompCommand.SEND) {
                     limits.rate("stomp-send",p.auth().userId().toString(),180,60);
                     if(destination==null||!destination.matches("/app/chat/rooms/[0-9a-f-]{36}/(messages|read)")) throw ApiException.unauthorized();
-                    chat.access(p.auth(),UUID.fromString(destination.split("/")[4]));
+                    // require() above already checked JWT expiry, current account/version and Redis family.
+                    if(!chat.canAccess(p.auth().userId(),UUID.fromString(destination.split("/")[4]))) throw ApiException.missing();
                 } else throw ApiException.unauthorized();
                 return message;
             }
@@ -97,7 +98,7 @@ public class SocketConfig implements WebSocketMessageBrokerConfigurer {
             @Override public Message<?> preSend(Message<?> message,MessageChannel channel) {
                 var h=SimpMessageHeaderAccessor.wrap(message);
                 if(h.getMessageType()!=SimpMessageType.MESSAGE) return message;
-                try { var p=sockets.require(h.getSessionId());Object room=h.getHeader("tutorRoomId");if(room!=null) chat.access(p.auth(),UUID.fromString(room.toString()));Object ai=h.getHeader("tutorAiSessionId");if(ai!=null&&!aiScope.visible(p.auth().userId(),UUID.fromString(ai.toString()))) return null;Object job=h.getHeader("tutorAiJobId");if(job!=null&&!aiJobs.getObject().previewAllowed(p.auth().userId(),UUID.fromString(job.toString()),((Number)h.getHeader("tutorAiAttempt")).longValue(),((Number)h.getHeader("tutorAiFence")).longValue(),((Number)h.getHeader("tutorAiGeneration")).longValue())) return null;return message; }
+                try { var p=sockets.require(h.getSessionId());Object room=h.getHeader("tutorRoomId");if(room!=null&&!chat.canAccess(p.auth().userId(),UUID.fromString(room.toString()))) throw ApiException.missing();Object ai=h.getHeader("tutorAiSessionId");if(ai!=null&&!aiScope.visible(p.auth().userId(),UUID.fromString(ai.toString()))) return null;Object job=h.getHeader("tutorAiJobId");if(job!=null&&!aiJobs.getObject().previewAllowed(p.auth().userId(),UUID.fromString(job.toString()),((Number)h.getHeader("tutorAiAttempt")).longValue(),((Number)h.getHeader("tutorAiFence")).longValue(),((Number)h.getHeader("tutorAiGeneration")).longValue())) return null;return message; }
                 catch(Exception e) { sockets.close(h.getSessionId());return null; }
             }
         });

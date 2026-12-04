@@ -1,0 +1,49 @@
+{
+  "checked_at": "2026-12-04T02:57:44.970715+00:00",
+  "scope": "One live-process dynamic-library snapshot and selected app source inspection; no process memory contents or environment captured",
+  "automatic_exception": false,
+  "limits": "Absent dynamic mappings do not prove absence of static libraries, later loading or unexecuted paths. Vendor-affected glibc/SQLite/OpenSSL findings remain blocked.",
+  "source_sha256": {
+    "ai-service/app/main.py": "0befe4f3a1dab91f7d30b0b4fbc6103cb89a401d811bc6e8536db8e57be6e39e",
+    "ai-service/app/memory.py": "a786190d65a50a8d2c20cda66645075a31414d03ba2f0795b9c7a17f163540ba",
+    "ai-service/app/rag.py": "78e8747b3b00dcb81f73d91ac6efc42857f5d8af52364e80ac39e4db7a27dd0e"
+  },
+  "observations": [
+    {
+      "service": "backend",
+      "image": "sha256:b9930c0713069bf0b00c25fe138d7acb21d6523c9b91833fd3b3692f165941fc",
+      "dynamic_map_available": true,
+      "selected_library_paths": [
+        "/opt/java/openjdk/lib/server/libjvm.so",
+        "/usr/lib/x86_64-linux-gnu/libc.so.6"
+      ]
+    },
+    {
+      "service": "ai-service",
+      "image": "sha256:b9b480a5e430a01dc1de3ea0b75dbd12e25874cac27e77216406f12cfc348319",
+      "dynamic_map_available": true,
+      "selected_library_paths": [
+        "/usr/lib/x86_64-linux-gnu/libc.so.6",
+        "/usr/lib/x86_64-linux-gnu/libcrypto.so.3",
+        "/usr/lib/x86_64-linux-gnu/libssl.so.3",
+        "/usr/local/lib/python3.12/site-packages/psycopg_binary.libs/libcrypto-3a0647ea.so.3",
+        "/usr/local/lib/python3.12/site-packages/psycopg_binary.libs/libssl-6a9b88ec.so.3"
+      ]
+    },
+    {
+      "service": "postgres",
+      "image": "sha256:ee8d4acfcf2a62667c6a68b5926a6b787bb11a611f69750c53fba81080e26321",
+      "dynamic_map_available": true,
+      "selected_library_paths": [
+        "/usr/lib/x86_64-linux-gnu/libc.so.6",
+        "/usr/lib/x86_64-linux-gnu/libcrypto.so.3",
+        "/usr/lib/x86_64-linux-gnu/libssl.so.3"
+      ]
+    }
+  ],
+  "source_observations": [
+    "SQLAlchemy engine is constructed from PostgreSQL configuration; SQLite is not an application database.",
+    "The only app-level subprocess occurrence found is a fixed Python PDF parser child; no backend ProcessBuilder/Runtime.exec/System.load match in inspected own source.",
+    "Text searches and one mapping snapshot are supporting evidence, not a complete native dependency call-site proof."
+  ]
+}

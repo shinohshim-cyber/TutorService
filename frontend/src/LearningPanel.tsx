@@ -1,8 +1,7 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
 import {api} from './api';
 import type {View} from './Workspace';
-type Observation={id:string;memoryId:string;conceptId:string;label:string;confidence:number;expiresAt:string;sourceRevision:number};
-type Overview={observationsPending:boolean;generatedAt:string;timezone:string;sessions:{total:number;open:number;closed:number};jobs:{status:string;count:number}[];activity:{date:string;questions:number;completed:number}[];memories:{type:string;status:string;count:number}[];documents:{owned:boolean;status:string;count:number}[];observations:{items:Observation[]};catalog:{concepts:{id:string;label:string}[];prerequisites:{before:string;after:string}[];source:string}};
+import type {Overview} from './models/learning';
 const names:Record<string,string>={QUEUED:'대기 중',RUNNING:'생성 중',RETRY_WAIT:'다시 처리 중',SUCCEEDED:'답변 저장됨',FAILED:'생성 실패',CANCELLED:'취소됨',GOAL:'학습 목표',PREFERENCE:'설명 선호',WEAKNESS:'어려운 개념',PROGRESS:'학습 진도'};
 export function LearningPanel({navigate}:{navigate:(v:View)=>void}){
  const [data,setData]=useState<Overview|null>(null),[busy,setBusy]=useState(true),[error,setError]=useState('');const generation=useRef(0),retries=useRef(0);
