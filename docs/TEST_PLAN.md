@@ -1,5 +1,9 @@
 # 테스트 및 완료 기준
 
+## MVC 1차 구조 개선(TUT-105)
+
+[MVC 계약](MVC_REFACTOR.md)에 따라 JUnit의 MvcArchitectureTest/MvcJsonContractTest/MvcServiceMappingTest로 Controller 선언의 영속화 의존·이번 응답의 Object/Map/Service 내부 타입 회귀를 거절한다. JSON 중첩 필드/배열/null cursor/큰 long 집계와 공개 필드만 매핑되는지, 학생/현재 인증 실패 시 집계/Graph 조회가 차단되는지 검증한다. 이는 필드·생성자·메서드 선언 의존 검사이며 모든 런타임 의존성/메서드 본문의 자동 증명은 아니다. Java21 strict build와 기존 인증/일반 채팅/AI/Graph/분석·UI 회귀 및 새 head 필수 Linux CI를 확인한다. 실제 결과와 한계는 MVC_REFACTOR의 진행 기록에 남긴다.
+
 ## 12단계 진행 중
 
 `python scripts/verify-runtime-minimal.py`는 Java21/PG17 고정 베이스와 새 실행 이미지의 전체 런타임 파일 hash·native 의존성을 대조한다. backend curl/libcurl 및 PG GPG/SQLite 제거 범위를 검증하고 AI Python SQLite는 그대로 작동해야 한다. 실제 서비스 볼륨/비밀값을 주입하지 않는 nonce 컨테이너만 사용한다. 제거에 따른 실제 환경·인증/채팅·AI·Vector RAG는 순차 회귀하고 원본 SBOM/공급자 판정을 다시 수행한다.

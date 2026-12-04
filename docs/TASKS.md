@@ -1,5 +1,7 @@
 # 단계별 구현 계획 및 현재 상태
 
+2026-12-04 사용자 요청으로 [TUT-105 MVC 1차 개선](MVC_REFACTOR.md)을 우선한다. 채팅/AI 이력/접속 상태 응답 DTO와 학습 분석/공개 Graph 응답의 명시적 타입·계층 의존성을 정리한다. 전체 프로젝트를 전환하지 않고 API 계약·기능 회귀/최신 CI로 검증한다. 보안 잔여481건과 AI 부하·백업/삭제 복원은 미완료로 유지한다.
+
 2026-12-04 후속 TUT-99: Bookworm glibc/SQLite 공급자 미수정 상태를 재확인하고, backend의 미사용 curl/libcurl 및 PG 실행에 필요 없는 GPG/SQLite 제거를 진행한다. [실행 이미지 최소화 계약](SECURITY_ASSESSMENT.md)과 [실제 보고](PHASE_12_REPORT.md)를 따르며 AI Python SQLite는 유지한다. native 파일 동등성·기능 회귀·새 전체 SBOM/판정·최신 CI를 확인한다. 남은 보안 차단을 이유 없이 예외 처리하지 않는다.
 
 2026-12-04 추가 작업: backend Java21 이미지의 Ubuntu OpenSSL 수정판과 Neo4j5.26의 불필요한 개발 헤더 제거를 적용했다. 공식 Debian Tracker/Canonical OVAL·USN과 이미지 파일 무결성을 연결하는 별도 판정기·거절 시험을 추가한다. [판정 계약](SECURITY_ASSESSMENT.md)과 [12단계 보고](PHASE_12_REPORT.md)에 실제 결과를 기록한다. TUT-99는 진행 중이며 남은 Critical/High·부하/복원 검증을 완료로 표시하지 않는다.

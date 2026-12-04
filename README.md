@@ -1,5 +1,7 @@
 # AI 기반 개인 맞춤형 학습도우미 — TutorService
 
+현재 우선 작업은 사용자 요청에 따른 **MVC 1차 구조 개선(TUT-105)**이다. React를 View로 유지하며 Controller·Service·Repository·응답 DTO의 역할을 정리한다. [MVC 설계/검증 범위](docs/MVC_REFACTOR.md)를 따른다. 아래12단계 보안/부하·복원 검증의 미완료 상태는 그대로 추적한다.
+
 현재 작업: **12단계 통합 테스트·보안 검증**(2026-12-04, TUT-99 보안 패치/재검사). 11단계는 [PR #12](https://github.com/shinohshim-cyber/TutorService/pull/12), develop45aec11로 병합했다. 사용자 확인에 따라 **개발·검증 전용, 가상 데이터만 사용**한다. [최종 검증 계획](docs/FINAL_VERIFICATION_PLAN.md)과 [개인정보 정책](docs/PRIVACY_POLICY.md)을 따른다. Java21·기존9서비스·Flyway V1~11을 유지한다. 패치 입력·검사 범위와 남은 차단은 [보안 패치 기록](docs/SECURITY_REMEDIATION.md)을 따른다. 12단계는 진행 중이며 미실행/실패한 검증을 완료로 보지 않는다.
 
 10단계 기록: **GraphRAG 구현·검증**(2026-12-03). 9단계는 PR #10으로 develop에 병합했다. TUT-13/TUT-86~91 범위는 [GraphRAG 구현 계약](docs/GRAPH_RAG_IMPLEMENTATION.md)을 따른다. 기존9서비스·Java21을 유지하며 Neo4j 스키마는 Compose 기동 후 `python scripts/migrate-graph.py`로 명시 적용한다. `python scripts/verify-graph.py`는 실제 PG/Neo4j와 모델 프로토콜 fixture, `--live`는 설치된 실제 모델을 사용한다. 전체 분석 UI는11단계다.

@@ -17,6 +17,6 @@ public class AiController {
     @GetMapping public PageResult<Session> list(@AuthenticationPrincipal AuthPrincipal a,@RequestParam(name="cursor",required=false) String cursor,@RequestParam(name="limit",defaultValue="30") int limit) { return service.list(a,cursor,limit); }
     @GetMapping("/{id}") public Session get(@AuthenticationPrincipal AuthPrincipal a,@PathVariable("id") UUID id) { return service.get(a,id); }
     @PostMapping("/{id}/close") public Session close(@AuthenticationPrincipal AuthPrincipal a,@PathVariable("id") UUID id) { return service.close(a,id); }
-    @GetMapping("/{id}/messages") public AiService.History messages(@AuthenticationPrincipal AuthPrincipal a,@PathVariable("id") UUID id,@RequestParam(name="cursor",required=false) String cursor,@RequestParam(name="limit",defaultValue="30") int limit) { return service.messages(a,id,cursor,limit); }
+    @GetMapping("/{id}/messages") public History messages(@AuthenticationPrincipal AuthPrincipal a,@PathVariable("id") UUID id,@RequestParam(name="cursor",required=false) String cursor,@RequestParam(name="limit",defaultValue="30") int limit) { return service.messages(a,id,cursor,limit); }
     @PostMapping("/{id}/turns") public Turn send(@AuthenticationPrincipal AuthPrincipal a,@PathVariable("id") UUID id,@Valid @RequestBody Send input) { return service.send(a,id,input); }
 }
