@@ -12,6 +12,8 @@
 
 TUT-99 추가 패치와 원본 검사/공급자 근거의 별도 판정은 [보안 판정 계약](docs/SECURITY_ASSESSMENT.md)을 따른다. Java21·Neo4j5.26·기존 데이터를 유지하며 OpenSSL 패치/개발 헤더 제거를 적용했다. 기능 회귀 성공과 잔여 취약점 해소는 구분한다.
 
+후속 실행 이미지 최소화로 backend의 미사용 curl/libcurl과 PostgreSQL의 빌드용 GPG/SQLite를 제거한다. `python scripts/verify-runtime-minimal.py`로 Java/PG 파일과 native 의존성이 유지되는지 확인한다. AI 이미지에서는 Python의 SQLite 확장 기능을 유지한다.
+
 이번 단계의 검증 결과·미해결 문제는 [12단계 진행 기록](docs/PHASE_12_REPORT.md)에 기록한다. [11단계 보고](docs/PHASE_11_REPORT.md)와 [10단계 보고](docs/PHASE_10_REPORT.md)는 이전 단계 기록이다.
 
 일반 채팅의50명 부하·Outbox 개선과 지연 목표 미달 결과는 [채팅 성능 기록](docs/CHAT_PERFORMANCE.md)을 따른다. 최종 로컬 수신 p95는30.19초→2.03초이며 쓰기/수신500ms 후보 목표와12단계 전체 검수는 아직 미완료다.

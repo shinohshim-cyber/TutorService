@@ -28,6 +28,16 @@ Neo4j5.26 동일 베이스의 purge 모의 실행 결과 libc6-dev/linux-libc-de
 
 ## 검증·보고
 
+### 2026-12-04 잔여 항목의 실행 이미지 최소화
+
+공식 Debian Tracker를 다시 확인한 결과 Bookworm의 glibc CVE-2026-5450/SQLite CVE-2025-7458 수정판은 없고 no-dsa 상태다. OS major 변경이나 glibc 수동 교체는 하지 않는다. PostgreSQL 이미지의 libsqlite3-0 역의존성은 빌드 시 서명 확인용 gpg이며 서버 실행 의존성이 아닌지 추가 확인한다. 제거 모의 실행은 gnupg/gpg/gpg-wks-client/gpg-wks-server/libsqlite3-0 정확히 다섯 패키지다. PostgreSQL17/pgvector·실제 native 의존성·환경/인증/AI/기억/RAG 회귀가 통과해야 적용한다. Python의 SQLite 확장 의존성은 별개이므로 AI 이미지의 libsqlite3-0를 같은 이유로 제거하지 않는다.
+
+backend 실행 이미지의 curl/libcurl4 모의 제거는 정확히 두 패키지다. 앱은 Java HTTP 클라이언트·bash TCP healthcheck를 사용하며 curl 외부 프로세스 호출은 없다. 실제 JRE native 라이브러리/인증·채팅·AI 경로를 확인한 뒤 실행 단계에서만 제거한다. JDK 빌드의 다운로드 도구와 CA/인증서·OpenSSL은 유지한다. 두 변경 모두 purge 예정 목록을 먼저 검증하고 autoremove/원본 볼륨 변경을 금지한다. raw 결과 감소는 실제 파일 제거로 검증하며 ignore/VEX로 대체하지 않는다.
+
+`verify-runtime-minimal.py`를 로컬/필수 Linux CI에 추가한다. nonce 격리 컨테이너에서 고정 베이스와 후보 이미지의 Java/PG17 파일 전체 hash를 대조하고 제거 대상의 패키지/파일 부재·PG native 의존성 누락 없음·Java 주요 native 의존성을 검사한다. 베이스 JRE에 이미 없는 X11/오디오 라이브러리는 전후 동일한 제한으로 기록하며 GUI 동작을 검증했다고 주장하지 않는다. AI의 `_sqlite3` import도 유지 여부를 확인한다. 검증기는 원본 데이터/서비스 자격정보를 읽지 않는다.
+
+조사 근거: [공식 PostgreSQL17 이미지의 GPG 사용](https://github.com/docker-library/postgres/blob/master/17/bookworm/Dockerfile), [Temurin21 JRE 베이스의 도구/인증서 구성](https://github.com/adoptium/containers/blob/main/21/jre/ubuntu/jammy/Dockerfile), [Python3.12 SQLite 모듈](https://docs.python.org/3.12/library/sqlite3.html). 공급자 소스 설명만으로 제거하지 않고 실제 고정 이미지의 역의존성·파일/native 대조 및 서비스 회귀 결과를 함께 요구한다.
+
 대형 OVAL 전체 평가 대신 정확한 CVE와 Ubuntu inventory definition의 모든 참조를 닫힌 집합으로 수집하고 원본 XML의 byte slice를 복사한다. 조건/상태/비교 연산을 수정하지 않는다. 원본·부분집합 hash와 보존 ID를 남기며 DTD·누락/중복 참조는 거절한다. 패키지 이외 host 조건은 자동 비적용 판정에 쓰지 않는다. 별도 임시 root의 OpenSSL 버전 메타데이터만 과거 취약 버전으로 바꾼 positive control이 true여야 실제 이미지의 false 결과를 인정한다. 원본 export/이미지는 수정하지 않는다.
 
 단일 바이너리의 버전만 새로워진 부분 업그레이드를 거절하기 위해 동일 source package의 설치된 라이브러리도 무결성과 수정 버전을 검사한다. hold/broken dpkg 상태도 자동 판정하지 않는다. 최신 USN은 검토된 본문 hash·정확한 세 CVE·배포판/source/fix·기한·기존 OVAL hash가 모두 맞을 때만 보충하며 이전 OVAL 결과를 보존한다.

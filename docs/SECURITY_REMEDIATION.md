@@ -1,5 +1,13 @@
 # TUT-99 의존성·컨테이너 취약점 검토 계약
 
+## 2026-12-04 실행 이미지 최소화 후 재검사
+
+[판정 계약](SECURITY_ASSESSMENT.md)에 따라 backend의 미사용 curl/libcurl4와 PG의 빌드용 gnupg/gpg/gpg-wks-client/gpg-wks-server/libsqlite3-0를 제거했다. purge 모의 목록을 정확히2/5개로 검증하며 autoremove하지 않는다. Python SQLite 확장의 동적 링크는 별개이므로 AI 이미지에서는 해당 기능을 유지한다. 기존 Java21/PG17/pgvector와 원본 볼륨/비밀값은 유지했다.
+
+[런타임 파일 근거](../verification/runtime-minimal-20261204.json)에서 고정 베이스 대비 Java112/PG1121파일의 hash가 동일하고 native 의존성의 추가 누락이 없다. native/환경/인증/채팅/AI/Vector RAG6명령은434.828초 모두 PASS다. 새 [원본 r5](../verification/security-scan-20261204-r5.json)는9서비스 전체 coverage_complete=true, High534/Critical26(직전569/38), 합계560tuple(직전607)이다. backend42/8, PG111/6으로 감소했으며 다른 대상은 같은 H/C다. raw security_pass=false를 유지한다. 최신 상세 근거·별도 공급자 판정/기능 CI는 [진행 기록](PHASE_12_REPORT.md)을 따른다. 이전 r4와 그 판정은 당시 이미지의 이력으로 보존한다.
+
+[공급자 판정 r2](../verification/vendor-assessment-20261204-r2.json)는560tuple 전부 대조했고, 수정/조건 false79개·공급자 affected/open461개·unresolved20개다. raw/assessed 게이트 모두false이며 잔여481개를 차단한다. 삭제된 curl 항목에는 이전 조건 false32개도 있었으므로 원본47개 감소와 차단15개 감소를 구분한다. Ubuntu inventory·실제/취약 메타데이터 대조와 전후 현재 이미지/입력 hash도 일치했다. no-dsa/개발 전용을 이유로 자동 예외 처리하지 않는다.
+
 ## 2026-12-04 추가 패치와 공급자 근거 판정
 
 이전 수동 근거는 당시 이미지에 한정된 이력이다. 추가 패치 후의 현재 판정은 [별도 계약](SECURITY_ASSESSMENT.md), [원본 r4](../verification/security-scan-20261204-r4.json)와 새 assessment를 따른다. 기존 raw/수동 근거 파일은 보존하며 다른 이미지에 그대로 적용하지 않는다.

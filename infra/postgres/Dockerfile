@@ -20,3 +20,9 @@ RUN chmod 0755 /usr/local/bin/gosu && gosu --version \
        libpam-modules-bin=1.5.2-6+deb12u3 libpam-runtime=1.5.2-6+deb12u3 \
        zlib1g=1:1.2.13.dfsg-1+deb12u1 \
     && rm -rf /var/lib/apt/lists/*
+# GPG was used to build the signed base image; PostgreSQL/pgvector do not load SQLite.
+RUN planned="$(LC_ALL=C apt-get -s purge gnupg gpg gpg-wks-client gpg-wks-server libsqlite3-0 | awk '/^Purg / {print $2}' | LC_ALL=C sort)" \
+    && expected="$(printf 'gnupg\ngpg\ngpg-wks-client\ngpg-wks-server\nlibsqlite3-0')" \
+    && test "$planned" = "$expected" \
+    && DEBIAN_FRONTEND=noninteractive apt-get purge -y gnupg gpg gpg-wks-client gpg-wks-server libsqlite3-0 \
+    && rm -rf /var/lib/apt/lists/*

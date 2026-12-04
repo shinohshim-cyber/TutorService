@@ -15,6 +15,12 @@ RUN apt-get update \
     && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends --only-upgrade \
        openssl=3.0.2-0ubuntu1.31 libssl3=3.0.2-0ubuntu1.31 \
     && rm -rf /var/lib/apt/lists/*
+# No app/healthcheck invokes curl. Keep build-stage tools and Java CA/OpenSSL support.
+RUN planned="$(LC_ALL=C apt-get -s purge curl libcurl4 | awk '/^Purg / {print $2}' | LC_ALL=C sort)" \
+    && expected="$(printf 'curl\nlibcurl4')" \
+    && test "$planned" = "$expected" \
+    && DEBIAN_FRONTEND=noninteractive apt-get purge -y curl libcurl4 \
+    && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=build --chown=10001:10001 /app/build/libs/tutor-service-0.1.0.jar app.jar
 USER 10001:10001

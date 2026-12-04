@@ -55,6 +55,8 @@ jobs:
         run: docker compose --env-file .env -f infra/compose.yml up -d --build --wait --wait-timeout 240
       - name: Verify Redis image AOF/RDB, modules and Streams round-trip
         run: python scripts/verify-redis-image-compat.py
+      - name: Verify minimal runtime preserves Java and PostgreSQL native files
+        run: python scripts/verify-runtime-minimal.py
       - name: Verify infrastructure and migration replay
         run: python scripts/verify-environment.py
       - name: Apply explicit versioned Neo4j schema

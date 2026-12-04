@@ -1,5 +1,7 @@
 # 로컬 개발 환경 준비
 
+TUT-99 실행 이미지 최소화에서는 backend의 curl/libcurl4와 PostgreSQL의 GPG/SQLite 다섯 패키지를 제거한다. 원본 데이터·JDK21/PG17/pgvector·AI Python SQLite는 유지한다. Compose `--build` 후 `python scripts/verify-runtime-minimal.py`로 베이스와 런타임 파일/의존성을 대조한다. 필요한 고정 베이스가 로컬에 없으면 해당 digest만 pull하므로 첫 검증에는 네트워크가 필요하다. 세부 범위·결과는 [보안 판정 계약](SECURITY_ASSESSMENT.md)과 [진행 기록](PHASE_12_REPORT.md)을 따른다.
+
 12단계는 [개발 전용 정책](PRIVACY_POLICY.md)에 따라 가상 데이터만 사용한다. Compose와 V1~11/graph schema를 준비한 뒤 `python scripts/verify-source-security.py`, `python scripts/verify-ui.py`, `python scripts/verify-performance.py`를 순차 실행한다. 부하 시험은 본 프로젝트에 소유 가상50명/25방을 생성해 실제 로그인·REST·WS를 측정하며 다른 테스트/사용자 요청과 동시에 실행하지 않는다. 전용 소유 ID manifest/측정값은 ignored outputs/performance에 저장한다. 실패 후 manifest가 남으면 소유 ID·prefix를 검증해 복구하고 새 실행 전에 상태를 확인한다. 원본 DB/다른 프로젝트 볼륨을 초기화하지 않는다.
 
 의존성 검사는 `python scripts/install-verification-tools.py`로 공식 SHA256 고정 도구를 설치하고 `python scripts/scan-dependencies.py`로 실제 이미지/source의 SBOM과 취약점을 outputs/security에 저장한다. Docker 접근과 advisory DB 다운로드가 필요하다. High/Critical 발견 또는 도구/DB 오류는 실패이며 개발 전용이라는 이유로 통과/무시하지 않는다. `--frontend-only`는 source(dev 포함) 부분 재검사이며 전체 이미지 검사 통과를 의미하지 않는다. 최신 상태와 미실행 항목은 [12단계 진행 기록](PHASE_12_REPORT.md)을 따른다.

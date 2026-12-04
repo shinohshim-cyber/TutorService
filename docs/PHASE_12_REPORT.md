@@ -1,5 +1,21 @@
 # 12단계 진행 기록
 
+## 2026-12-04 TUT-99 실행 이미지의 미사용 의존성 제거
+
+공식 Debian 공급자 자료를 재조회했으나 Bookworm의 [glibc CVE-2026-5450](https://security-tracker.debian.org/tracker/CVE-2026-5450)와 [SQLite CVE-2025-7458](https://security-tracker.debian.org/tracker/CVE-2025-7458)는 취약/no-dsa 상태였다. no-dsa를 예외로 인정하지 않고 OS major/glibc 수동 교체·데이터 재초기화 없이 제거 가능한 실행 의존성을 조사했다. PostgreSQL libsqlite3-0의 설치 역의존성은 gpg이며, PG17 서버/확장81개 native 파일에서 SQLite 링크가 없음을 확인했다. backend JRE native37개도 curl/SQLite 링크가 없고 앱·healthcheck는 curl을 호출하지 않는다. Python `_sqlite3`는 실제 확장 파일이 있으므로 AI 이미지에서는 SQLite를 제거하지 않았다.
+
+backend 실행 단계에서 curl/libcurl4 정확히2개, PostgreSQL 최종 단계에서 gnupg/gpg/gpg-wks-client/gpg-wks-server/libsqlite3-0 정확히5개만 제거한다. Dockerfile은 모의 purge 목록을 비교한 뒤 실제 제거하며 autoremove하지 않는다. JDK 빌드 도구와 OpenSSL/CA·PG17/pgvector0.8.7·AI Python은 유지했다. 새 backend/PG 이미지는 원본 볼륨으로 교체하고 AI3서비스를 재시작해 DB 연결을 갱신했다. 원본 볼륨·비밀값·모델 파일은 변경/삭제하지 않았다.
+
+새 scripts/verify-runtime-minimal.py와 필수 Linux CI 단계는 고정 베이스 대비 Java112파일·PG17의1121파일 전체 hash가 동일함을 검사했다. PG native81파일의 누락 의존성은0이며 JRE37파일의 X11/오디오6라이브러리 누락은 베이스부터 존재하고 전후 동일하다. GUI/오디오 지원을 이번에 검증했다고 주장하지 않는다. 제거 대상 패키지/실제 curl·libcurl·SQLite 파일 부재와 Java/PG 버전 실행, AI SQLite 메모리 SELECT1을 확인했다. hash 명령 오류가 뒤의 sort에 가려지지 않도록 보완한 최종 검증기도 통과했다. [런타임 근거/입력 hash](../verification/runtime-minimal-20261204.json)를 보존한다. 이는 ELF/file 동등성 근거이며 모든 지연 로드/정적 코드의 악용 가능성을 증명하는 자료가 아니다.
+
+실제 순차 native/환경/인증/일반 채팅/AI 비동기/Vector RAG6명령은 모두exit0(434.828초)다. 가상 모델 프로토콜 fixture를 사용하며 새 실제 모델 품질/부하 시험이 아니다. 실제 PostgreSQL·Redis·Outbox/Streams·pgvector·PDF child·학생 권한·취소/삭제/늦은 결과·SIGKILL/재기동 경합을 검증하고 소유 가상 자료/사용자와 원래 모델 설정을 복구했다. 판정기 단위시험26개 PASS, 소스/이력·문서 검증도 수행한다. 새 커밋의 필수 전체 Linux CI와 원본 보안 게이트는 별도 확인한다.
+
+회귀 종료 후 안정 상태의 [원본 r5](../verification/security-scan-20261204-r5.json)를 새로 수집했다. 실제9서비스/고유8이미지+설치된 Windows frontend dev59개 전체, 전후 이미지/입력 hash·DB/필터 계약 검증으로 coverage_complete=true다. security_pass=false, 원본 High569→534/Critical38→26(합계607→560)이다. backend는42/8(기존73/19), PG111/6(기존115/7)이며 각각 artefact269/163이다. 다른 대상의 H/C는 r4와 같고 Medium/Low/Unknown·내부 matcher 억제 원본도 보존한다. 두 이미지에서 실제 파일 제거로 줄어든 H/C tuple47개이며 고유/악용 가능한 CVE 수가 아니다. 원본은 ignored outputs/security/minimal-final-20261204다.
+
+새 [공급자 판정 r2](../verification/vendor-assessment-20261204-r2.json)는560tuple 전부 수집 완료다. Debian 수정/무결성31, Ubuntu OVAL false/무결성45, 최신 USN 수정/무결성3, 공급자 affected/open461, unresolved20이다. 근거 확인79개와 잔여 차단481개를 구분하며 직전 차단496개에서15개가 줄었다. raw 감소47개 중32개는 기존에도 공급자 비적용 조건이 확인된 curl 항목이었으므로 차단 감소와 같은 수라고 주장하지 않는다. raw/assessed_security_pass 모두false, 개별 검사/assessment는 잔여 항목으로exit1이다. 이미지/입력 hash 전후 일치, 공식 자료/기한·실제 파일/패키지·Ubuntu inventory 및 취약 메타데이터 positive control을 재검증했다. 전체 근거는 ignored outputs/security/minimal-assessment-20261204다. 기존 r4/판정과 수동 근거는 이전 이미지의 이력으로 보존하며 새 이미지에 그대로 적용하지 않는다.
+
+남은 glibc·AI Python SQLite·기타 공급자 open/no-dsa와 미확인 파일/CPE·Tomcat 조건은 차단으로 유지한다. 다음은 지원되는 실행 베이스/공급자 수정판의 호환성 평가와 항목별 호출 조건 검증이다. PG OS major를 바꾸는 경우에는 collation/인덱스·백업 복원 영향을 별도로 검증해야 하므로 이번 수정에 섞지 않았다. TUT-99/12단계 진행 중·PR13 초안/develop 미병합이다. 최신 변경의 필수 CI 결과는 PR13/Jira에 정확한 head와 함께 기록한다.
+
 ## 2026-12-04 TUT-99 추가 패치·공급자 판정
 
 Java21/기존9서비스·원본 볼륨/비밀값을 유지했다. backend 빌드/실행 OpenSSL/libssl3를 Ubuntu3.0.2-0ubuntu1.31로 올리고 Neo4j5.26 동일 베이스에서 libc6-dev/linux-libc-dev 두 개발 패키지만 제거했다. [판정 계약](SECURITY_ASSESSMENT.md)을 작성한 뒤 scripts/assess-security.py·거절 시험·별도 OpenSCAP Dockerfile·검토된 USN 정책을 추가했다. CI의 보안 단위시험 glob과 README/LOCAL_SETUP/SECURITY/TASKS/TEST_PLAN/패치 문서도 갱신한다. 기존 수동 근거는 당시 이미지의 이력이며 새 이미지의 자동 예외가 아니다.

@@ -2,6 +2,8 @@
 
 ## 12단계 진행 중
 
+`python scripts/verify-runtime-minimal.py`는 Java21/PG17 고정 베이스와 새 실행 이미지의 전체 런타임 파일 hash·native 의존성을 대조한다. backend curl/libcurl 및 PG GPG/SQLite 제거 범위를 검증하고 AI Python SQLite는 그대로 작동해야 한다. 실제 서비스 볼륨/비밀값을 주입하지 않는 nonce 컨테이너만 사용한다. 제거에 따른 실제 환경·인증/채팅·AI·Vector RAG는 순차 회귀하고 원본 SBOM/공급자 판정을 다시 수행한다.
+
 TUT-99 공급자 판정은 [별도 계약](SECURITY_ASSESSMENT.md)을 따른다. `python -m unittest discover -s scripts/tests -p 'test_security_*.py' -v`로 원본 범위8개와 근거 판정18개를 검증한다. 다른 이미지/만료/변경된 hash·no-dsa·불명 OVAL/host 조건·잘못된 파일 무결성·부분 라이브러리 업그레이드·공지 범위 변경은 자동 예외가 될 수 없다. 실제 OpenSCAP은 Ubuntu inventory true와 취약 버전 메타데이터 positive control true를 요구한다. raw와 assessment 중 하나라도 수집 실패 또는 보안 차단이면 완료로 기록하지 않는다.
 
 TUT-99 추가 검증은 [보안 패치 계약](SECURITY_REMEDIATION.md)을 따른다. `python -m unittest discover -s scripts/tests -p test_security_inventory.py -v`의8개 시험으로 검사 대상 누락/중복·보고서 충돌·외부 제외 주입·필터/DB 검증 해제를 거절한다. `verify-redis-image-compat.py`는 nonce 전용 volume에서 기존→최종 패치→기존 Redis의 AOF/RDB·JSON/Search·Streams PEL reclaim/ACK·쓰기와 정리를 확인한다. 이 두 검증을 필수 Linux 기능 CI에 포함한다. 실제 실행 이미지·frontend dev 의존성 전체 SBOM/Grype 검사는 별도 보안 게이트이며, 기능 CI의 성공을 취약점 해소로 기록하지 않는다.

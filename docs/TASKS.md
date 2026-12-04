@@ -1,5 +1,7 @@
 # 단계별 구현 계획 및 현재 상태
 
+2026-12-04 후속 TUT-99: Bookworm glibc/SQLite 공급자 미수정 상태를 재확인하고, backend의 미사용 curl/libcurl 및 PG 실행에 필요 없는 GPG/SQLite 제거를 진행한다. [실행 이미지 최소화 계약](SECURITY_ASSESSMENT.md)과 [실제 보고](PHASE_12_REPORT.md)를 따르며 AI Python SQLite는 유지한다. native 파일 동등성·기능 회귀·새 전체 SBOM/판정·최신 CI를 확인한다. 남은 보안 차단을 이유 없이 예외 처리하지 않는다.
+
 2026-12-04 추가 작업: backend Java21 이미지의 Ubuntu OpenSSL 수정판과 Neo4j5.26의 불필요한 개발 헤더 제거를 적용했다. 공식 Debian Tracker/Canonical OVAL·USN과 이미지 파일 무결성을 연결하는 별도 판정기·거절 시험을 추가한다. [판정 계약](SECURITY_ASSESSMENT.md)과 [12단계 보고](PHASE_12_REPORT.md)에 실제 결과를 기록한다. TUT-99는 진행 중이며 남은 Critical/High·부하/복원 검증을 완료로 표시하지 않는다.
 
 2026-12-04: 사용자의 재개 요청으로 TUT-99 보안 패치·재검사를 진행한다. Tomcat/이미지·TypeScript compiler·정확한 OS 패키지/gosu 빌드 입력과 스캐너 inventory/필터·DB 검증을 보완했다. [패치/판정 기록](SECURITY_REMEDIATION.md)에 실제 검증과 남은 차단을 기록한다. 기능 CI 성공으로 원본 High/Critical 게이트를 대체하지 않으며 PR13은 초안으로 유지한다.
