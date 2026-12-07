@@ -1,9 +1,9 @@
 from uuid import uuid4
 import pytest
 from pydantic import ValidationError
-from app.graph import Snapshot,Lookup,Edge,validate_dag,IDS
+from app.schemas.graph import Snapshot, Lookup, Edge, validate_dag, IDS
 from app.context import prepare,empty,Budget,graph_quotes,estimate
-from app.tutor import GraphQuote
+from app.schemas.tutor import GraphQuote
 
 
 def test_cycle_and_untrusted_concept_rejected():
@@ -36,7 +36,8 @@ def test_graph_context_trims_before_documents_and_question():
 def test_graph_is_quoted_human_context_and_counted_in_model_budget():
     import asyncio
     from langchain_core.messages import AIMessage,HumanMessage
-    from app.tutor import Tutor,ModelSettings
+    from app.services.tutor import Tutor
+    from app.core.config import ModelSettings
     async def scenario():
         captured=[]
         class Model:

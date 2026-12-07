@@ -1,5 +1,9 @@
 # 테스트 및 완료 기준
 
+## AI MVC 역할 분리(TUT-106)
+
+[AI MVC 계약](AI_MVC_REFACTOR.md)에 따라 Python 전체 시험과 test_mvc_routes/boundaries/transactions를 실행한다. 13경로/보호11개·동일 service_auth·JWT scope/bodyHash·기존 크기/Schema·응답 필터링 없음·disabled memory503/인증 우선·정식 Service·Schema 경로 사용을 검증한다. 추가로 startup 중간 실패/종료 오류의 자원 정리, 한 PG connection의 saver-await/두 번째 guard/stage·거절 시 rollback, Neo4j 단일 투영 트랜잭션/오래된 version·충돌·ID 충돌 시 미게시를 검사한다. 새 계층 경계는 AST 선언/쿼리 리터럴 검사이며 모든 동적 실행 경로의 증명이 아니다. Windows의 Linux flock 건너뜀은 Linux CI에서 실행하고, 실제 AI/단기·Context/장기 기억/RAG/Graph/모델 잠금/UI를 순차 회귀한다.
+
 ## MVC 1차 구조 개선(TUT-105)
 
 [MVC 계약](MVC_REFACTOR.md)에 따라 JUnit의 MvcArchitectureTest/MvcJsonContractTest/MvcServiceMappingTest로 Controller 선언의 영속화 의존·이번 응답의 Object/Map/Service 내부 타입 회귀를 거절한다. JSON 중첩 필드/배열/null cursor/큰 long 집계와 공개 필드만 매핑되는지, 학생/현재 인증 실패 시 집계/Graph 조회가 차단되는지 검증한다. 이는 필드·생성자·메서드 선언 의존 검사이며 모든 런타임 의존성/메서드 본문의 자동 증명은 아니다. Java21 strict build와 기존 인증/일반 채팅/AI/Graph/분석·UI 회귀 및 새 head 필수 Linux CI를 확인한다. 실제 결과와 한계는 MVC_REFACTOR의 진행 기록에 남긴다.

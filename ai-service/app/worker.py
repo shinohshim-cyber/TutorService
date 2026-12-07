@@ -12,7 +12,9 @@ import httpx
 import jwt
 from pydantic import Field
 import redis
-from app.tutor import ModelSettings, Tutor, TutorInput
+from app.core.config import ModelSettings
+from app.services.tutor import Tutor
+from app.schemas.tutor import TutorInput
 from app.context import ContextLimit
 
 STREAM, GROUP = 'tutor:ai:jobs', 'ai-v1'

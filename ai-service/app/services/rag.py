@@ -1,28 +1,14 @@
 import asyncio
-import base64
 import json
 import math
 import sys
 import httpx
 from fastapi import HTTPException
-from pydantic import BaseModel,ConfigDict,Field
-from app.tutor import ModelSettings
 from app.model_slot import model_slot
 
 MODEL='bge-m3:latest'
 DIGEST='7907646426070047a77226ac3e684fbbe8410524f7b4a74d02837e43f2146bab'
 PROFILE='bge-m3-79076464-1024-byte500-80-v1'
-
-
-class ParseInput(BaseModel):
-    model_config=ConfigDict(extra='forbid')
-    contentBase64:str=Field(max_length=174764)
-    mediaType:str
-
-
-class EmbedInput(BaseModel):
-    model_config=ConfigDict(extra='forbid')
-    texts:list[str]=Field(min_length=1,max_length=4)
 
 
 class Rag:

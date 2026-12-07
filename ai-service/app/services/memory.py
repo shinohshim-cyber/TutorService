@@ -5,35 +5,22 @@ import json
 import logging
 import time
 from typing import TypedDict
-from uuid import UUID
 
 from fastapi import HTTPException
 from langgraph.checkpoint.redis.aio import AsyncRedisSaver
 from langgraph.graph import StateGraph, START, END
-from pydantic import BaseModel, ConfigDict, Field
 from redis.asyncio import Redis
-from sqlalchemy import text
+from redis.asyncio.retry import Retry
+from redis.backoff import NoBackoff
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import create_async_engine
 
-from app.tutor import Context,MemoryQuote,RagQuote,GraphQuote
+from app.schemas.tutor import Context
+from app.repositories.checkpoint import CheckpointRepository
 from app.checkpoint_schema_v1 import ensure
 from app.context import empty,flatten,prepare,remember,ContextLimit
 
-
-class MemoryRequest(BaseModel):
-    model_config = ConfigDict(extra='forbid')
-    workerId: UUID
-    generation: int = Field(ge=1)
-    attempt: int = Field(ge=1)
-    fence: int = Field(ge=1)
-    question: str | None = Field(default=None, max_length=2000)
-    answer: str | None = Field(default=None, max_length=8000)
-    memories:list[MemoryQuote]=Field(default_factory=list,max_length=3)
-    rag:list[RagQuote]=Field(default_factory=list,max_length=5)
-    graph:list[GraphQuote]=Field(default_factory=list,max_length=5)
-    memoryEpoch:int=Field(default=0,ge=0)
-
+SWEEP_TIMEOUT_SECONDS = 5
 
 def window(rows):
     """Phase4's small model budget, retaining complete most-recent pairs."""
@@ -56,7 +43,11 @@ class ShortMemory:
     def __init__(self, database_url, password):
         self.engine = create_async_engine(database_url, pool_size=4, max_overflow=0, pool_pre_ping=True,
             connect_args={'options':'-c statement_timeout=10000 -c lock_timeout=5000'})
-        self.redis = Redis(host='checkpoint-redis', password=password, socket_timeout=2, socket_connect_timeout=2)
+        self.repository = CheckpointRepository()
+        # These calls run while lifecycle rows are locked. Retry on the next
+        # maintenance tick/job attempt, never with hidden backoff inside a lock.
+        self.redis = Redis(host='checkpoint-redis', password=password, socket_timeout=2, socket_connect_timeout=2,
+                           retry=Retry(NoBackoff(), 0))
         self.saver = AsyncRedisSaver(redis_client=self.redis, ttl={'refresh_on_read': False})
         graph = StateGraph(Dialogue)
         graph.add_node('remember', lambda state: state)
@@ -75,8 +66,7 @@ class ShortMemory:
                 self.ready = True
 
     async def guard(self, connection, job, request):
-        return (await connection.execute(text('SELECT aichat.checkpoint_guard(:j,:w,:g,:a,:f)'),
-            {'j':job,'w':request.workerId,'g':request.generation,'a':request.attempt,'f':request.fence})).scalar_one()
+        return await self.repository.guard(connection, job, request)
 
     async def read_state(self, scope):
         config = scope.get('head')
@@ -133,9 +123,8 @@ class ShortMemory:
                 await self.graph.ainvoke({'context':state}, config=config)
                 final = {**(await self.graph.aget_state(config)).config,'context_meta':meta}
                 await self.guard(connection, job, request)  # lease may have elapsed during Redis I/O
-                await connection.execute(text('SELECT aichat.checkpoint_stage(:j,:w,:g,:a,:f,CAST(:c AS jsonb),:h)'),
-                    {'j':job,'w':request.workerId,'g':request.generation,'a':request.attempt,'f':request.fence,
-                     'c':json.dumps(final),'h':hashlib.sha256(request.answer.encode()).hexdigest()})
+                await self.repository.stage(connection, job, request, json.dumps(final),
+                    hashlib.sha256(request.answer.encode()).hexdigest())
                 return {'checkpointId':final['configurable']['checkpoint_id']}
         except ContextLimit:
             raise HTTPException(413,detail='Context limit') from None
@@ -156,8 +145,9 @@ class ShortMemory:
         return rows
 
     async def sweep_session(self, session):
-        async with self.engine.begin() as connection:
-            scope = (await connection.execute(text('SELECT aichat.checkpoint_scope(:s)'), {'s':session})).scalar_one()
+        # Cancellation exits/rolls back the transaction before the next tick.
+        async with asyncio.timeout(SWEEP_TIMEOUT_SECONDS), self.engine.begin() as connection:
+            scope = await self.repository.scope(connection, session)
             head = scope.get('head')
             keep = set()
             if head:
@@ -174,12 +164,12 @@ class ShortMemory:
                 elif scope.get('expiresAt') is not None:
                     await self.redis.pexpireat(key, int(scope['expiresAt'] * 1000))
             if scope['deleted']:
-                await connection.execute(text('SELECT aichat.checkpoint_swept(:s)'), {'s':session})
+                await self.repository.swept(connection, session)
 
     async def sweep(self):
         await self.setup()
         async with self.engine.connect() as connection:
-            sessions = (await connection.execute(text('SELECT aichat.checkpoint_sessions()'))).scalars().all()
+            sessions = await self.repository.sessions(connection)
         for session in sessions:
             await self.sweep_session(session)
 

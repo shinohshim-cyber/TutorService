@@ -4,6 +4,7 @@ import hashlib
 import importlib.util
 from pathlib import Path
 import threading
+import time
 import uuid
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -47,7 +48,7 @@ def inspect_memory(session, action):
     code="""
 import asyncio,os,uuid
 from sqlalchemy import text
-from app.memory import ShortMemory
+from app.services.memory import ShortMemory
 async def main():
  memory=ShortMemory(os.environ['AI_DB_URL'],os.environ['CHECKPOINT_REDIS_PASSWORD'])
  try:
@@ -73,7 +74,8 @@ def claim(student,session,question='가상 질문'):
 
 def main():
     c=auth.Client();blocked=False
-    try:        env.command('stop','memory-worker')
+    try:
+        env.command('stop','memory-worker')
 
         env.command('stop','ai-worker')
         email=auth.email('memory');auth.signup(c,email);c.login(email);twin=auth.Client();twin.login(email)
@@ -158,7 +160,13 @@ def main():
         # Redis outage never weakens database cancellation/deletion authority.
         os=j.session(c);oj,oe=claim(c,os);memory(oj,oe,'장애 직전 후보')
         env.command('stop','checkpoint-redis');blocked=True
+        before=env.sql("SELECT count(*) FROM aichat.ai_jobs WHERE session_id='"+os+"'")
+        outage_start=time.monotonic()
         j.enqueue(c,os,expected=503)
+        outage_seconds=time.monotonic()-outage_start
+        assert outage_seconds<10, 'Redis outage must fail before the 15-second API client deadline'
+        assert env.sql("SELECT count(*) FROM aichat.ai_jobs WHERE session_id='"+os+"'")==before
+        print(f'PASS MEM-OUTAGE: enqueue rejected in {outage_seconds:.3f}s without registering an unpinned job',flush=True)
         c.call('DELETE','/ai/sessions/'+os,expected=202)
         env.command('up','-d','--wait','--wait-timeout','120','checkpoint-redis');blocked=False
         memory(oj,oe,'복구 후 오래된 쓰기',409);j.wait(lambda:not keys(os))

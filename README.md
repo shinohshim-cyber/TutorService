@@ -1,5 +1,7 @@
 # AI 기반 개인 맞춤형 학습도우미 — TutorService
 
+다음 우선 작업은 **Python AI MVC 역할 분리(TUT-106)**다. 내부 FastAPI Router·Schema·Agent/기억/RAG Service·Repository를 분리하며 [설계/검증 계약](docs/AI_MVC_REFACTOR.md)을 따른다. Spring/React MVC 1차(TUT-105)는 PR14에서 검토 중이다.
+
 현재 우선 작업은 사용자 요청에 따른 **MVC 1차 구조 개선(TUT-105)**이다. React를 View로 유지하며 Controller·Service·Repository·응답 DTO의 역할을 정리한다. [MVC 설계/검증 범위](docs/MVC_REFACTOR.md)를 따른다. 아래12단계 보안/부하·복원 검증의 미완료 상태는 그대로 추적한다.
 
 현재 작업: **12단계 통합 테스트·보안 검증**(2026-12-04, TUT-99 보안 패치/재검사). 11단계는 [PR #12](https://github.com/shinohshim-cyber/TutorService/pull/12), develop45aec11로 병합했다. 사용자 확인에 따라 **개발·검증 전용, 가상 데이터만 사용**한다. [최종 검증 계획](docs/FINAL_VERIFICATION_PLAN.md)과 [개인정보 정책](docs/PRIVACY_POLICY.md)을 따른다. Java21·기존9서비스·Flyway V1~11을 유지한다. 패치 입력·검사 범위와 남은 차단은 [보안 패치 기록](docs/SECURITY_REMEDIATION.md)을 따른다. 12단계는 진행 중이며 미실행/실패한 검증을 완료로 보지 않는다.
