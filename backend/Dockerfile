@@ -23,6 +23,7 @@ RUN planned="$(LC_ALL=C apt-get -s purge curl libcurl4 | awk '/^Purg / {print $2
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=build --chown=10001:10001 /app/build/libs/tutor-service-0.1.0.jar app.jar
+COPY --chown=10001:10001 java-security.properties /app/java-security.properties
 USER 10001:10001
 EXPOSE 8080
-ENTRYPOINT ["java", "-XX:MaxRAMPercentage=70.0", "-jar", "/app/app.jar"]
+ENTRYPOINT ["java", "-Djava.security.properties=/app/java-security.properties", "-XX:MaxRAMPercentage=70.0", "-jar", "/app/app.jar"]

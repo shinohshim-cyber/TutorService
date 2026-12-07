@@ -60,6 +60,12 @@ ShortMemory의 Redis 자동 재시도를0회로 명시하고 세션 sweep 전체
 
 Python124 PASS/Windows flock1 SKIP, Java21 JUnit25 PASS. 새 timeout 시험2개는 SCAN/삭제 정지 시 취소→rollback, 미완료 ledger 미갱신 및 다음 시도의 정상 commit을 검증한다. 실제 verify-memory 전체 PASS(104.547초): Redis 장애 enqueue0.797초/503·작업 미등록, 복구 후 새 작업/기억 삭제·학생 격리/탈퇴/권한, 재시작·TTL·취소·stale saver·경합을 통과했다. 소유 fixture와 중지한 worker는 검증 스크립트의 finally에서 정리·복구했다. 나머지 회귀/최신 CI는 진행 중이며 로컬 ignored outputs/ai-mvc-regression-20261207-r1에 원본 로그를 보관한다.
 
+## 2026-12-07 AI 주소 변경 조건 보강
+
+83304a5에서 로컬11개 실제 통합 검증(960.391초), UI4개와 필수 Linux CI47723117670이 통과했다. 그러나 후속 강제 IP 변경 시험은 ready 이후 memory/load503으로 실패했다. 최초 재시작503을 단순히 미재현으로 남기지 않고 신선한 JVM DNS 캐시와 AI 주소 변경 조건을 고정해 확인했다. 성공한 기존 CI가 해당 조건을 검증했다는 의미는 아니다.
+
+backend/java-security.properties를 JDK 기본 보안 설정에 병합해 HTTP 클라이언트의 양성 DNS 캐시1초/음성0초를 적용한다. Redis 전용 Netty DNS 정책과 함께 두 경로를 구분한다. verify-memory의 최초 재시작은 소유 label·nonce의 volume 없는 임시 컨테이너로 이전 IP를 예약해 다른 주소를 강제하고 기억 복원을 확인한다. 준비 상태 또는 클라이언트 timeout을 늘리거나 실패 요청을 재전송해 숨기지 않는다. finally에서 예약 컨테이너와 소유 fixture를 정리하고 서비스·worker를 복구한다. 보강 후 실제 시험과 새 head CI 결과는 TUT-106/PR15에 기록한다.
+
 ## 브랜치·범위
 
 [TUT-106](https://gad03302.atlassian.net/browse/TUT-106), feature/TUT-106-ai-mvc-structure, 선행 초안 PR14의283ca5a 기준이다. develop 대상 새 초안에는 선행 PR13/14의 미병합 변경도 포함되므로 AI MVC 고유 diff는283ca5a 이후라고 명시한다. 선행 PR/브랜치를 수정하거나 병합하지 않는다. 완료는 필수 검증과 develop 병합 이후다. 기존 보안 잔여는 이전 이미지의 검사 기록이며 이번 새 AI 이미지에 자동 승계하지 않는다.
