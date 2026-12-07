@@ -24,7 +24,6 @@ public class AiService {
     public Session get(AuthPrincipal a,UUID id) { student(a,false);return view(repo.session(a.userId(),id,false)); }
     public PageResult<Session> list(AuthPrincipal a,String cursor,int limit) { student(a,false);PageResult.limit(limit);return PageResult.of(repo.sessions(a.userId(),PageResult.cursor(cursor),limit),limit,AiSession::id,AiService::view); }
     public Session close(AuthPrincipal a,UUID id) { return tx.execute(t->{student(a,true);memories.control(a.userId());repo.session(a.userId(),id,true);repo.close(id);memories.scheduleClosed(id);return view(repo.session(a.userId(),id,false));}); }
-    public record History(List<Message> items,String nextCursor,boolean hasMore) {}
     public History messages(AuthPrincipal a,UUID id,String cursor,int limit) {
         get(a,id);PageResult.limit(limit);long after=0;
         if(cursor!=null) try { if(cursor.length()>128) throw ApiException.invalid(); var parts=new String(Base64.getUrlDecoder().decode(cursor),StandardCharsets.UTF_8).split(":");if(parts.length!=2||!id.toString().equals(parts[0])) throw ApiException.invalid();after=Long.parseLong(parts[1]);if(after<0) throw ApiException.invalid(); } catch(IllegalArgumentException e) { throw ApiException.invalid(); }

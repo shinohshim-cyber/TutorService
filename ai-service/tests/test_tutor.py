@@ -11,7 +11,8 @@ from fastapi import HTTPException
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from app import main
-from app.tutor import Tutor, TutorInput
+from app.services.tutor import Tutor
+from app.schemas.tutor import TutorInput
 CHECK_MODEL = Tutor.check_model
 
 

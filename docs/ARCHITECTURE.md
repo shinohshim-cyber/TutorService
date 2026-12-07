@@ -1,5 +1,9 @@
 # 시스템 아키텍처
 
+Python AI의 [MVC 역할 분리](AI_MVC_REFACTOR.md)는 main을 조립 지점으로 줄이고 Router→Service→Repository·Schema 경계를 명시한다. 외부 API/화면은 기존 Spring/React를 유지한다. 기억의 단일 PG connection/행 잠금과 Neo4j 투영 트랜잭션은 이동 전과 같은 경계를 유지한다.
+
+사용자 요청에 따른 [MVC 1차 개선](MVC_REFACTOR.md)은 React View·Spring MVC Controller와 Model(Service/Entity/Repository)을 유지하면서 응답 DTO/의존성을 정리한다. 전송 계약은 dto 패키지에 정의하고 Controller가 Service 내부 응답 타입/DB 행을 외부 계약으로 노출하지 않게 한다. 상세 범위와 기존 API·보안/일관성 불변조건은 위 계약을 따른다.
+
 11단계 learning overview는 Spring의 읽기 집계 Repository/Service/Controller로 분리한다. 기존 PG 원본/graph provenance 검사를 재사용하며 Neo4j/모델 호출·새 DDL/파생 기억은 없다. React 메뉴는 ChatPanel의 WS/AI 이벤트 연결을 유지하고 숨겨진 일반 대화의 읽음·스크롤을 차단한다. 학습 분석은 별도 학생 컴포넌트로 관리하고 요청 세대/오류 시 데이터 비움으로 늦은 응답을 차단한다.
 
 10단계는 Spring graphScheduler→내부 FastAPI 고정 Neo4j adapter를 추가한다. PostgreSQL의 trigger/outbox·scope version/token·원본 ACL이 권위이며 Neo4j는 다시 만들 수 있는 metadata 투영이다. 검색 HTTP 중 PG 잠금을 유지하지 않고 결과 소비 시 현재 원본을 재검증한다. 외부 진입점/서비스 수는 유지하며 그래프 장애는 Vector 검색으로 복구한다. 상세 [GraphRAG 계약](GRAPH_RAG_IMPLEMENTATION.md).

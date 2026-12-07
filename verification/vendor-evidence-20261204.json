@@ -1,0 +1,49 @@
+{
+  "checked_on": "2026-12-04",
+  "purpose": "Limited manual evidence; never loaded as scanner ignores or VEX",
+  "gate_exception_applied": false,
+  "scope": "Two exact findings in the current backend image; all other findings remain unresolved",
+  "compose_image_id": "sha256:b3dabf1f7400df1fce7e0cfe71b5eb2662d6d00bc8e3407dc3b7c65aaab3ab82",
+  "evidence": [
+    {
+      "id": "CVE-2026-133325",
+      "artifact": "pkg:maven/org.apache.tomcat.embed/tomcat-embed-core@11.0.29",
+      "assessment": "Vulnerable Tribes code absent in this exact runtime JAR",
+      "runtime_jar_sha256": "0698eaf086fc56a703f8807c5f2d787a35df3ca4bb2db3c8317a11090df9aeea",
+      "artifact_sha256": "45302cad046c8b8c51ba80b34f2a01d1c75a66792587c3ac5e8fda9ff8abf837",
+      "inspected_nested_jars": 117,
+      "tribes_or_ha_classes_found": 0,
+      "vulnerable_source": "java/org/apache/catalina/tribes/transport/nio/TlsChannel.java",
+      "sources": [
+        "https://tomcat.apache.org/security-11.html",
+        "https://github.com/apache/tomcat/commit/2e6c85ba0937f3dc9877dadd433167fcd45f8dbc"
+      ],
+      "review_before": "2026-12-11",
+      "invalidate_on": "Any runtime image, JAR, classpath, agent or configuration change"
+    },
+    {
+      "id": "CVE-2022-2068",
+      "artifact": "openssl binary 3.0.2 at /usr/bin/openssl",
+      "assessment": "Ubuntu package includes the vendor fix despite the upstream binary version",
+      "distribution": "Ubuntu 22.04 jammy",
+      "installed_packages": {
+        "openssl": "3.0.2-0ubuntu1.30",
+        "libssl3:amd64": "3.0.2-0ubuntu1.30"
+      },
+      "oval_test": "oval:com.ubuntu.jammy:tst:202220680000000",
+      "oval_state": "oval:com.ubuntu.jammy:ste:202220680000000",
+      "affected_condition": "debian_evr_string less than 3.0.2-0ubuntu1.5",
+      "comparison": "Actual image dpkg --compare-versions installed ge fixed returned 0",
+      "file_owner": "openssl: /usr/bin/openssl",
+      "binary_sha256": "237c1db70a7d0cf34130a467d82823ab0e6d9d77ad5cf24358af6b7d7adef2de",
+      "integrity": "Executable MD5 matches installed dpkg manifest; libcrypto.so.3 and libssl.so.3 MD5 verification passed; not a whole-package verification",
+      "feed_url": "https://security-metadata.canonical.com/oval/com.ubuntu.jammy.cve.oval.xml.bz2",
+      "feed_sha256": "8e609cf2719dcb1a15d8bad8cb1d9058109b79de90db459f03ecfa01d2e21aa0",
+      "feed_last_modified": "2026-12-02T12:59:16Z",
+      "feed_max_age_hours": 72,
+      "review_before": "2026-12-05T12:59:16Z",
+      "invalidate_on": "Any package, binary, image or feed change; does not cover other OpenSSL CVEs",
+      "sources": ["https://ubuntu.com/security/oval"]
+    }
+  ]
+}

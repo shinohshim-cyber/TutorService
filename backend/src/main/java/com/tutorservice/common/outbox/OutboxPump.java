@@ -15,14 +15,15 @@ public class OutboxPump {
     private final OutboxRepository repo;private final StringRedisTemplate redis;private final ChatRepository messages;private final ChatService chat;private final SimpMessagingTemplate socket;
     private boolean groupReady;
     public OutboxPump(OutboxRepository repo,StringRedisTemplate redis,ChatRepository messages,ChatService chat,SimpMessagingTemplate socket) { this.repo=repo;this.redis=redis;this.messages=messages;this.chat=chat;this.socket=socket; }
-    @Scheduled(fixedDelay=500,initialDelay=1000) public void publish() {
-        for(int i=0;i<20;i++) {
-            OutboxRepository.Event e=null;
-            try { e=repo.claim();if(e==null) return;var id=redis.opsForStream().add(STREAM,Map.of("eventId",e.id().toString()));if(id==null) throw new IllegalStateException("Stream unavailable");repo.sent(e); }
-            catch(Exception ignored) { if(e!=null) try { repo.retry(e); } catch(Exception suppressed) {} return; }
-        }
+    @Scheduled(fixedDelay=50,initialDelay=1000) public void publish() {
+        List<OutboxRepository.Event> batch;
+        try {batch=repo.claim(50);} catch(Exception ignored) {return;}
+        if(batch.isEmpty()) return;var published=new HashSet<UUID>();
+        try {for(var e:batch) {var id=redis.opsForStream().add(STREAM,Map.of("eventId",e.id().toString()));if(id==null) break;published.add(e.id());}}
+        catch(Exception ignored) { /* Partial XADD is settled below; uncertain writes may be delivered again. */ }
+        try {repo.finish(batch,published);} catch(Exception ignored) { /* The durable claim lease recovers failed settlement. */ }
     }
-    @Scheduled(fixedDelay=300,initialDelay=1500) public void consume() {
+    @Scheduled(fixedDelay=50,initialDelay=1500) public void consume() {
         try {
             if(!groupReady) {
                 try {
@@ -31,16 +32,19 @@ public class OutboxPump {
                 } catch(Exception e) { boolean exists=false;for(Throwable cause=e;cause!=null;cause=cause.getCause()) if(String.valueOf(cause.getMessage()).contains("BUSYGROUP")) exists=true;if(!exists) throw e; }
                 groupReady=true;
             }
-            var pending=redis.opsForStream().read(Consumer.from(GROUP,CONSUMER),StreamReadOptions.empty().count(20),StreamOffset.create(STREAM,ReadOffset.from("0")));
-            if(pending!=null) for(var r:pending) handle(r);
-            var next=redis.opsForStream().read(Consumer.from(GROUP,CONSUMER),StreamReadOptions.empty().count(20),StreamOffset.create(STREAM,ReadOffset.lastConsumed()));
-            if(next!=null) for(var r:next) handle(r);
+            var pending=redis.opsForStream().read(Consumer.from(GROUP,CONSUMER),StreamReadOptions.empty().count(50),StreamOffset.create(STREAM,ReadOffset.from("0")));
+            if(pending!=null) handle(pending);
+            var next=redis.opsForStream().read(Consumer.from(GROUP,CONSUMER),StreamReadOptions.empty().count(50),StreamOffset.create(STREAM,ReadOffset.lastConsumed()));
+            if(next!=null) handle(next);
         } catch(Exception ignored) { groupReady=false; }
     }
-    private void handle(MapRecord<String,Object,Object> record) {
-        Object value=record.getValue().get("eventId");if(value!=null) repo.consume(UUID.fromString(value.toString()),this::deliver);
-        redis.opsForStream().acknowledge(STREAM,GROUP,record.getId());
-        redis.opsForStream().delete(STREAM,record.getId());
+    private void handle(List<MapRecord<String,Object,Object>> records) {
+        if(records.isEmpty()) return;
+        var ids=records.stream().map(r->r.getValue().get("eventId")).filter(Objects::nonNull).map(v->UUID.fromString(v.toString())).toList();
+        repo.consume(ids,this::deliver);
+        var streamIds=records.stream().map(MapRecord::getId).toArray(RecordId[]::new);
+        redis.opsForStream().acknowledge(STREAM,GROUP,streamIds);
+        redis.opsForStream().delete(STREAM,streamIds);
     }
     private void deliver(OutboxRepository.Event e) {
         var room=messages.room(e.roomId(),false);Object payload;

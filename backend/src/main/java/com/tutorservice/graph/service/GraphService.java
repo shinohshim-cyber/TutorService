@@ -1,5 +1,6 @@
 package com.tutorservice.graph.service;
 import com.tutorservice.graph.repository.GraphRepository;
+import com.tutorservice.graph.dto.GraphDtos.*;
 import com.tutorservice.aichat.repository.AiRepository;
 import com.tutorservice.aichat.service.AiGateway;
 import com.tutorservice.common.web.ApiException;
@@ -22,8 +23,26 @@ public class GraphService {
  private static boolean active(Map<String,Object> u){return u!=null&&u.get("status").equals("ACTIVE")&&u.get("role").equals("STUDENT");}
  private static long number(Object n){return ((Number)n).longValue();}
  private static String key(String kind,UUID id){return kind+":"+id;}
- public Object catalog(AuthPrincipal a){return tx.execute(t->{actor(a);return Map.of("version",GraphPolicy.CATALOG,"concepts",r.concepts(),"prerequisites",r.edges(),"source","자체 작성 초기 학습 개념 카탈로그");});}
- public Object observations(AuthPrincipal a){return tx.execute(t->{actor(a);var concepts=r.concepts();var labels=new HashMap<String,String>();concepts.forEach(c->labels.put(c.get("id").toString(),c.get("label").toString()));return Map.of("items",r.observations(a.userId()).stream().map(o->Map.of("id",o.get("id"),"memoryId",o.get("memory_id"),"conceptId",o.get("concept_id"),"label",labels.get(o.get("concept_id").toString()),"kind","SELF_REPORTED_DIFFICULTY","confidence",o.get("confidence"),"expiresAt",((Timestamp)o.get("expires_at")).toInstant().toString(),"sourceRevision",o.get("source_revision"))).toList());});}
+ public Catalog catalog(AuthPrincipal a){
+  return tx.execute(t->{
+   actor(a);
+   var concepts=r.concepts().stream().map(c->new Concept((String)c.get("id"),(String)c.get("label"),
+       ((List<?>)c.get("aliases")).stream().map(String.class::cast).toList())).toList();
+   var edges=r.edges().stream().map(e->new Prerequisite((String)e.get("before"),(String)e.get("after"))).toList();
+   return new Catalog(GraphPolicy.CATALOG,concepts,edges,"자체 작성 초기 학습 개념 카탈로그");
+  });
+ }
+ public Observations observations(AuthPrincipal a){
+  return tx.execute(t->{
+   actor(a);var concepts=r.concepts();var labels=new HashMap<String,String>();
+   concepts.forEach(c->labels.put(c.get("id").toString(),c.get("label").toString()));
+   var items=r.observations(a.userId()).stream().map(o->new Observation((UUID)o.get("id"),(UUID)o.get("memory_id"),
+       o.get("concept_id").toString(),labels.get(o.get("concept_id").toString()),"SELF_REPORTED_DIFFICULTY",
+       ((Number)o.get("confidence")).doubleValue(),((Timestamp)o.get("expires_at")).toInstant().toString(),
+       ((Number)o.get("source_revision")).longValue())).toList();
+   return new Observations(items);
+  });
+ }
  public record Lookup(Map<String,Object> catalog,Map<String,Object> student,List<Map<String,Object>> documents,List<Map<String,Object>> observations,Map<String,Object> remote,String reason,List<String> seeds){}
  private static Lookup unavailable(String reason){return new Lookup(null,null,List.of(),List.of(),Map.of(),reason,List.of());}
  public Lookup lookup(UUID user,String question){

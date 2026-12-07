@@ -1,5 +1,17 @@
 # 단계별 구현 계획 및 현재 상태
 
+2026-12-04 사용자 승인으로 [TUT-106 AI MVC 역할 분리](AI_MVC_REFACTOR.md)를 진행한다. FastAPI Router/Schema/Service/Repository와 설정·수명주기를 정리하고 기존 import·API/JWT·기억/Graph 일관성·실제 회귀/최신 CI를 검증한다. 선행 PR14 미병합 상태를 명시하며 보안/부하/복원은 미완료로 유지한다.
+
+2026-12-04 사용자 요청으로 [TUT-105 MVC 1차 개선](MVC_REFACTOR.md)을 우선한다. 채팅/AI 이력/접속 상태 응답 DTO와 학습 분석/공개 Graph 응답의 명시적 타입·계층 의존성을 정리한다. 전체 프로젝트를 전환하지 않고 API 계약·기능 회귀/최신 CI로 검증한다. 보안 잔여481건과 AI 부하·백업/삭제 복원은 미완료로 유지한다.
+
+2026-12-04 후속 TUT-99: Bookworm glibc/SQLite 공급자 미수정 상태를 재확인하고, backend의 미사용 curl/libcurl 및 PG 실행에 필요 없는 GPG/SQLite 제거를 진행한다. [실행 이미지 최소화 계약](SECURITY_ASSESSMENT.md)과 [실제 보고](PHASE_12_REPORT.md)를 따르며 AI Python SQLite는 유지한다. native 파일 동등성·기능 회귀·새 전체 SBOM/판정·최신 CI를 확인한다. 남은 보안 차단을 이유 없이 예외 처리하지 않는다.
+
+2026-12-04 추가 작업: backend Java21 이미지의 Ubuntu OpenSSL 수정판과 Neo4j5.26의 불필요한 개발 헤더 제거를 적용했다. 공식 Debian Tracker/Canonical OVAL·USN과 이미지 파일 무결성을 연결하는 별도 판정기·거절 시험을 추가한다. [판정 계약](SECURITY_ASSESSMENT.md)과 [12단계 보고](PHASE_12_REPORT.md)에 실제 결과를 기록한다. TUT-99는 진행 중이며 남은 Critical/High·부하/복원 검증을 완료로 표시하지 않는다.
+
+2026-12-04: 사용자의 재개 요청으로 TUT-99 보안 패치·재검사를 진행한다. Tomcat/이미지·TypeScript compiler·정확한 OS 패키지/gosu 빌드 입력과 스캐너 inventory/필터·DB 검증을 보완했다. [패치/판정 기록](SECURITY_REMEDIATION.md)에 실제 검증과 남은 차단을 기록한다. 기능 CI 성공으로 원본 High/Critical 게이트를 대체하지 않으며 PR13은 초안으로 유지한다.
+
+2026-12-03: 11단계 PR12/develop45aec11·TUT-14/TUT-92~96 완료 후 사용자가12단계 WBS12.01~12.08(TUT-97~104)을 승인했다. `feature/TUT-97-system-verification`에서 [검증 계약](FINAL_VERIFICATION_PLAN.md)을 따른다. 운영 범위는 사용자 확인된 개발·검증 전용/가상 데이터이며 [정책](PRIVACY_POLICY.md)과 [진행 기록](PHASE_12_REPORT.md)을 유지한다. 회귀·부하·취약점·삭제/백업 복원·최종 문서·CI/병합이 모두 충족되기 전 TUT-104를 완료하지 않는다.
+
 2026-12-03: 사용자가11단계 통합 UI/학습 분석 WBS11.01~11.05(TUT-92~96)을 승인했다. TUT-14/`feature/TUT-92-integrated-workspace`에서 [통합 UI 계약](INTEGRATED_UI_IMPLEMENTATION.md)에 따라 역할/메뉴·상태/재시도/오프라인·개인 분석/근거·접근성/반응형과 실제 E2E를 구현·검증한다. 필수 CI/develop 병합 확인 전에는 완료 처리하지 않으며12단계 운영 통합/보안 검증은 후속 사용자 확인 후 진행한다.
 
 2026-12-03: 사용자가10단계 GraphRAG WBS10.01~10.06(TUT-86~91)을 승인했다. `feature/TUT-86-graph-rag`에서 TUT-13 범위를 구현·검증한다. [구현 계약](GRAPH_RAG_IMPLEMENTATION.md)에 따라 스키마/개념·관찰·혼합 검색·삭제와 장애 검증을 수행하며 필수 CI·develop 병합 전에는 완료로 기록하지 않는다. 다음11단계는 별도 사용자 확인 후 진행한다.

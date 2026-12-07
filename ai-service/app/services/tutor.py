@@ -1,119 +1,16 @@
 import asyncio
-import hashlib
-import hmac
 import time
 import re
-from typing import TypedDict, Literal
-from uuid import UUID
-
+from typing import TypedDict
 import httpx
-import jwt
-from fastapi import HTTPException, Request
+from fastapi import HTTPException
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from langchain_ollama import ChatOllama
 from langgraph.graph import START, END, StateGraph
-from pydantic import BaseModel, ConfigDict, Field, field_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
-from app.context import Budget,ContextLimit,SYSTEM,estimate,memory_quotes,rag_quotes,graph_quotes
+from app.schemas.tutor import Context, MemoryQuote, RagQuote, GraphQuote, TutorInput
+from app.context import Budget, ContextLimit, SYSTEM, estimate, memory_quotes, rag_quotes, graph_quotes
 from app.ollama_transport import NoTruncationTransport
 from app.model_slot import model_slot
-
-
-class ModelSettings(BaseSettings):
-    model_config = SettingsConfigDict(hide_input_in_errors=True)
-    ollama_url: str = 'http://host.docker.internal:11434'
-    ollama_model: str = 'gemma4:e2b'
-    ollama_model_digest: str = 'b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2'
-    ai_model_timeout_seconds: float = Field(default=90, gt=0, le=90)
-    ollama_serial_path:str=''
-
-
-class Context(BaseModel):
-    model_config = ConfigDict(extra='forbid')
-    role: Literal['USER', 'ASSISTANT']
-    content: str = Field(min_length=1, max_length=8000)
-
-
-class MemoryQuote(BaseModel):
-    model_config=ConfigDict(extra='forbid')
-    id:UUID
-    type:Literal['GOAL','PREFERENCE','WEAKNESS','PROGRESS']
-    value:str=Field(min_length=1,max_length=360)
-    revision:int=Field(ge=1)
-
-
-class RagQuote(BaseModel):
-    model_config=ConfigDict(extra='forbid')
-    id:UUID
-    documentId:UUID
-    revision:int=Field(ge=1)
-    ordinal:int=Field(ge=1)
-    page:int=Field(ge=1,le=20)
-    title:str=Field(max_length=100)
-    body:str=Field(min_length=1,max_length=500)
-
-
-class GraphQuote(BaseModel):
-    model_config=ConfigDict(extra='forbid')
-    id:Literal['fraction','numerator','denominator','common-denominator','fraction-addition','simplification','multiplication','division','equation','function','probability','graph']
-    label:str=Field(min_length=1,max_length=30)
-    depth:int=Field(ge=0,le=2)
-    selfReportedDifficulty:bool
-    confidence:float=Field(ge=0,le=1,allow_inf_nan=False)
-
-
-class TutorInput(BaseModel):
-    model_config = ConfigDict(extra='forbid')
-    sessionId: UUID
-    threadId: UUID
-    turnId: UUID
-    fence: int = Field(ge=1)
-    history: list[Context] = Field(max_length=10)
-    summary: str = Field(default='',max_length=2048)
-    memories:list[MemoryQuote]=Field(default_factory=list,max_length=3)
-    rag:list[RagQuote]=Field(default_factory=list,max_length=5)
-    graph:list[GraphQuote]=Field(default_factory=list,max_length=5)
-    question: str = Field(min_length=1, max_length=2000)
-
-    @field_validator('question')
-    @classmethod
-    def bounded_question(cls, value):
-        if not value.strip() or len(value.encode()) > 2000:
-            raise ValueError('Invalid question')
-        return value
-
-    @field_validator('history')
-    @classmethod
-    def paired_history(cls, rows):
-        if len(rows) % 2 or sum(len(r.content.encode()) for r in rows) > 14000:
-            raise ValueError('Invalid history')
-        if any(r.role != ('USER' if i % 2 == 0 else 'ASSISTANT') for i, r in enumerate(rows)):
-            raise ValueError('Invalid history')
-        return rows
-
-
-async def service_auth(request: Request):
-    value = request.headers.get('authorization', '')
-    raw = await request.body()
-    limit=180000 if request.url.path in ('/internal/v1/ai/rag/parse','/internal/v1/ai/graph/project') else 16384
-    if len(raw) > limit:
-        raise HTTPException(413, detail='Request too large')
-    try:
-        if not value.startswith('Bearer ') or len(value) > 4096:
-            raise ValueError()
-        claims = jwt.decode(value[7:], bytes.fromhex(request.app.state.settings.ai_service_jwt_key), algorithms=['HS256'],
-                            issuer='tutor-spring', audience='tutor-ai',
-                            options={'require': ['exp', 'iat', 'nbf', 'jti', 'sub', 'scope', 'bodyHash']})
-        UUID(claims['jti'])
-        expected_scope = 'tutor:graph' if request.url.path.startswith('/internal/v1/ai/graph/') else 'tutor:rag' if request.url.path.startswith('/internal/v1/ai/rag/') else 'tutor:memory' if request.url.path.startswith('/internal/v1/ai/memory/') else 'tutor:generate'
-        if claims['sub'] != 'tutor-backend' or claims['scope'] != expected_scope:
-            raise ValueError()
-        if not 0 < claims['exp'] - claims['iat'] <= 30 or claims['nbf'] != claims['iat']:
-            raise ValueError()
-        if not hmac.compare_digest(claims['bodyHash'], hashlib.sha256(raw).hexdigest()):
-            raise ValueError()
-    except (jwt.PyJWTError, ValueError, TypeError, KeyError):
-        raise HTTPException(401, detail='Unauthorized') from None
 
 
 class State(TypedDict):

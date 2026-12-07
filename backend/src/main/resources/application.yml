@@ -16,7 +16,7 @@ spring:
     username: ${APP_DB_USER}
     password: ${APP_DB_PASSWORD}
     hikari:
-      maximum-pool-size: 5
+      maximum-pool-size: 10
   jpa:
     open-in-view: false
     hibernate:
