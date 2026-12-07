@@ -1,0 +1,128 @@
+{
+  "checked_on": "2026-12-07 Asia/Seoul",
+  "raw_reference": "verification/security-scan-20261207-r2.json",
+  "raw_reference_sha256": "9046647b41d75036999c28fba5a33bd3b8b166a0862084c1b35853217560ddd0",
+  "raw_security_pass": false,
+  "before_counts": {
+    "High": 534,
+    "Critical": 26
+  },
+  "after_counts": {
+    "High": 498,
+    "Critical": 26
+  },
+  "critical_ids_to_targets": {
+    "CVE-2024-37371": [
+      "tutorservice-ai-service",
+      "tutorservice-ai-worker",
+      "tutorservice-memory-worker",
+      "tutorservice-postgres"
+    ],
+    "CVE-2026-5450": [
+      "tutorservice-ai-service",
+      "tutorservice-ai-worker",
+      "tutorservice-memory-worker",
+      "tutorservice-postgres"
+    ],
+    "CVE-2025-7458": [
+      "tutorservice-ai-service",
+      "tutorservice-ai-worker",
+      "tutorservice-memory-worker"
+    ],
+    "CVE-2026-6653": [
+      "tutorservice-postgres"
+    ],
+    "CVE-2025-15467": [
+      "tutorservice-backend"
+    ],
+    "CVE-2024-5535": [
+      "tutorservice-backend"
+    ],
+    "CVE-2024-4741": [
+      "tutorservice-backend"
+    ],
+    "CVE-2025-9230": [
+      "tutorservice-backend"
+    ],
+    "CVE-2026-34182": [
+      "tutorservice-backend"
+    ],
+    "CVE-2026-133325": [
+      "tutorservice-backend"
+    ],
+    "CVE-2026-31789": [
+      "tutorservice-backend"
+    ],
+    "CVE-2026-75803": [
+      "tutorservice-backend"
+    ]
+  },
+  "current_vendor_assessment_complete": false,
+  "current_assessed_security_pass": false,
+  "vendor_assessment_attempt": {
+    "raw_reference": "verification/security-scan-20261207-r1.json",
+    "result": "rejected: Missing, future or expired vendor evidence",
+    "ubuntu_last_modified": "2026-12-03T18:30:16+00:00",
+    "ubuntu_generated_timestamp": "2026-12-03T18:17:48",
+    "prior_assessment_reused": false
+  },
+  "feed_review": {
+    "notice": {
+      "url": "https://ubuntu.com/security/notices/USN-9466-1.json",
+      "sha256": "02c9be01d13a9f30a6a1762b54b0ce355d275a8717aeb4b262253834ab28ea92",
+      "last_modified": null,
+      "fetched_at": "2026-12-07T01:32:29.178362+00:00"
+    },
+    "ubuntu": {
+      "url": "https://security-metadata.canonical.com/oval/com.ubuntu.jammy.cve.oval.xml.bz2",
+      "sha256": "ae672a75344f7232fdcb2ce0d665c78f89288d97558183e717ba82fdf0a19ddb",
+      "last_modified": "Thu, 03 Dec 2026 18:30:16 GMT",
+      "fetched_at": "2026-12-07T01:32:54.071973+00:00"
+    },
+    "debian": {
+      "url": "https://security-tracker.debian.org/tracker/data/json",
+      "sha256": "f12c3565d774abe1fa6ce08311c49a53717af7e27a35fe521eebba2f36cd3b91",
+      "last_modified": "Mon, 07 Dec 2026 00:46:20 GMT",
+      "fetched_at": "2026-12-07T01:32:55.923387+00:00"
+    }
+  },
+  "recovery_tests": [
+    {
+      "script": "verify-runtime-minimal.py",
+      "exit_code": 0,
+      "seconds": 35.25
+    },
+    {
+      "script": "verify-environment.py",
+      "exit_code": 0,
+      "seconds": 30.047
+    },
+    {
+      "script": "verify-memory.py",
+      "exit_code": 0,
+      "seconds": 131.859
+    }
+  ],
+  "neo4j_patch_tests": [
+    {
+      "script": "verify-environment.py",
+      "exit_code": 0,
+      "seconds": 31.047
+    },
+    {
+      "script": "verify-graph.py",
+      "exit_code": 0,
+      "seconds": 209.297
+    },
+    {
+      "script": "verify-ui.py",
+      "exit_code": 0,
+      "seconds": 167.938
+    }
+  ],
+  "security_unit_tests": 28,
+  "candidate_reference": "verification/ai-base-candidate/result-20261207.json",
+  "product_ai_migrated": false,
+  "phase12_complete": false,
+  "development_only_synthetic_data": true
+}

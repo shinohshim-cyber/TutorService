@@ -1,5 +1,9 @@
 # 테스트 및 완료 기준
 
+## TUT-99 보안 차단 후속 검증
+
+[후속 계약](SECURITY_FOLLOWUP_20261207.md)에 따라 scanner 실패 exit code/오류 파일·프로젝트 scratch/cwd, 삭제되거나 다른 이미지 ID의 fail-closed 거절을 검사한다. 보안 검사/공급자 거절 단위시험은28개다. 공식 OpenSSL 세 패키지의 정확한 수정 버전·같은 OS/Neo4j5.26·기존 볼륨 보존과 환경/GraphRAG 장애 복구/UI4여정을 검증한다. 격리 Python3.12 후보의 해시 고정 의존성·Linux125시험은 network none/read-only/tmpfs/자원 제한으로 별도 실행한다. dev 포함 후보와 제품 이미지를 같은 범위처럼 비교하지 않는다. 최신 전체 raw의 범위/이미지·입력 hash/DB72시간을 다시 검사하며, 기능 CI 성공과 취약점 게이트·공급자 근거 만료는 구분한다.
+
 ## AI MVC 역할 분리(TUT-106)
 
 [AI MVC 계약](AI_MVC_REFACTOR.md)에 따라 Python 전체 시험과 test_mvc_routes/boundaries/transactions를 실행한다. 13경로/보호11개·동일 service_auth·JWT scope/bodyHash·기존 크기/Schema·응답 필터링 없음·disabled memory503/인증 우선·정식 Service·Schema 경로 사용을 검증한다. 추가로 startup 중간 실패/종료 오류의 자원 정리, 한 PG connection의 saver-await/두 번째 guard/stage·거절 시 rollback, Neo4j 단일 투영 트랜잭션/오래된 version·충돌·ID 충돌 시 미게시를 검사한다. 새 계층 경계는 AST 선언/쿼리 리터럴 검사이며 모든 동적 실행 경로의 증명이 아니다. Windows의 Linux flock 건너뜀은 Linux CI에서 실행하고, 실제 AI/단기·Context/장기 기억/RAG/Graph/모델 잠금/UI를 순차 회귀한다.

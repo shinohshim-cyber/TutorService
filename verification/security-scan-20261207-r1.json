@@ -1,0 +1,272 @@
+{
+  "started_at": "2026-12-07T01:40:42.762425+00:00",
+  "inventory": [
+    {
+      "service": "redis",
+      "image": "sha256:67410eabe156429ccddeb97ff85d7d5d171aefd5d3a0f97666e02cc4f96cf4d0",
+      "report": "tutorservice-redis"
+    },
+    {
+      "service": "ai-service",
+      "image": "sha256:7b41298491138cb771c73838f97bef7b7e9c8f3399db5b37bcd31885b5a93c33",
+      "report": "tutorservice-ai-service"
+    },
+    {
+      "service": "backend",
+      "image": "sha256:80122ab60fbedbff795548e758dcd912f75815e04cdf5021da730c4ed7064e87",
+      "report": "tutorservice-backend"
+    },
+    {
+      "service": "postgres",
+      "image": "sha256:6d43b49b19123e7a780378d61d2e9c93589c537b56b04d43425eaf0e067ac919",
+      "report": "tutorservice-postgres"
+    },
+    {
+      "service": "neo4j",
+      "image": "sha256:1c619911f85f27dc63769633b1f08e87d05f1498ce1eacaa4e499717970919fe",
+      "report": "tutorservice-neo4j"
+    },
+    {
+      "service": "ai-worker",
+      "image": "sha256:dff5613fee61265071d91a3514f37fd9c6879c5f26f9ae49e831b39f70c57ead",
+      "report": "tutorservice-ai-worker"
+    },
+    {
+      "service": "checkpoint-redis",
+      "image": "sha256:67410eabe156429ccddeb97ff85d7d5d171aefd5d3a0f97666e02cc4f96cf4d0",
+      "report": "tutorservice-redis"
+    },
+    {
+      "service": "memory-worker",
+      "image": "sha256:8912f909f9d2773e3f3fa04dbc9c2f0adcf5c5131b2d260979bd031c9787bfcc",
+      "report": "tutorservice-memory-worker"
+    },
+    {
+      "service": "frontend",
+      "image": "sha256:3fea9a641fb02a8b5a70c24f7a0a05405d91961041b6087dc6631e78577d3a77",
+      "report": "tutorservice-frontend"
+    }
+  ],
+  "selected_targets": [
+    "tutorservice-redis",
+    "tutorservice-ai-service",
+    "tutorservice-backend",
+    "tutorservice-postgres",
+    "tutorservice-neo4j",
+    "tutorservice-ai-worker",
+    "tutorservice-memory-worker",
+    "tutorservice-frontend",
+    "frontend-source"
+  ],
+  "scope": "all-running-images-and-frontend",
+  "coverage_complete": true,
+  "security_pass": false,
+  "input_sha256": {
+    "verification\\grype.yaml": "80055325c4244f4807b65597f5b899d210c786eb876e4b5f3b6066a44f5bc979",
+    "verification\\syft.yaml": "65ba1d68ecb7102e733637d4e4d07197b5441ab895b6ca592badac2a917200e8",
+    "frontend\\package-lock.json": "29cc7ed7fd0615e9d944089878552bba479c279e30ea50bc250eaf0d496e2119",
+    "verification\\tools.lock.json": "d12f3896049fe3db4cf6d96c4dc4cd505fe8c4c72b81142dc5a3c5588c5c435e"
+  },
+  "tool_binary_sha256": {
+    "syft.exe": "5c9d2ba5affae29c3c5ba5796ad28fc72780189fafcb893544325902a298b17e",
+    "grype.exe": "663d5d39c88013ef043a159f7ccc3bf6a17a1bb1346edfc2272e2b7e241daf27"
+  },
+  "finished_at": "2026-12-07T01:50:06.824900+00:00",
+  "checked_on": "2026-12-07 Asia/Seoul",
+  "limits": [
+    "Runtime images and installed Windows frontend dev dependencies; not build-stage OS/arm64/other frontend platforms.",
+    "Raw matches include CPE/distribution and image duplication; not unique or exploitable CVE counts."
+  ],
+  "results": [
+    {
+      "target": "tutorservice-redis",
+      "source": "sha256:67410eabe156429ccddeb97ff85d7d5d171aefd5d3a0f97666e02cc4f96cf4d0",
+      "packages": 24,
+      "sbom_sha256": "0eef303cc21f2c3a7a9952b0dbfad088b5ff3f2c121ab8f56579f01fa80b4731",
+      "report_sha256": "a48bb7193b54509be762bf694c885ca72d5ece18b70470c95c2a8389df503ec8",
+      "database": {
+        "schemaVersion": "v6.1.10",
+        "from": "https://grype.anchore.io/databases/v6/vulnerability-db_v6.1.10_2026-12-06T00:22:39Z_1796538004.tar.zst?checksum=sha256%3A0a1374c49ff7d19ba620501b73b6316fcac293a89651ed2dd2bd01dcf15c7e3c",
+        "built": "2026-12-06T06:20:04Z",
+        "path": ".tools\\security\\grype-db\\6\\vulnerability.db",
+        "valid": true
+      },
+      "counts": {
+        "Medium": 3,
+        "Low": 1
+      },
+      "matcher_suppressions": 0
+    },
+    {
+      "target": "tutorservice-ai-service",
+      "source": "sha256:7b41298491138cb771c73838f97bef7b7e9c8f3399db5b37bcd31885b5a93c33",
+      "packages": 183,
+      "sbom_sha256": "dd8de2d079f6c886ea75148857089db5b35c99a11412c710c849f3b79df186d7",
+      "report_sha256": "218dcdbb3c35d1bad162ddd745fe5aa877e1211249373f7005312c4e8f7f0e40",
+      "database": {
+        "schemaVersion": "v6.1.10",
+        "from": "https://grype.anchore.io/databases/v6/vulnerability-db_v6.1.10_2026-12-06T00:22:39Z_1796538004.tar.zst?checksum=sha256%3A0a1374c49ff7d19ba620501b73b6316fcac293a89651ed2dd2bd01dcf15c7e3c",
+        "built": "2026-12-06T06:20:04Z",
+        "path": ".tools\\security\\grype-db\\6\\vulnerability.db",
+        "valid": true
+      },
+      "counts": {
+        "Negligible": 95,
+        "Critical": 4,
+        "Medium": 166,
+        "High": 91,
+        "Low": 26,
+        "Unknown": 27
+      },
+      "matcher_suppressions": 1
+    },
+    {
+      "target": "tutorservice-backend",
+      "source": "sha256:80122ab60fbedbff795548e758dcd912f75815e04cdf5021da730c4ed7064e87",
+      "packages": 269,
+      "sbom_sha256": "df319b5224afc36b89b8b180d4e4fa78990658fb2c7107421fc67a9fc7761feb",
+      "report_sha256": "21be262a7a66c9e556ffaad76565635f13119de4d24a1b07b36fc2906afbf1c0",
+      "database": {
+        "schemaVersion": "v6.1.10",
+        "from": "https://grype.anchore.io/databases/v6/vulnerability-db_v6.1.10_2026-12-06T00:22:39Z_1796538004.tar.zst?checksum=sha256%3A0a1374c49ff7d19ba620501b73b6316fcac293a89651ed2dd2bd01dcf15c7e3c",
+        "built": "2026-12-06T06:20:04Z",
+        "path": ".tools\\security\\grype-db\\6\\vulnerability.db",
+        "valid": true
+      },
+      "counts": {
+        "High": 42,
+        "Critical": 8,
+        "Medium": 217,
+        "Low": 45,
+        "Negligible": 9,
+        "Unknown": 1
+      },
+      "matcher_suppressions": 0
+    },
+    {
+      "target": "tutorservice-postgres",
+      "source": "sha256:6d43b49b19123e7a780378d61d2e9c93589c537b56b04d43425eaf0e067ac919",
+      "packages": 163,
+      "sbom_sha256": "8acc66f8dfe6a3aab65349ccb6d7039b806dd289c285a928e5242f37284053e7",
+      "report_sha256": "4182382a7bea5ac837d963fae91b7ed5e53b6dbfe587c67c2675c8abb3b46919",
+      "database": {
+        "schemaVersion": "v6.1.10",
+        "from": "https://grype.anchore.io/databases/v6/vulnerability-db_v6.1.10_2026-12-06T00:22:39Z_1796538004.tar.zst?checksum=sha256%3A0a1374c49ff7d19ba620501b73b6316fcac293a89651ed2dd2bd01dcf15c7e3c",
+        "built": "2026-12-06T06:20:04Z",
+        "path": ".tools\\security\\grype-db\\6\\vulnerability.db",
+        "valid": true
+      },
+      "counts": {
+        "Negligible": 141,
+        "Critical": 6,
+        "Medium": 196,
+        "High": 111,
+        "Low": 49,
+        "Unknown": 27
+      },
+      "matcher_suppressions": 1
+    },
+    {
+      "target": "tutorservice-neo4j",
+      "source": "sha256:1c619911f85f27dc63769633b1f08e87d05f1498ce1eacaa4e499717970919fe",
+      "packages": 349,
+      "sbom_sha256": "56b0aa68473cd55d3d20c32d82cae857aefe467f06e758e559535573e13dd5dc",
+      "report_sha256": "a89051f8fbf0e799db551e5678de0e05362202b1c7240e5141d169b3e8121faa",
+      "database": {
+        "schemaVersion": "v6.1.10",
+        "from": "https://grype.anchore.io/databases/v6/vulnerability-db_v6.1.10_2026-12-06T00:22:39Z_1796538004.tar.zst?checksum=sha256%3A0a1374c49ff7d19ba620501b73b6316fcac293a89651ed2dd2bd01dcf15c7e3c",
+        "built": "2026-12-06T06:20:04Z",
+        "path": ".tools\\security\\grype-db\\6\\vulnerability.db",
+        "valid": true
+      },
+      "counts": {
+        "Negligible": 76,
+        "High": 108,
+        "Medium": 111,
+        "Low": 17,
+        "Unknown": 4
+      },
+      "matcher_suppressions": 0
+    },
+    {
+      "target": "tutorservice-ai-worker",
+      "source": "sha256:dff5613fee61265071d91a3514f37fd9c6879c5f26f9ae49e831b39f70c57ead",
+      "packages": 183,
+      "sbom_sha256": "1b4069d841c74826bc5117e42b7ae37b7fefbdaa245854ee0427075107f1e4bc",
+      "report_sha256": "6b6cae5c4f9956a8d267254ffe98aee6b76452661c0ad5fcf66c101e9d51b658",
+      "database": {
+        "schemaVersion": "v6.1.10",
+        "from": "https://grype.anchore.io/databases/v6/vulnerability-db_v6.1.10_2026-12-06T00:22:39Z_1796538004.tar.zst?checksum=sha256%3A0a1374c49ff7d19ba620501b73b6316fcac293a89651ed2dd2bd01dcf15c7e3c",
+        "built": "2026-12-06T06:20:04Z",
+        "path": ".tools\\security\\grype-db\\6\\vulnerability.db",
+        "valid": true
+      },
+      "counts": {
+        "Negligible": 95,
+        "Critical": 4,
+        "Medium": 166,
+        "High": 91,
+        "Low": 26,
+        "Unknown": 27
+      },
+      "matcher_suppressions": 1
+    },
+    {
+      "target": "tutorservice-memory-worker",
+      "source": "sha256:8912f909f9d2773e3f3fa04dbc9c2f0adcf5c5131b2d260979bd031c9787bfcc",
+      "packages": 183,
+      "sbom_sha256": "02780b4b2e901a60b6ebb091f10cd70101f9ae4cdf7e64738cb522120682cde5",
+      "report_sha256": "838bbb9b1b9761e9229668d9230a4482c4d120702e1d9ca87686dcdbeeee253a",
+      "database": {
+        "schemaVersion": "v6.1.10",
+        "from": "https://grype.anchore.io/databases/v6/vulnerability-db_v6.1.10_2026-12-06T00:22:39Z_1796538004.tar.zst?checksum=sha256%3A0a1374c49ff7d19ba620501b73b6316fcac293a89651ed2dd2bd01dcf15c7e3c",
+        "built": "2026-12-06T06:20:04Z",
+        "path": ".tools\\security\\grype-db\\6\\vulnerability.db",
+        "valid": true
+      },
+      "counts": {
+        "Negligible": 95,
+        "Critical": 4,
+        "Medium": 166,
+        "High": 91,
+        "Low": 26,
+        "Unknown": 27
+      },
+      "matcher_suppressions": 1
+    },
+    {
+      "target": "tutorservice-frontend",
+      "source": "sha256:3fea9a641fb02a8b5a70c24f7a0a05405d91961041b6087dc6631e78577d3a77",
+      "packages": 70,
+      "sbom_sha256": "1f6dd704b066724dd787ccd0acf7450f744b07dbc0b05c3f0bcd6ae954b73fc7",
+      "report_sha256": "b6e5dc71292e0996eb214033aa100ea4eeec94041e1c2a3406825bba4ed6ac67",
+      "database": {
+        "schemaVersion": "v6.1.10",
+        "from": "https://grype.anchore.io/databases/v6/vulnerability-db_v6.1.10_2026-12-06T00:22:39Z_1796538004.tar.zst?checksum=sha256%3A0a1374c49ff7d19ba620501b73b6316fcac293a89651ed2dd2bd01dcf15c7e3c",
+        "built": "2026-12-06T06:20:04Z",
+        "path": ".tools\\security\\grype-db\\6\\vulnerability.db",
+        "valid": true
+      },
+      "counts": {
+        "Medium": 3
+      },
+      "matcher_suppressions": 0
+    },
+    {
+      "target": "frontend-source",
+      "source": "frontend/",
+      "packages": 59,
+      "sbom_sha256": "888b2af74d4b2f435ae8d5ab38c46b572b902d1e1f7811c7e9507fb0a6b8e2cc",
+      "report_sha256": "571912d429e04601f93cf4ec0b69dc01083c9af29653e33b7a73c74e1cb1efa0",
+      "database": {
+        "schemaVersion": "v6.1.10",
+        "from": "https://grype.anchore.io/databases/v6/vulnerability-db_v6.1.10_2026-12-06T00:22:39Z_1796538004.tar.zst?checksum=sha256%3A0a1374c49ff7d19ba620501b73b6316fcac293a89651ed2dd2bd01dcf15c7e3c",
+        "built": "2026-12-06T06:20:04Z",
+        "path": ".tools\\security\\grype-db\\6\\vulnerability.db",
+        "valid": true
+      },
+      "counts": {},
+      "matcher_suppressions": 0
+    }
+  ]
+}

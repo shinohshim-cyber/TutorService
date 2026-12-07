@@ -10,6 +10,7 @@ vex-documents: []
 match-upstream-kernel-headers: true
 include-matcher-suppressions: true
 db:
+  cache-dir: .tools/security/grype-db
   auto-update: true
   validate-by-hash-on-start: true
   validate-age: true

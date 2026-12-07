@@ -1,5 +1,7 @@
 # TUT-99 의존성·컨테이너 취약점 검토 계약
 
+2026-12-07 사용자 승인 후 같은 Trixie OS의 Neo4j OpenSSL3.5.10 세 패키지 패치, 보안 검사기 복구·원본 재검사와 격리 AI 후보 평가를 진행했다. 최신 범위·근거·기능/보안 결과는 [후속 검증](SECURITY_FOLLOWUP_20261207.md)을 따른다. 제품 AI/PG의 OS major와 원본 볼륨은 유지하며 이전 검사 결과를 새 이미지의 통과 근거로 사용하지 않는다.
+
 ## 2026-12-04 실행 이미지 최소화 후 재검사
 
 [판정 계약](SECURITY_ASSESSMENT.md)에 따라 backend의 미사용 curl/libcurl4와 PG의 빌드용 gnupg/gpg/gpg-wks-client/gpg-wks-server/libsqlite3-0를 제거했다. purge 모의 목록을 정확히2/5개로 검증하며 autoremove하지 않는다. Python SQLite 확장의 동적 링크는 별개이므로 AI 이미지에서는 해당 기능을 유지한다. 기존 Java21/PG17/pgvector와 원본 볼륨/비밀값은 유지했다.

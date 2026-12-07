@@ -43,20 +43,34 @@ def image_targets(rows,services):
     return targets,inventory
 
 
+def validate_local_images(targets):
+    # Missing container image metadata must never trigger a registry substitution.
+    for source in targets:
+        result=subprocess.run([env.DOCKER,'image','inspect','--format','{{.Id}}',source],capture_output=True,text=True,timeout=30)
+        if result.returncode or result.stdout.strip()!=source:
+            raise RuntimeError('Running image is unavailable locally; restore/recreate the service before scanning: '+source)
+
+
 def running_inventory():
     services=[json.loads(line) for line in env.command('ps','--format','json').splitlines() if line]
     if len(services)==1 and isinstance(services[0],list):services=services[0]
     if not all(row.get('State')=='running' and row.get('Health')=='healthy' for row in services):
         raise RuntimeError('Scan requires healthy running services')
-    return image_targets(json.loads(env.command('images','--format','json')),services)
+    targets,inventory=image_targets(json.loads(env.command('images','--format','json')),services)
+    validate_local_images(targets)
+    return targets,inventory
 
 
 def run(args,path=None):
+    scratch=TOOLS/'tmp';scratch.mkdir(parents=True,exist_ok=True)
+    environment=tool_environment(os.environ)
+    environment.update({key:str(scratch) for key in ('TEMP','TMP','TMPDIR')})
     with (path.open('w',encoding='utf-8') if path else open(os.devnull,'w')) as output:
-        result=subprocess.run([str(a) for a in args],stdout=output,stderr=subprocess.PIPE,text=True,encoding='utf-8',timeout=900,env=tool_environment(os.environ))
+        result=subprocess.run([str(a) for a in args],stdout=output,stderr=subprocess.PIPE,text=True,encoding='utf-8',timeout=900,env=environment,cwd=ROOT)
     if result.returncode:
-        (OUT/'scanner-error.log').write_text(result.stderr,encoding='utf-8')
-        raise RuntimeError('Dependency scan command failed: '+Path(args[0]).name+' (see outputs/security/scanner-error.log)')
+        error_path=OUT/'scanner-error.log'
+        error_path.write_text('tool='+Path(args[0]).name+'\nexit_code='+str(result.returncode)+'\n'+result.stderr,encoding='utf-8')
+        raise RuntimeError('Dependency scan command failed: '+Path(args[0]).name+' (exit '+str(result.returncode)+'; see '+str(error_path)+')')
 
 
 def main():
@@ -83,8 +97,8 @@ def main():
     (OUT/'manifest.json').write_text(json.dumps(manifest,indent=2),encoding='utf-8')
     for source,name in targets.items():
         bom=OUT/(name+'.syft.json');report=OUT/(name+'.vulnerabilities.json')
-        run([syft,'scan','-c',ROOT/'verification/syft.yaml',source if source.startswith('dir:') else 'docker:'+source,'-q','-o','syft-json='+str(bom),'-o','cyclonedx-json='+str(OUT/(name+'.cdx.json'))])
-        run([grype,'-c',ROOT/'verification/grype.yaml','sbom:'+str(bom),'-q','-o','json'],report)
+        run([syft,'scan','-c',ROOT/'verification/syft.yaml',source if source.startswith('dir:') else 'docker:'+source,'-o','syft-json='+str(bom),'-o','cyclonedx-json='+str(OUT/(name+'.cdx.json'))])
+        run([grype,'-c',ROOT/'verification/grype.yaml','sbom:'+str(bom),'-o','json'],report)
         data=json.loads(report.read_text('utf-8'));counts={};blockers=[]
         validate_report(data)
         for match in data['matches']:

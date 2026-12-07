@@ -1,4 +1,6 @@
-import importlib.util,unittest
+import importlib.util,unittest,tempfile
+from types import SimpleNamespace
+from unittest.mock import patch
 from pathlib import Path
 spec=importlib.util.spec_from_file_location('scanner',Path(__file__).resolve().parents[1]/'scan-dependencies.py');scanner=importlib.util.module_from_spec(spec);spec.loader.exec_module(scanner)
 
@@ -44,6 +46,25 @@ class InventoryTest(unittest.TestCase):
                 with self.assertRaises(RuntimeError):scanner.validate_report(data)
         data=self.valid_report();data['descriptor']['db']['status']['valid']=False
         with self.assertRaises(RuntimeError):scanner.validate_report(data)
+
+    def test_silent_tool_failure_keeps_exit_code_and_uses_workspace_scratch(self):
+        with tempfile.TemporaryDirectory(dir=scanner.ROOT/'outputs') as directory:
+            root=Path(directory)
+            with patch.object(scanner,'OUT',root),patch.object(scanner,'TOOLS',root/'tools'),patch.object(scanner.subprocess,'run',return_value=SimpleNamespace(returncode=2,stderr='')) as run:
+                with self.assertRaisesRegex(RuntimeError,'exit 2'):
+                    scanner.run(['grype'])
+                self.assertIn('exit_code=2',(root/'scanner-error.log').read_text('utf-8'))
+                self.assertEqual(run.call_args.kwargs['cwd'],scanner.ROOT)
+                self.assertTrue(all(run.call_args.kwargs['env'][key]==str(root/'tools/tmp') for key in ('TEMP','TMP','TMPDIR')))
+
+    def test_missing_or_substituted_running_image_fails_before_scanning(self):
+        image='sha256:'+'a'*64
+        for result in (SimpleNamespace(returncode=1,stdout=''),SimpleNamespace(returncode=0,stdout='sha256:'+'b'*64)):
+            with self.subTest(result=result),patch.object(scanner.subprocess,'run',return_value=result):
+                with self.assertRaisesRegex(RuntimeError,'unavailable locally'):
+                    scanner.validate_local_images({image:'service'})
+        with patch.object(scanner.subprocess,'run',return_value=SimpleNamespace(returncode=0,stdout=image+'\n')):
+            scanner.validate_local_images({image:'service'})
 
 
 if __name__=='__main__':unittest.main()

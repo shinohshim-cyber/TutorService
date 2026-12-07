@@ -1,5 +1,13 @@
 # 12단계 진행 기록
 
+## 2026-12-07 TUT-99 재검사 복구·Neo4j OpenSSL 수정
+
+[후속 상세 기록](SECURITY_FOLLOWUP_20261207.md)대로 만료 Grype DB와 조회 불가능한 PG/Redis 이미지 기록을 복구했다. 기존 볼륨을 유지하고 native/환경/기억3명령을 통과했다. 검사기는 D: 프로젝트 캐시·scratch/cwd 고정, 로컬 이미지 ID 가용성/일치 거절과 실제 exit code/오류 경로 기록을 추가했고 단위시험28개가 통과했다.
+
+공식 Trixie security의3.5.10-1~deb13u1로 Neo4j의 libssl3t64/openssl/openssl-provider-legacy 세 패키지만 올렸다. Neo4j5.26/JRE/OS major/데이터를 유지했다. 실제 환경/GraphRAG 장애 복구/UI3명령408.282초·브라우저4여정과 fixture/모델 복구가 통과했다. 새 전체 raw는9서비스/고유8이미지+frontend source, coverage_complete=true·security_pass=false다. [패치 전](../verification/security-scan-20261207-r1.json) High534/Critical26에서 [패치 후](../verification/security-scan-20261207-r2.json) High498/Critical26으로36 High 일치 항목이 줄었다. 중복/CPE를 포함한 수이며 고유 취약점 수가 아니다.
+
+현재 공급자 평가 시도는 공식 Ubuntu OVAL의72시간 만료로 거절됐다. 새 이미지의 평가 완료나 이전79개 판정 재사용을 주장하지 않는다. [격리 AI 후보](../verification/ai-base-candidate/result-20261207.json)는 동일 lock/125시험이 패치 전후 모두 통과했고 같은 후보 범위의 raw High98→62/Critical0→0이지만 dev 포함 이미지·미채택 상태다. 제품 AI는 Bookworm을 유지한다. 필수 최신 head CI는 후속 PR/Jira에서 확인하며, 잔여 보안·실제 AI 자원/부하·삭제/백업 복원·최종 검수와 선행 PR 병합은 미완료다.
+
 ## 2026-12-04 TUT-99 실행 이미지의 미사용 의존성 제거
 
 공식 Debian 공급자 자료를 재조회했으나 Bookworm의 [glibc CVE-2026-5450](https://security-tracker.debian.org/tracker/CVE-2026-5450)와 [SQLite CVE-2025-7458](https://security-tracker.debian.org/tracker/CVE-2025-7458)는 취약/no-dsa 상태였다. no-dsa를 예외로 인정하지 않고 OS major/glibc 수동 교체·데이터 재초기화 없이 제거 가능한 실행 의존성을 조사했다. PostgreSQL libsqlite3-0의 설치 역의존성은 gpg이며, PG17 서버/확장81개 native 파일에서 SQLite 링크가 없음을 확인했다. backend JRE native37개도 curl/SQLite 링크가 없고 앱·healthcheck는 curl을 호출하지 않는다. Python `_sqlite3`는 실제 확장 파일이 있으므로 AI 이미지에서는 SQLite를 제거하지 않았다.

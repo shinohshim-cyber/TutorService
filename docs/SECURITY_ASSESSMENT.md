@@ -1,5 +1,7 @@
 # TUT-99 공급자 근거 기반 잔여 항목 판정
 
+2026-12-07 후속 검증·같은 OS의 Neo4j OpenSSL 수정과 격리 AI 베이스 후보 결과는 [최신 기록](SECURITY_FOLLOWUP_20261207.md)을 따른다. 아래12월4일 판정은 당시 이미지/자료의 이력이며 새 이미지나 만료된 공급자 자료에 자동 승계하지 않는다.
+
 2026-12-04, Java21·개발 검증/가상 데이터. [원본 검사 계약](SECURITY_REMEDIATION.md)에 따라 수행한다. raw SBOM/Grype/coverage/security_pass는 수정하지 않는다. 별도 assessment는 특정 이미지/CVE/artifact의 근거를 추가하며 미확인·만료·불일치·오류는 unresolved다. 모든 Critical/High의 근거가 충족되기 전 완료/병합하지 않는다.
 
 ## 입력과 실행 경계

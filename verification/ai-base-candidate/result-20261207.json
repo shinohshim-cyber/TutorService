@@ -1,0 +1,307 @@
+{
+  "checked_on": "2026-12-07 Asia/Seoul",
+  "scope": "Linux amd64 isolated verification image with test/dev dependencies; not a Compose deployment or 9-service coverage",
+  "base": "python:3.12-slim-trixie@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016",
+  "before": {
+    "image": "sha256:80e596078f6f6302f344dca5b18a4973f27cb0fe3e6e306636dbd4dddf10bac4",
+    "scope": "single isolated verification image including dev/test dependencies; not product coverage",
+    "candidate_scan_complete": true,
+    "security_pass": false,
+    "packages": 171,
+    "counts": {
+      "Medium": 98,
+      "High": 98,
+      "Negligible": 62,
+      "Low": 17,
+      "Unknown": 4
+    },
+    "sbom_sha256": "4e2699d2d851811d2268f0bf37831f8a9a68dff984f2518d6807e8a015a45310",
+    "report_sha256": "39ed349bb60ceb216a91f56a9e9261ec8ef9fc88950c6dd62da052ff39ca6edf",
+    "database": {
+      "status": {
+        "schemaVersion": "v6.1.10",
+        "from": "https://grype.anchore.io/databases/v6/vulnerability-db_v6.1.10_2026-12-06T00:22:39Z_1796538004.tar.zst?checksum=sha256%3A0a1374c49ff7d19ba620501b73b6316fcac293a89651ed2dd2bd01dcf15c7e3c",
+        "built": "2026-12-06T06:20:04Z",
+        "path": ".tools\\security\\grype-db\\6\\vulnerability.db",
+        "valid": true
+      },
+      "providers": {
+        "alma": {
+          "captured": "2026-12-06T00:23:12Z",
+          "input": "xxh64:506fd6757d904ada"
+        },
+        "alpine": {
+          "captured": "2026-12-06T00:22:39Z",
+          "input": "xxh64:0953ee09bb06cafe"
+        },
+        "amazon": {
+          "captured": "2026-12-06T00:23:26Z",
+          "input": "xxh64:50c05d4bd397c660"
+        },
+        "arch": {
+          "captured": "2026-12-06T00:23:18Z",
+          "input": "xxh64:5b1e3055ca5d7306"
+        },
+        "bitnami": {
+          "captured": "2026-12-06T00:23:07Z",
+          "input": "xxh64:dbe92c8aefcc4edc"
+        },
+        "chainguard": {
+          "captured": "2026-12-06T00:22:54Z",
+          "input": "xxh64:f9a2133ca22364f2"
+        },
+        "chainguard-libraries": {
+          "captured": "2026-12-06T00:22:57Z",
+          "input": "xxh64:86980b3a7bb9d451"
+        },
+        "debian": {
+          "captured": "2026-12-06T00:23:05Z",
+          "input": "xxh64:567a0ddcc095e9d9"
+        },
+        "dhi": {
+          "captured": "2026-12-06T00:23:58Z",
+          "input": "xxh64:7e195bb79991d6f4"
+        },
+        "echo": {
+          "captured": "2026-12-06T00:22:42Z",
+          "input": "xxh64:32058234c987045a"
+        },
+        "eol": {
+          "captured": "2026-12-06T00:22:47Z",
+          "input": "xxh64:1aca70d7eb525510"
+        },
+        "epss": {
+          "captured": "2026-12-06T00:23:04Z",
+          "input": "xxh64:68f81d12886210b2"
+        },
+        "fedora": {
+          "captured": "2026-12-06T00:22:54Z",
+          "input": "xxh64:25fc0a7e70c163c7"
+        },
+        "github": {
+          "captured": "2026-12-06T00:23:13Z",
+          "input": "xxh64:64b5072e8e70d7f6"
+        },
+        "govulndb": {
+          "captured": "2026-12-06T00:23:02Z",
+          "input": "xxh64:4d42e8604f5f6a86"
+        },
+        "hummingbird": {
+          "captured": "2026-12-06T00:25:03Z",
+          "input": "xxh64:4545cab3f4c94b1d"
+        },
+        "kev": {
+          "captured": "2026-12-06T00:23:22Z",
+          "input": "xxh64:a91088735ace84da"
+        },
+        "mariner": {
+          "captured": "2026-12-06T00:23:05Z",
+          "input": "xxh64:517e663b93890a95"
+        },
+        "minimos": {
+          "captured": "2026-12-06T00:22:49Z",
+          "input": "xxh64:94a89cfc348c5bec"
+        },
+        "nvd": {
+          "captured": "2026-12-06T00:24:05Z",
+          "input": "xxh64:dcdfb744c02e0c9d"
+        },
+        "oracle": {
+          "captured": "2026-12-06T00:23:04Z",
+          "input": "xxh64:03db94d9a634d12f"
+        },
+        "photon": {
+          "captured": "2026-12-06T00:22:42Z",
+          "input": "xxh64:dfeef9bc289585db"
+        },
+        "rhel": {
+          "captured": "2026-12-06T00:23:59Z",
+          "input": "xxh64:0f3358850b8f4ce9"
+        },
+        "secureos": {
+          "captured": "2026-12-06T00:23:24Z",
+          "input": "xxh64:d1abb0b1c75400e0"
+        },
+        "sles": {
+          "captured": "2026-12-06T00:24:20Z",
+          "input": "xxh64:f6750883ef5b02ff"
+        },
+        "ubuntu": {
+          "captured": "2026-12-06T00:24:04Z",
+          "input": "xxh64:fe6af4594d6475a7"
+        },
+        "wolfi": {
+          "captured": "2026-12-06T00:22:49Z",
+          "input": "xxh64:3984d1cc4251bf75"
+        }
+      }
+    },
+    "selected_cve_matches": {
+      "CVE-2026-5450": 0,
+      "CVE-2025-7458": 0
+    }
+  },
+  "after": {
+    "image": "sha256:4a6e34c1a4bbceb5dea04726a1773de4d7ecef0bcd6a97bbe698376b771e4dcb",
+    "scope": "single isolated verification image including dev/test dependencies; not product coverage",
+    "candidate_scan_complete": true,
+    "security_pass": false,
+    "packages": 171,
+    "counts": {
+      "Medium": 85,
+      "High": 62,
+      "Negligible": 62,
+      "Low": 17
+    },
+    "sbom_sha256": "c6a29f377c57a0058d27f3d08b14cb09c3fdaa8eb87ebd8dec23344c6657e5a0",
+    "report_sha256": "c4424633f97fb77f67a0eea3f48d061099e4950add80990337af52c125bc2cc1",
+    "database": {
+      "status": {
+        "schemaVersion": "v6.1.10",
+        "from": "https://grype.anchore.io/databases/v6/vulnerability-db_v6.1.10_2026-12-06T00:22:39Z_1796538004.tar.zst?checksum=sha256%3A0a1374c49ff7d19ba620501b73b6316fcac293a89651ed2dd2bd01dcf15c7e3c",
+        "built": "2026-12-06T06:20:04Z",
+        "path": ".tools\\security\\grype-db\\6\\vulnerability.db",
+        "valid": true
+      },
+      "providers": {
+        "alma": {
+          "captured": "2026-12-06T00:23:12Z",
+          "input": "xxh64:506fd6757d904ada"
+        },
+        "alpine": {
+          "captured": "2026-12-06T00:22:39Z",
+          "input": "xxh64:0953ee09bb06cafe"
+        },
+        "amazon": {
+          "captured": "2026-12-06T00:23:26Z",
+          "input": "xxh64:50c05d4bd397c660"
+        },
+        "arch": {
+          "captured": "2026-12-06T00:23:18Z",
+          "input": "xxh64:5b1e3055ca5d7306"
+        },
+        "bitnami": {
+          "captured": "2026-12-06T00:23:07Z",
+          "input": "xxh64:dbe92c8aefcc4edc"
+        },
+        "chainguard": {
+          "captured": "2026-12-06T00:22:54Z",
+          "input": "xxh64:f9a2133ca22364f2"
+        },
+        "chainguard-libraries": {
+          "captured": "2026-12-06T00:22:57Z",
+          "input": "xxh64:86980b3a7bb9d451"
+        },
+        "debian": {
+          "captured": "2026-12-06T00:23:05Z",
+          "input": "xxh64:567a0ddcc095e9d9"
+        },
+        "dhi": {
+          "captured": "2026-12-06T00:23:58Z",
+          "input": "xxh64:7e195bb79991d6f4"
+        },
+        "echo": {
+          "captured": "2026-12-06T00:22:42Z",
+          "input": "xxh64:32058234c987045a"
+        },
+        "eol": {
+          "captured": "2026-12-06T00:22:47Z",
+          "input": "xxh64:1aca70d7eb525510"
+        },
+        "epss": {
+          "captured": "2026-12-06T00:23:04Z",
+          "input": "xxh64:68f81d12886210b2"
+        },
+        "fedora": {
+          "captured": "2026-12-06T00:22:54Z",
+          "input": "xxh64:25fc0a7e70c163c7"
+        },
+        "github": {
+          "captured": "2026-12-06T00:23:13Z",
+          "input": "xxh64:64b5072e8e70d7f6"
+        },
+        "govulndb": {
+          "captured": "2026-12-06T00:23:02Z",
+          "input": "xxh64:4d42e8604f5f6a86"
+        },
+        "hummingbird": {
+          "captured": "2026-12-06T00:25:03Z",
+          "input": "xxh64:4545cab3f4c94b1d"
+        },
+        "kev": {
+          "captured": "2026-12-06T00:23:22Z",
+          "input": "xxh64:a91088735ace84da"
+        },
+        "mariner": {
+          "captured": "2026-12-06T00:23:05Z",
+          "input": "xxh64:517e663b93890a95"
+        },
+        "minimos": {
+          "captured": "2026-12-06T00:22:49Z",
+          "input": "xxh64:94a89cfc348c5bec"
+        },
+        "nvd": {
+          "captured": "2026-12-06T00:24:05Z",
+          "input": "xxh64:dcdfb744c02e0c9d"
+        },
+        "oracle": {
+          "captured": "2026-12-06T00:23:04Z",
+          "input": "xxh64:03db94d9a634d12f"
+        },
+        "photon": {
+          "captured": "2026-12-06T00:22:42Z",
+          "input": "xxh64:dfeef9bc289585db"
+        },
+        "rhel": {
+          "captured": "2026-12-06T00:23:59Z",
+          "input": "xxh64:0f3358850b8f4ce9"
+        },
+        "secureos": {
+          "captured": "2026-12-06T00:23:24Z",
+          "input": "xxh64:d1abb0b1c75400e0"
+        },
+        "sles": {
+          "captured": "2026-12-06T00:24:20Z",
+          "input": "xxh64:f6750883ef5b02ff"
+        },
+        "ubuntu": {
+          "captured": "2026-12-06T00:24:04Z",
+          "input": "xxh64:fe6af4594d6475a7"
+        },
+        "wolfi": {
+          "captured": "2026-12-06T00:22:49Z",
+          "input": "xxh64:3984d1cc4251bf75"
+        }
+      }
+    },
+    "selected_cve_matches": {
+      "CVE-2026-5450": 0,
+      "CVE-2025-7458": 0
+    }
+  },
+  "before_tests": {
+    "passed": 125,
+    "seconds": 5.04
+  },
+  "after_tests": {
+    "passed": 125,
+    "seconds": 5.0
+  },
+  "runtime_baseline": {
+    "python": "3.12.16",
+    "sqlite": "3.46.1",
+    "sqlite_select": 1,
+    "os_release": "PRETTY_NAME=\"Debian GNU/Linux 13 (trixie)\"\nNAME=\"Debian GNU/Linux\"\nVERSION_ID=\"13\"\nVERSION=\"13 (trixie)\"\nVERSION_CODENAME=trixie\nDEBIAN_VERSION_FULL=13.8\nID=debian\nHOME_URL=\"https://www.debian.org/\"\nSUPPORT_URL=\"https://www.debian.org/support\"\nBUG_REPORT_URL=\"https://bugs.debian.org/\"\n",
+    "packages": "libc6:amd64\tglibc\t2.41-12+deb13u5\nlibsqlite3-0:amd64\tsqlite3\t3.46.1-7+deb13u2\n"
+  },
+  "openssl_patch_version": "3.5.10-1~deb13u1",
+  "high_delta_same_candidate_scope": 36,
+  "product_adopted": false,
+  "product_migration_verified": false,
+  "arm64_tested": false,
+  "input_sha256": {
+    "verification\\ai-base-candidate\\Dockerfile": "fa6b046381b46511e36988240b9ad0ec283657aeb79f40d56c388ac4d6bb7538",
+    "ai-service\\requirements.lock": "a0607a48e054d4323d6cd88df7f223e786888007d7b43a97f2672d66112ca91c",
+    "ai-service\\requirements-dev.lock": "c61daeb978f140ee36faf2799fd26e45c2e505ed6d0ff836ab3d3b1a44b29ef1"
+  }
+}
