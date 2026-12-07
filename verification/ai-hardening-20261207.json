@@ -1,0 +1,653 @@
+{
+  "checked_on": "2026-12-07 Asia/Seoul",
+  "scope": "actual local Bookworm AI3 privilege limits; synthetic protocol integration, not Trixie adoption or CVE patch",
+  "complete": true,
+  "rolled_back": false,
+  "started_at_utc": "2026-12-07T07:39:57.877575+00:00",
+  "finished_at_utc": "2026-12-07T07:53:43.094458+00:00",
+  "before": [
+    {
+      "service": "ai-worker",
+      "id": "77cf7c690a22a58f32b46a06c347faf2b9a348146229031a63653836f7f4ee3e",
+      "image": "sha256:dff5613fee61265071d91a3514f37fd9c6879c5f26f9ae49e831b39f70c57ead",
+      "volumes": [
+        "tutorservice_model-lock-data"
+      ]
+    },
+    {
+      "service": "ai-service",
+      "id": "2a14f98659a05b8b3f181595b4052f22cd605478e6701ccbd0fab235dad9eba5",
+      "image": "sha256:7b41298491138cb771c73838f97bef7b7e9c8f3399db5b37bcd31885b5a93c33",
+      "volumes": [
+        "tutorservice_model-lock-data"
+      ]
+    },
+    {
+      "service": "neo4j",
+      "id": "23973984a1ace702a6558ac740e4c583a13b2a2e4fbcfd59a687159aee69193b",
+      "image": "sha256:54512530d1a6a67dbcfca3f007869b296b88d193abffe13d8b2e9b42172cb0ed",
+      "volumes": [
+        "e92f6cf7e9070b71e8627573b45d6fa904f5e8287f616c4068a41a47e97ded66",
+        "tutorservice_neo4j-data"
+      ]
+    },
+    {
+      "service": "postgres",
+      "id": "d322e298e3f8a1581c2babbfc6777cc418287e94e0dbe61cf53c7aa8e3c2b17c",
+      "image": "sha256:6d43b49b19123e7a780378d61d2e9c93589c537b56b04d43425eaf0e067ac919",
+      "volumes": [
+        "tutorservice_postgres-data"
+      ]
+    },
+    {
+      "service": "checkpoint-redis",
+      "id": "78968ed4e25d133f6c07a7ed2a87fc1d84c0f35b68ce80173d70d596ccf064b1",
+      "image": "sha256:67410eabe156429ccddeb97ff85d7d5d171aefd5d3a0f97666e02cc4f96cf4d0",
+      "volumes": [
+        "tutorservice_checkpoint-data"
+      ]
+    },
+    {
+      "service": "redis",
+      "id": "3649ddbe661b56ba48301d71cc54c1de23a68d71d85ed016ede733998203f2bf",
+      "image": "sha256:67410eabe156429ccddeb97ff85d7d5d171aefd5d3a0f97666e02cc4f96cf4d0",
+      "volumes": [
+        "tutorservice_redis-data"
+      ]
+    },
+    {
+      "service": "backend",
+      "id": "4ed48d74c970a02f9df9201d90cf951c25c628546f9b10462330a601a579f809",
+      "image": "sha256:80122ab60fbedbff795548e758dcd912f75815e04cdf5021da730c4ed7064e87",
+      "volumes": []
+    },
+    {
+      "service": "memory-worker",
+      "id": "a361b899bee3b0fda9fa23fa013ddb04fe6a63d552589d2937d0e6a3938f1308",
+      "image": "sha256:8912f909f9d2773e3f3fa04dbc9c2f0adcf5c5131b2d260979bd031c9787bfcc",
+      "volumes": []
+    },
+    {
+      "service": "frontend",
+      "id": "f0cc4b21ff9299df2fd541e4da9fbd39c13cd26e5e0b7709ab37e895de36cc15",
+      "image": "sha256:3fea9a641fb02a8b5a70c24f7a0a05405d91961041b6087dc6631e78577d3a77",
+      "volumes": []
+    }
+  ],
+  "after": [
+    {
+      "service": "ai-worker",
+      "id": "57e2dca66693ff60287c1188dfe74fd307858666b55f04770566d02f48694259",
+      "image": "sha256:dff5613fee61265071d91a3514f37fd9c6879c5f26f9ae49e831b39f70c57ead",
+      "volumes": [
+        "tutorservice_model-lock-data"
+      ]
+    },
+    {
+      "service": "ai-service",
+      "id": "2dadc9df36ae99998cf5a1309c9068a801020c5a963f08731dc1a4a2520c835c",
+      "image": "sha256:7b41298491138cb771c73838f97bef7b7e9c8f3399db5b37bcd31885b5a93c33",
+      "volumes": [
+        "tutorservice_model-lock-data"
+      ]
+    },
+    {
+      "service": "memory-worker",
+      "id": "c7ec9429f91cc70737e0bd77f1679936f67766175c78be54efb94e3ad578ef75",
+      "image": "sha256:8912f909f9d2773e3f3fa04dbc9c2f0adcf5c5131b2d260979bd031c9787bfcc",
+      "volumes": []
+    },
+    {
+      "service": "neo4j",
+      "id": "23973984a1ace702a6558ac740e4c583a13b2a2e4fbcfd59a687159aee69193b",
+      "image": "sha256:54512530d1a6a67dbcfca3f007869b296b88d193abffe13d8b2e9b42172cb0ed",
+      "volumes": [
+        "e92f6cf7e9070b71e8627573b45d6fa904f5e8287f616c4068a41a47e97ded66",
+        "tutorservice_neo4j-data"
+      ]
+    },
+    {
+      "service": "postgres",
+      "id": "d322e298e3f8a1581c2babbfc6777cc418287e94e0dbe61cf53c7aa8e3c2b17c",
+      "image": "sha256:6d43b49b19123e7a780378d61d2e9c93589c537b56b04d43425eaf0e067ac919",
+      "volumes": [
+        "tutorservice_postgres-data"
+      ]
+    },
+    {
+      "service": "checkpoint-redis",
+      "id": "78968ed4e25d133f6c07a7ed2a87fc1d84c0f35b68ce80173d70d596ccf064b1",
+      "image": "sha256:67410eabe156429ccddeb97ff85d7d5d171aefd5d3a0f97666e02cc4f96cf4d0",
+      "volumes": [
+        "tutorservice_checkpoint-data"
+      ]
+    },
+    {
+      "service": "redis",
+      "id": "3649ddbe661b56ba48301d71cc54c1de23a68d71d85ed016ede733998203f2bf",
+      "image": "sha256:67410eabe156429ccddeb97ff85d7d5d171aefd5d3a0f97666e02cc4f96cf4d0",
+      "volumes": [
+        "tutorservice_redis-data"
+      ]
+    },
+    {
+      "service": "backend",
+      "id": "4ed48d74c970a02f9df9201d90cf951c25c628546f9b10462330a601a579f809",
+      "image": "sha256:80122ab60fbedbff795548e758dcd912f75815e04cdf5021da730c4ed7064e87",
+      "volumes": []
+    },
+    {
+      "service": "frontend",
+      "id": "f0cc4b21ff9299df2fd541e4da9fbd39c13cd26e5e0b7709ab37e895de36cc15",
+      "image": "sha256:3fea9a641fb02a8b5a70c24f7a0a05405d91961041b6087dc6631e78577d3a77",
+      "volumes": []
+    }
+  ],
+  "baseline_config": {
+    "ai-worker": {
+      "cap_drop": null,
+      "cap_add": null,
+      "security_opt": null,
+      "user": "10001:10001",
+      "read_only": true,
+      "privileged": false
+    },
+    "ai-service": {
+      "cap_drop": null,
+      "cap_add": null,
+      "security_opt": null,
+      "user": "10001:10001",
+      "read_only": true,
+      "privileged": false
+    },
+    "memory-worker": {
+      "cap_drop": null,
+      "cap_add": null,
+      "security_opt": null,
+      "user": "10001:10001",
+      "read_only": true,
+      "privileged": false
+    }
+  },
+  "initial_hardening": {
+    "ai-service": {
+      "config": {
+        "image": "sha256:7b41298491138cb771c73838f97bef7b7e9c8f3399db5b37bcd31885b5a93c33",
+        "user": "10001:10001",
+        "read_only": true,
+        "cap_drop": [
+          "ALL"
+        ],
+        "cap_add": null,
+        "security_opt": [
+          "no-new-privileges:true"
+        ],
+        "privileged": false,
+        "project": "tutorservice",
+        "service": "ai-service"
+      },
+      "observed": {
+        "pid1": {
+          "Uid": "10001\t10001\t10001\t10001",
+          "Gid": "10001\t10001\t10001\t10001",
+          "NoNewPrivs": "1",
+          "CapInh": "0000000000000000",
+          "CapPrm": "0000000000000000",
+          "CapEff": "0000000000000000",
+          "CapBnd": "0000000000000000",
+          "CapAmb": "0000000000000000"
+        },
+        "exec": {
+          "Uid": "10001\t10001\t10001\t10001",
+          "Gid": "10001\t10001\t10001\t10001",
+          "NoNewPrivs": "1",
+          "CapInh": "0000000000000000",
+          "CapPrm": "0000000000000000",
+          "CapEff": "0000000000000000",
+          "CapBnd": "0000000000000000",
+          "CapAmb": "0000000000000000"
+        },
+        "child": {
+          "Uid": "10001\t10001\t10001\t10001",
+          "Gid": "10001\t10001\t10001\t10001",
+          "NoNewPrivs": "1",
+          "CapInh": "0000000000000000",
+          "CapPrm": "0000000000000000",
+          "CapEff": "0000000000000000",
+          "CapBnd": "0000000000000000",
+          "CapAmb": "0000000000000000"
+        },
+        "setuid_root_denied": true,
+        "raw_socket_denied": true,
+        "tmp_writable": true
+      }
+    },
+    "ai-worker": {
+      "config": {
+        "image": "sha256:dff5613fee61265071d91a3514f37fd9c6879c5f26f9ae49e831b39f70c57ead",
+        "user": "10001:10001",
+        "read_only": true,
+        "cap_drop": [
+          "ALL"
+        ],
+        "cap_add": null,
+        "security_opt": [
+          "no-new-privileges:true"
+        ],
+        "privileged": false,
+        "project": "tutorservice",
+        "service": "ai-worker"
+      },
+      "observed": {
+        "pid1": {
+          "Uid": "10001\t10001\t10001\t10001",
+          "Gid": "10001\t10001\t10001\t10001",
+          "NoNewPrivs": "1",
+          "CapInh": "0000000000000000",
+          "CapPrm": "0000000000000000",
+          "CapEff": "0000000000000000",
+          "CapBnd": "0000000000000000",
+          "CapAmb": "0000000000000000"
+        },
+        "exec": {
+          "Uid": "10001\t10001\t10001\t10001",
+          "Gid": "10001\t10001\t10001\t10001",
+          "NoNewPrivs": "1",
+          "CapInh": "0000000000000000",
+          "CapPrm": "0000000000000000",
+          "CapEff": "0000000000000000",
+          "CapBnd": "0000000000000000",
+          "CapAmb": "0000000000000000"
+        },
+        "child": {
+          "Uid": "10001\t10001\t10001\t10001",
+          "Gid": "10001\t10001\t10001\t10001",
+          "NoNewPrivs": "1",
+          "CapInh": "0000000000000000",
+          "CapPrm": "0000000000000000",
+          "CapEff": "0000000000000000",
+          "CapBnd": "0000000000000000",
+          "CapAmb": "0000000000000000"
+        },
+        "setuid_root_denied": true,
+        "raw_socket_denied": true,
+        "tmp_writable": true
+      }
+    },
+    "memory-worker": {
+      "config": {
+        "image": "sha256:8912f909f9d2773e3f3fa04dbc9c2f0adcf5c5131b2d260979bd031c9787bfcc",
+        "user": "10001:10001",
+        "read_only": true,
+        "cap_drop": [
+          "ALL"
+        ],
+        "cap_add": null,
+        "security_opt": [
+          "no-new-privileges:true"
+        ],
+        "privileged": false,
+        "project": "tutorservice",
+        "service": "memory-worker"
+      },
+      "observed": {
+        "pid1": {
+          "Uid": "10001\t10001\t10001\t10001",
+          "Gid": "10001\t10001\t10001\t10001",
+          "NoNewPrivs": "1",
+          "CapInh": "0000000000000000",
+          "CapPrm": "0000000000000000",
+          "CapEff": "0000000000000000",
+          "CapBnd": "0000000000000000",
+          "CapAmb": "0000000000000000"
+        },
+        "exec": {
+          "Uid": "10001\t10001\t10001\t10001",
+          "Gid": "10001\t10001\t10001\t10001",
+          "NoNewPrivs": "1",
+          "CapInh": "0000000000000000",
+          "CapPrm": "0000000000000000",
+          "CapEff": "0000000000000000",
+          "CapBnd": "0000000000000000",
+          "CapAmb": "0000000000000000"
+        },
+        "child": {
+          "Uid": "10001\t10001\t10001\t10001",
+          "Gid": "10001\t10001\t10001\t10001",
+          "NoNewPrivs": "1",
+          "CapInh": "0000000000000000",
+          "CapPrm": "0000000000000000",
+          "CapEff": "0000000000000000",
+          "CapBnd": "0000000000000000",
+          "CapAmb": "0000000000000000"
+        },
+        "setuid_root_denied": true,
+        "raw_socket_denied": true,
+        "tmp_writable": true
+      }
+    }
+  },
+  "final_hardening": {
+    "ai-service": {
+      "config": {
+        "image": "sha256:7b41298491138cb771c73838f97bef7b7e9c8f3399db5b37bcd31885b5a93c33",
+        "user": "10001:10001",
+        "read_only": true,
+        "cap_drop": [
+          "ALL"
+        ],
+        "cap_add": null,
+        "security_opt": [
+          "no-new-privileges:true"
+        ],
+        "privileged": false,
+        "project": "tutorservice",
+        "service": "ai-service"
+      },
+      "observed": {
+        "pid1": {
+          "Uid": "10001\t10001\t10001\t10001",
+          "Gid": "10001\t10001\t10001\t10001",
+          "NoNewPrivs": "1",
+          "CapInh": "0000000000000000",
+          "CapPrm": "0000000000000000",
+          "CapEff": "0000000000000000",
+          "CapBnd": "0000000000000000",
+          "CapAmb": "0000000000000000"
+        },
+        "exec": {
+          "Uid": "10001\t10001\t10001\t10001",
+          "Gid": "10001\t10001\t10001\t10001",
+          "NoNewPrivs": "1",
+          "CapInh": "0000000000000000",
+          "CapPrm": "0000000000000000",
+          "CapEff": "0000000000000000",
+          "CapBnd": "0000000000000000",
+          "CapAmb": "0000000000000000"
+        },
+        "child": {
+          "Uid": "10001\t10001\t10001\t10001",
+          "Gid": "10001\t10001\t10001\t10001",
+          "NoNewPrivs": "1",
+          "CapInh": "0000000000000000",
+          "CapPrm": "0000000000000000",
+          "CapEff": "0000000000000000",
+          "CapBnd": "0000000000000000",
+          "CapAmb": "0000000000000000"
+        },
+        "setuid_root_denied": true,
+        "raw_socket_denied": true,
+        "tmp_writable": true
+      }
+    },
+    "ai-worker": {
+      "config": {
+        "image": "sha256:dff5613fee61265071d91a3514f37fd9c6879c5f26f9ae49e831b39f70c57ead",
+        "user": "10001:10001",
+        "read_only": true,
+        "cap_drop": [
+          "ALL"
+        ],
+        "cap_add": null,
+        "security_opt": [
+          "no-new-privileges:true"
+        ],
+        "privileged": false,
+        "project": "tutorservice",
+        "service": "ai-worker"
+      },
+      "observed": {
+        "pid1": {
+          "Uid": "10001\t10001\t10001\t10001",
+          "Gid": "10001\t10001\t10001\t10001",
+          "NoNewPrivs": "1",
+          "CapInh": "0000000000000000",
+          "CapPrm": "0000000000000000",
+          "CapEff": "0000000000000000",
+          "CapBnd": "0000000000000000",
+          "CapAmb": "0000000000000000"
+        },
+        "exec": {
+          "Uid": "10001\t10001\t10001\t10001",
+          "Gid": "10001\t10001\t10001\t10001",
+          "NoNewPrivs": "1",
+          "CapInh": "0000000000000000",
+          "CapPrm": "0000000000000000",
+          "CapEff": "0000000000000000",
+          "CapBnd": "0000000000000000",
+          "CapAmb": "0000000000000000"
+        },
+        "child": {
+          "Uid": "10001\t10001\t10001\t10001",
+          "Gid": "10001\t10001\t10001\t10001",
+          "NoNewPrivs": "1",
+          "CapInh": "0000000000000000",
+          "CapPrm": "0000000000000000",
+          "CapEff": "0000000000000000",
+          "CapBnd": "0000000000000000",
+          "CapAmb": "0000000000000000"
+        },
+        "setuid_root_denied": true,
+        "raw_socket_denied": true,
+        "tmp_writable": true
+      }
+    },
+    "memory-worker": {
+      "config": {
+        "image": "sha256:8912f909f9d2773e3f3fa04dbc9c2f0adcf5c5131b2d260979bd031c9787bfcc",
+        "user": "10001:10001",
+        "read_only": true,
+        "cap_drop": [
+          "ALL"
+        ],
+        "cap_add": null,
+        "security_opt": [
+          "no-new-privileges:true"
+        ],
+        "privileged": false,
+        "project": "tutorservice",
+        "service": "memory-worker"
+      },
+      "observed": {
+        "pid1": {
+          "Uid": "10001\t10001\t10001\t10001",
+          "Gid": "10001\t10001\t10001\t10001",
+          "NoNewPrivs": "1",
+          "CapInh": "0000000000000000",
+          "CapPrm": "0000000000000000",
+          "CapEff": "0000000000000000",
+          "CapBnd": "0000000000000000",
+          "CapAmb": "0000000000000000"
+        },
+        "exec": {
+          "Uid": "10001\t10001\t10001\t10001",
+          "Gid": "10001\t10001\t10001\t10001",
+          "NoNewPrivs": "1",
+          "CapInh": "0000000000000000",
+          "CapPrm": "0000000000000000",
+          "CapEff": "0000000000000000",
+          "CapBnd": "0000000000000000",
+          "CapAmb": "0000000000000000"
+        },
+        "child": {
+          "Uid": "10001\t10001\t10001\t10001",
+          "Gid": "10001\t10001\t10001\t10001",
+          "NoNewPrivs": "1",
+          "CapInh": "0000000000000000",
+          "CapPrm": "0000000000000000",
+          "CapEff": "0000000000000000",
+          "CapBnd": "0000000000000000",
+          "CapAmb": "0000000000000000"
+        },
+        "setuid_root_denied": true,
+        "raw_socket_denied": true,
+        "tmp_writable": true
+      }
+    }
+  },
+  "steps": [
+    {
+      "script": "verify-environment.py",
+      "exit_code": 0,
+      "seconds": 28.719
+    },
+    {
+      "script": "migrate-graph.py",
+      "exit_code": 0,
+      "seconds": 1.734
+    },
+    {
+      "script": "verify-ai.py",
+      "exit_code": 0,
+      "seconds": 122.985
+    },
+    {
+      "script": "verify-memory.py",
+      "exit_code": 0,
+      "seconds": 127.797
+    },
+    {
+      "script": "verify-context.py",
+      "exit_code": 0,
+      "seconds": 85.297
+    },
+    {
+      "script": "verify-long-memory.py",
+      "exit_code": 0,
+      "seconds": 69.735
+    },
+    {
+      "script": "verify-rag.py",
+      "exit_code": 0,
+      "seconds": 153.218
+    },
+    {
+      "script": "verify-model-slot.py",
+      "exit_code": 0,
+      "seconds": 2.016
+    },
+    {
+      "script": "verify-graph.py",
+      "exit_code": 0,
+      "seconds": 161.609
+    }
+  ],
+  "total_step_seconds": 753.11,
+  "log_sha256": {
+    "verify-environment.py": "ca576991041820ad1c2ada016079bb7095419a4888cfbcd136f832e96554575e",
+    "migrate-graph.py": "b8fa43075eba52282ccf227fa83d3fb1dff6e77a8a7a2c6df64a126e7171480b",
+    "verify-ai.py": "80fea4fadd4c365e28fd16b66bcb4d18ab56c88e6502ee85924db3c2715f0242",
+    "verify-memory.py": "a5c08ef91989ccbe79adc6d8c66c7c1dacdbaf1b7ab6867fffebc928591ed821",
+    "verify-context.py": "a7c4bc900aad0144d2af079d4027e8d79a500616cc0c1ec0adb80ba51c151123",
+    "verify-long-memory.py": "bf4a100d8d2644c0874f42d6f0399e23128f3d7b3bd7ef286f5350c4c91454f7",
+    "verify-rag.py": "f957852901f07191bb3a501114899f13b8ade702d9a95c9e0eb2727d4d0b9acd",
+    "verify-model-slot.py": "54a44a6c6243b702388e86e2b9c7f98d5a259d7dffd69147f5366e31eb983019",
+    "verify-graph.py": "6cb128fd8047e3f384123c05ade61a21f23c554091d5f6aed1a69b67ef1e8709"
+  },
+  "manifest_sha256": "e8f82aa34771d591c192523eaf4039bef66121e168a05c1588e5264631ec416f",
+  "rollback_sha256": "427b1a7dbcf72f86315637261f7fae135161b98b25d094a7f50e640db836abda",
+  "rollback_validation": "recipe parsed and path/hash/resource rejection unit-tested; actual failure rollback not exercised",
+  "images_and_volumes_preserved": true,
+  "six_non_ai_container_ids_preserved": true,
+  "all_nine_healthy": true,
+  "security_unit_tests": 44,
+  "raw_security_pass": false,
+  "candidate_vendor_open_matches": 61,
+  "raw_reference": "verification/security-scan-20261207-r2.json",
+  "raw_reference_hash_scope": "repository_git_blob_lf",
+  "raw_reference_sha256": "b6a8e0a3205b4bc67412748928666fb30b914f73453348371871fe10a5a45519",
+  "limitations": [
+    "not a CVE fix or new full-service scan",
+    "existing full raw High498/Critical26 and expired Ubuntu evidence remain blocking",
+    "protocol model fixtures, not live LLM quality/load",
+    "no Trixie adoption, database reset, operating-data approval or backup restoration"
+  ],
+  "input_sha256": {
+    "infra/compose.yml": "84f2cc1436940a9a197fc680bed23f31f5ae3f4761085e7ac5933473098bcf41",
+    ".github/workflows/environment.yml": "2b52a06311a869318963124b90acbc2887ba514b624b82287bd1a67dd3ebde8b",
+    "scripts/apply-ai-hardening.py": "684c01aa417028b5e02c874c336059461ae388ed553deaf7834b2bcabdd3f299",
+    "scripts/verify-ai-hardening.py": "57bfb880c99231edf47118b39b2b93703da128c4f407955a05e5edd62f26a7c5",
+    "scripts/tests/test_security_ai_hardening.py": "ae9d22b78a80fb1234b9a0fa1e808e1a4e3b104bf9899df02196af1f10a7004b",
+    "scripts/verify-security-evidence.py": "448f6912bd438819ced4bbbf2144dfa1a06bd2d1d50c04ca8e85fb9d8c73c35f",
+    "scripts/verify-environment.py": "7d33bb416ab953449c5c2daef6adb42b0ca8bfb730bf68181213374bdce1ba3d",
+    "scripts/verification_scope.py": "007e7868dcb60164a5403bb72427b96cf53615e687876931a5d97677433abe1a",
+    "scripts/verify-ai-candidate.py": "a08b5561cabce0e7f2765787850f3dc308bb74121d7d53536a1a4a60f54e9b82",
+    "scripts/verify-auth.py": "17bbd1c9df291c95946eb29815c013f610f12493b76e59f3eac16e5b10cc0bb8",
+    "scripts/verify-chat.py": "b5f70a7392bf8e5815663ab62f36421ecfa8714bdc4e359323d69c9836c26719",
+    "scripts/verify-ai.py": "79ea021b44854007a96b7f23a675e30eae708aca664ea561b8a8656c9085970f",
+    "scripts/verify-ai-async.py": "725c0e548e78cc804f96c6b6b90850075e5323b5602748255591de04e812979d",
+    "scripts/verify-memory.py": "691f3db20b1ab5ed9ae056e5c4c7646a5741795b70da9a58330a10fb2e8e7ab9",
+    "scripts/verify-context.py": "f5144cb54e7d246e1379122b269468fa716e6ab95753a08aa9cddb98b56216d5",
+    "scripts/verify-long-memory.py": "4ca8a69acb87c23135c0ce9de419d622cf1617d26ed537c535163528e181428b",
+    "scripts/verify-rag.py": "09ddb8d7523a2a5e81332d7948eafca3052d339a6ad96ebbcbc0c734c095e15a",
+    "scripts/verify-model-slot.py": "770a64d18080f65a3d81c32cbb608fa169b0d734c3280281a42dea4e3c95df66",
+    "scripts/verify-graph.py": "7a5ff3a40010e554c296d06b55d6d1674f820f4170adf0c1f0bf25df2b844995",
+    "scripts/migrate-graph.py": "863195687135b87a6766dd9d617bd999b8f58a7b019148ff38e57834897296d7"
+  },
+  "repository_input_sha256": {
+    "infra/compose.yml": "c00531d5ebf601b866d73bbd277c9d7c73f94e5bf9c3b3393c6e014706c9b8c3",
+    ".github/workflows/environment.yml": "200498fd06a417d77156189f631d5f20ac8affa2cecbf3b725c00a6e7e76f6d1",
+    "scripts/apply-ai-hardening.py": "684c01aa417028b5e02c874c336059461ae388ed553deaf7834b2bcabdd3f299",
+    "scripts/verify-ai-hardening.py": "57bfb880c99231edf47118b39b2b93703da128c4f407955a05e5edd62f26a7c5",
+    "scripts/tests/test_security_ai_hardening.py": "ae9d22b78a80fb1234b9a0fa1e808e1a4e3b104bf9899df02196af1f10a7004b",
+    "scripts/verify-security-evidence.py": "448f6912bd438819ced4bbbf2144dfa1a06bd2d1d50c04ca8e85fb9d8c73c35f",
+    "scripts/verify-environment.py": "585764645e902e67e11b8f315689c2e0b98994def555834208df3afc6fe45caf",
+    "scripts/verification_scope.py": "007e7868dcb60164a5403bb72427b96cf53615e687876931a5d97677433abe1a",
+    "scripts/verify-ai-candidate.py": "a08b5561cabce0e7f2765787850f3dc308bb74121d7d53536a1a4a60f54e9b82",
+    "scripts/verify-auth.py": "0e137b84d8670d535d6902877f3c5da27cbcc69fbb29395e14f22e88c65ef1b0",
+    "scripts/verify-chat.py": "919aeb6955958a96ed164edcd5a8c0a3ce3299dcccf31443f68a8030fa61b716",
+    "scripts/verify-ai.py": "a72a1de0fece8500861ba4723a9d4f0cdbcecb349bafceda6bdd6f2a59c16db4",
+    "scripts/verify-ai-async.py": "725c0e548e78cc804f96c6b6b90850075e5323b5602748255591de04e812979d",
+    "scripts/verify-memory.py": "691f3db20b1ab5ed9ae056e5c4c7646a5741795b70da9a58330a10fb2e8e7ab9",
+    "scripts/verify-context.py": "f5144cb54e7d246e1379122b269468fa716e6ab95753a08aa9cddb98b56216d5",
+    "scripts/verify-long-memory.py": "d1b94f640021fb68de94f6a59913b816eb9c212a59254b642548ea6880fbd9ca",
+    "scripts/verify-rag.py": "186ad58abb258f2912c878319740bb11b32721be8a2dcb4166cebd200433e36e",
+    "scripts/verify-model-slot.py": "cecd938b80e5ded24ba8f6c6b845702907f5b565f0a8a561a5dff6dc4c2fe310",
+    "scripts/verify-graph.py": "323210ea702d0dba7169803beb45ed53309694564d6073a70da4e0177bf671b6",
+    "scripts/migrate-graph.py": "4fae81e9b35bc5ca523455e3012c2302a7da28117a44f19a7e12e633a26701c1"
+  },
+  "repository_input_blob_ids": {
+    "infra/compose.yml": "57e4dd514209c306039feeb8ab895fbae8aba90d",
+    ".github/workflows/environment.yml": "6988e4fc374ea2dc74495ecc165f1913f5220c9f",
+    "scripts/apply-ai-hardening.py": "bb252e4a5081d8db7ecc429608641624870e7e81",
+    "scripts/verify-ai-hardening.py": "846ec8f48981b8c4363ce2699b62013beda47265",
+    "scripts/tests/test_security_ai_hardening.py": "a31cb74fb160bdac0968a13ff158a669afb105fa",
+    "scripts/verify-security-evidence.py": "f746785ef4c7e49dd38a6499d863c6acad3a1d76",
+    "scripts/verify-environment.py": "be0afdc0e8b5bb9e25cd575a8c1185ef9b0e0ea7",
+    "scripts/verification_scope.py": "31ad03dccaa1c740c81bb04c12c6b26e640ac7b1",
+    "scripts/verify-ai-candidate.py": "f866640af1b69e5ec90bfbb16d043274725b5e7d",
+    "scripts/verify-auth.py": "5116b6853b6e72be728a6f70d884b2aef2211cf9",
+    "scripts/verify-chat.py": "aa9db6656ad07c47461dd714391bc361fe200c7a",
+    "scripts/verify-ai.py": "63465df116666e04379b974866a7f9b2f26790b0",
+    "scripts/verify-ai-async.py": "01cd5bc1462bfe217be5da60ad7dc36b00a86986",
+    "scripts/verify-memory.py": "aa09f0417a207647d7e6f1eae6838e154665ed16",
+    "scripts/verify-context.py": "132948a7b747cb2676274af567a3c2428bbf5174",
+    "scripts/verify-long-memory.py": "fa23e6e0345f1dedba897a0c575dd9cda43fcc8a",
+    "scripts/verify-rag.py": "c31727d3cd2c577a43612e9811f7b4e815f24939",
+    "scripts/verify-model-slot.py": "f9627c2f1ceb1b695276a85b7c8a779072568673",
+    "scripts/verify-graph.py": "e52a4639eefca1a51b0598b97386f06169b6be29",
+    "scripts/migrate-graph.py": "9ad9df91198582e96db6203cd5565f74ea93c300"
+  },
+  "input_serialization": {
+    "infra/compose.yml": "crlf",
+    ".github/workflows/environment.yml": "crlf",
+    "scripts/apply-ai-hardening.py": "git",
+    "scripts/verify-ai-hardening.py": "git",
+    "scripts/tests/test_security_ai_hardening.py": "git",
+    "scripts/verify-security-evidence.py": "git",
+    "scripts/verify-environment.py": "crlf",
+    "scripts/verification_scope.py": "git",
+    "scripts/verify-ai-candidate.py": "git",
+    "scripts/verify-auth.py": "crlf",
+    "scripts/verify-chat.py": "crlf",
+    "scripts/verify-ai.py": "crlf",
+    "scripts/verify-ai-async.py": "git",
+    "scripts/verify-memory.py": "git",
+    "scripts/verify-context.py": "git",
+    "scripts/verify-long-memory.py": "crlf",
+    "scripts/verify-rag.py": "crlf",
+    "scripts/verify-model-slot.py": "crlf",
+    "scripts/verify-graph.py": "crlf",
+    "scripts/migrate-graph.py": "crlf"
+  }
+}

@@ -1,5 +1,5 @@
 import pytest
-from app.memory import window
+from app.services.memory import window
 
 
 def pair(q, a):

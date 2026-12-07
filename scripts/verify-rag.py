@@ -24,7 +24,7 @@ def replace(c,d,text):return c.call('POST','/learning/documents/'+d['id']+'/repl
 
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--live',action='store_true');live=parser.parse_args().live
-    c,other,teacher=auth.Client(),auth.Client(),auth.Client();original=list(env.COMPOSE);override=ROOT/'outputs/rag-verification/compose.stub.yml';changed=False
+    c,other,teacher=auth.Client(),auth.Client(),auth.Client();original=list(env.COMPOSE);override=env.OUTPUT_ROOT/'rag-verification/compose.stub.yml';changed=False
     fault='rag_fixture_'+uuid.uuid4().hex
     try:
         env.command('stop','ai-worker','memory-worker')

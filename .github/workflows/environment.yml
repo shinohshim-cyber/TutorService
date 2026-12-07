@@ -16,6 +16,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version-file: frontend/.node-version
@@ -42,11 +44,29 @@ jobs:
           python -m pip install --require-hashes -r ai-service/requirements-dev.lock
           cd ai-service
           python -m pytest -q
+      - name: Verify isolated Python 3.12 base candidate without service data
+        run: |
+          docker build --build-context ai-tests=./ai-service/tests -f verification/ai-base-candidate/Dockerfile -t tutorservice-verification-ai-trixie:ci ai-service
+          docker run --rm --label tutorservice.verification=ai-base-candidate --network none --read-only --tmpfs /tmp:rw,nosuid,noexec,size=128m --memory 768m --cpus 1 --pids-limit 128 --cap-drop ALL --security-opt no-new-privileges tutorservice-verification-ai-trixie:ci
       - name: Generate temporary local environment
         shell: pwsh
         run: ./scripts/Initialize-Environment.ps1
+      - name: Verify source history and published security evidence
+        run: |
+          python scripts/verify-source-security.py
+          python scripts/verify-security-evidence.py
+      - name: Verify security inventory and vendor evidence rejection
+        run: python -m unittest discover -s scripts/tests -p 'test_security_*.py' -v
+      - name: Reject unsafe candidate verification scope and recovery
+        run: python -m unittest discover -s scripts/tests -p test_candidate_isolation.py -v
       - name: Build and start all services
         run: docker compose --env-file .env -f infra/compose.yml up -d --build --wait --wait-timeout 240
+      - name: Verify AI PID1 and child kernel privilege restrictions
+        run: python scripts/verify-ai-hardening.py
+      - name: Verify Redis image AOF/RDB, modules and Streams round-trip
+        run: python scripts/verify-redis-image-compat.py
+      - name: Verify minimal runtime preserves Java and PostgreSQL native files
+        run: python scripts/verify-runtime-minimal.py
       - name: Verify infrastructure and migration replay
         run: python scripts/verify-environment.py
       - name: Apply explicit versioned Neo4j schema
@@ -71,6 +91,10 @@ jobs:
         run: python scripts/verify-graph.py
       - name: Verify integrated role workspace, learning scope and accessible UI journeys
         run: python scripts/verify-ui.py
+      - name: Measure 50 synthetic users with durable chat and real WebSockets
+        run: python scripts/verify-performance.py
+      - name: Verify final AI privilege state after fixture recreation
+        run: python scripts/verify-ai-hardening.py
       - name: Stop CI services
         if: always()
         run: docker compose --env-file .env -f infra/compose.yml down

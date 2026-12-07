@@ -1,15 +1,51 @@
 """Phase6 uses real PG/Redis/Saver; fixtures and time shifts are owned UUIDs only."""
 import concurrent.futures
+from contextlib import contextmanager
 import hashlib
 import importlib.util
+import json
 from pathlib import Path
+import subprocess
 import threading
+import time
 import uuid
 
 ROOT=Path(__file__).resolve().parents[1]
 spec=importlib.util.spec_from_file_location('jobs',ROOT/'scripts/verify-ai-async.py')
 j=importlib.util.module_from_spec(spec);spec.loader.exec_module(j)
 env,auth=j.env,j.auth
+
+
+@contextmanager
+def relocated_ai_service():
+    """Reserve only the fixture's old address, forcing real DNS-based recovery."""
+    def docker(*args):
+        result=subprocess.run([env.DOCKER,*args],capture_output=True,text=True,timeout=90)
+        if result.returncode:raise RuntimeError('AI restart fixture failed: '+args[0])
+        return result.stdout.strip()
+    identifier=env.command('ps','-q','ai-service')
+    assert docker('inspect','--format','{{index .Config.Labels "com.docker.compose.project"}}',identifier)==env.PROJECT
+    networks=json.loads(docker('inspect','--format','{{json .NetworkSettings.Networks}}',identifier))
+    assert len(networks)==1
+    network,details=next(iter(networks.items()));old_address=details['IPAddress']
+    image=docker('inspect','--format','{{.Image}}',identifier)
+    name='tutor-ai-dns-probe-'+uuid.uuid4().hex;created=False
+    try:
+        env.command('stop','ai-service')
+        docker('create','--name',name,'--label','tutorservice.dns-probe='+name,
+               '--network',network,'--ip',old_address,'--read-only','--cap-drop','ALL',
+               '--security-opt','no-new-privileges','--memory','64m','--entrypoint','sleep',image,'180')
+        created=True;docker('start',name)
+        env.command('start','ai-service')
+        env.command('up','-d','--no-deps','--wait','--wait-timeout','120','ai-service')
+        current=json.loads(docker('inspect','--format','{{json .NetworkSettings.Networks}}',identifier))
+        assert current[network]['IPAddress']!=old_address, 'AI restart must exercise a changed address'
+        yield
+    finally:
+        if created:
+            assert docker('inspect','--format','{{index .Config.Labels "tutorservice.dns-probe"}}',name)==name
+            docker('rm','-f',name)
+        env.command('up','-d','--no-deps','--wait','--wait-timeout','120','ai-service')
 
 
 def keys(session):
@@ -47,7 +83,7 @@ def inspect_memory(session, action):
     code="""
 import asyncio,os,uuid
 from sqlalchemy import text
-from app.memory import ShortMemory
+from app.services.memory import ShortMemory
 async def main():
  memory=ShortMemory(os.environ['AI_DB_URL'],os.environ['CHECKPOINT_REDIS_PASSWORD'])
  try:
@@ -73,7 +109,11 @@ def claim(student,session,question='가상 질문'):
 
 def main():
     c=auth.Client();blocked=False
-    try:        env.command('stop','memory-worker')
+    try:
+        # A fresh JVM makes the first internal HTTP DNS lookup recent.
+        env.command('restart','backend')
+        env.command('up','-d','--no-deps','--wait','--wait-timeout','180','backend')
+        env.command('stop','memory-worker')
 
         env.command('stop','ai-worker')
         email=auth.email('memory');auth.signup(c,email);c.login(email);twin=auth.Client();twin.login(email)
@@ -88,9 +128,10 @@ def main():
         j.wait(lambda:all(86390 <= int(env.redis('checkpoint-redis','TTL',k)) <=86400 for k in keys(s)))
         print('PASS MEM-01: real AsyncRedisSaver JSON checkpoint/pointer, candidate isolation and atomic accepted head',flush=True)
 
-        env.command('restart','ai-service');env.command('up','-d','--no-deps','--wait','--wait-timeout','120','ai-service')
-        job2,e2=claim(c,s,'이전 가상 기억을 이어 주세요')
-        history=memory(job2,e2)['history'];assert history==[{'role':'USER','content':'가상 질문'},{'role':'ASSISTANT','content':'기억할 가상 답변'}]
+        with relocated_ai_service():
+            job2,e2=claim(c,s,'이전 가상 기억을 이어 주세요')
+            history=memory(job2,e2)['history'];assert history==[{'role':'USER','content':'가상 질문'},{'role':'ASSISTANT','content':'기억할 가상 답변'}]
+        print('PASS MEM-DNS: changed AI service IP restores accepted dialogue without HTTP retries',flush=True)
         assert all(env.redis('checkpoint-redis','TTL',k)=='-1' for k in keys(s))
         c.call('POST','/ai/jobs/'+job2+'/cancel')
         memory(job2,e2,'취소된 기억',409)
@@ -158,7 +199,13 @@ def main():
         # Redis outage never weakens database cancellation/deletion authority.
         os=j.session(c);oj,oe=claim(c,os);memory(oj,oe,'장애 직전 후보')
         env.command('stop','checkpoint-redis');blocked=True
+        before=env.sql("SELECT count(*) FROM aichat.ai_jobs WHERE session_id='"+os+"'")
+        outage_start=time.monotonic()
         j.enqueue(c,os,expected=503)
+        outage_seconds=time.monotonic()-outage_start
+        assert outage_seconds<10, 'Redis outage must fail before the 15-second API client deadline'
+        assert env.sql("SELECT count(*) FROM aichat.ai_jobs WHERE session_id='"+os+"'")==before
+        print(f'PASS MEM-OUTAGE: enqueue rejected in {outage_seconds:.3f}s without registering an unpinned job',flush=True)
         c.call('DELETE','/ai/sessions/'+os,expected=202)
         env.command('up','-d','--wait','--wait-timeout','120','checkpoint-redis');blocked=False
         memory(oj,oe,'복구 후 오래된 쓰기',409);j.wait(lambda:not keys(os))

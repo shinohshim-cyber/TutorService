@@ -11,9 +11,12 @@ from fastapi import HTTPException
 from pypdf import PdfWriter
 from pypdf.generic import NameObject,DictionaryObject,DecodedStreamObject
 from app.rag_parser import pages,chunks
-from app.rag import Rag,ParseInput,EmbedInput,MODEL,DIGEST
+from app.services.rag import Rag, MODEL, DIGEST
+from app.schemas.rag import ParseInput, EmbedInput
 from app.context import prepare,empty,Budget,rag_quotes,estimate
-from app.tutor import Tutor,ModelSettings,Context
+from app.services.tutor import Tutor
+from app.core.config import ModelSettings
+from app.schemas.tutor import Context
 from langchain_core.messages import AIMessage
 
 

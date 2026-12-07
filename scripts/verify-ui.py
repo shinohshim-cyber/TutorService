@@ -1,5 +1,5 @@
 """Real PG/HTTP and Playwright integrated workspace; owned synthetic fixtures only."""
-import importlib.util,json,os,subprocess,sys,uuid
+import argparse,importlib.util,json,os,subprocess,sys,uuid
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 spec=importlib.util.spec_from_file_location('graph_checks',ROOT/'scripts/verify-graph.py');g=importlib.util.module_from_spec(spec);spec.loader.exec_module(g)
@@ -19,6 +19,7 @@ def cleanup():
 
 
 def main():
+    parser=argparse.ArgumentParser();parser.add_argument('--test-file',choices=['security.spec.ts','workspace.spec.ts']);args=parser.parse_args()
     OUTPUT.mkdir(parents=True,exist_ok=True);original=list(env.COMPOSE);changed=False
     override=OUTPUT/'compose.stub.yml';c,t,o=auth.Client(),auth.Client(),auth.Client()
     try:
@@ -57,10 +58,11 @@ def main():
         env.command('up','-d','--no-deps','--wait','--wait-timeout','120','ai-worker','memory-worker')
         data={'studentEmail':se,'teacherEmail':te,'otherEmail':oe,'password':auth.PASSWORD,'studentId':student['id'],'sourceSession':source,'memoryId':before['observations']['items'][0]['memoryId'],'families':[]}
         FIXTURE.write_text(json.dumps(data),encoding='utf-8')
-        result=subprocess.run(['npx.cmd' if os.name=='nt' else 'npx','playwright','test'],cwd=ROOT/'frontend')
+        result=subprocess.run(['npx.cmd' if os.name=='nt' else 'npx','playwright','test']+([args.test_file] if args.test_file else []),cwd=ROOT/'frontend')
         assert result.returncode==0,'Playwright workspace journey failed'
-        after=c.call('GET','/learning/overview')[1];assert after['observations']['items']==[]
-        print('PASS UI: updated personal analysis reflects memory deletion; UI, keyboard and accessibility checks complete',flush=True)
+        after=c.call('GET','/learning/overview')[1]
+        if args.test_file!='security.spec.ts':assert after['observations']['items']==[]
+        print('PASS UI security: account-transition regression' if args.test_file=='security.spec.ts' else 'PASS UI: updated personal analysis reflects memory deletion; UI, keyboard and accessibility checks complete',flush=True)
     finally:
         env.command('stop','ai-worker','memory-worker')
         if FIXTURE.exists():

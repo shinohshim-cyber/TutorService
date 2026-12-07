@@ -1,6 +1,7 @@
 package com.tutorservice.chat.service;
 
 import com.tutorservice.chat.dto.ChatDtos.*;
+import com.tutorservice.chat.dto.MessageView;
 import com.tutorservice.chat.entity.*;
 import com.tutorservice.chat.repository.ChatRepository;
 import com.tutorservice.common.web.*;
@@ -33,16 +34,15 @@ public class ChatService {
         if(body==null) throw ApiException.invalid();String value=body.replace("\r\n","\n").strip();
         if(value.isBlank()||value.getBytes(StandardCharsets.UTF_8).length>8000||value.chars().anyMatch(c->(c<32&&c!='\n'&&c!='\t')||c==127)) throw ApiException.invalid();return value;
     }
-    @Transactional public ChatMessage send(AuthPrincipal actor,UUID id,Send input) {
+    @Transactional public MessageView send(AuthPrincipal actor,UUID id,Send input) {
         var room=lock(actor,id);String body=canonical(input.body());if(input.clientMessageId()==null) throw ApiException.invalid();
         rate.rate("chat-send",actor.userId().toString(),60,60);
         String hash=MemberService.sha256(body+"\0"+(input.replyToId()==null?"":input.replyToId()));
         var old=repo.existing(id,actor.userId(),input.clientMessageId());
-        if(old.isPresent()) { if(!hash.equals(repo.hash(old.get().id()))) throw new ApiException(409,"IDEMPOTENCY_CONFLICT","같은 전송 키로 다른 내용을 보낼 수 없습니다.");return old.get(); }
+        if(old.isPresent()) { if(!hash.equals(repo.hash(old.get().id()))) throw new ApiException(409,"IDEMPOTENCY_CONFLICT","같은 전송 키로 다른 내용을 보낼 수 없습니다.");return MessageView.of(old.get()); }
         if(input.replyToId()!=null&&repo.message(id,input.replyToId()).isEmpty()) throw ApiException.missing();
-        return repo.insert(room,actor.userId(),input.clientMessageId(),body,input.replyToId(),hash);
+        return MessageView.of(repo.insert(room,actor.userId(),input.clientMessageId(),body,input.replyToId(),hash));
     }
-    public record MessagePage(List<com.tutorservice.chat.dto.MessageView> items,String nextCursor,boolean hasMore,String beforeCursor,String afterCursor) {}
     public MessagePage messages(AuthPrincipal actor,UUID room,String before,String after,int limit) {
         access(actor,room);PageResult.limit(limit);if(before!=null&&after!=null) throw ApiException.invalid();
         boolean forward=after!=null;long seq=forward?cursor.decode(room,after):before==null?Long.MAX_VALUE:cursor.decode(room,before);

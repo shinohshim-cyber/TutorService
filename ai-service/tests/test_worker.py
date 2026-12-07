@@ -4,7 +4,7 @@ import uuid
 import httpx
 from langchain_core.language_models.fake_chat_models import FakeListChatModel
 from app.worker import Worker, Settings
-from app.tutor import TutorInput
+from app.schemas.tutor import TutorInput
 
 
 def claim():

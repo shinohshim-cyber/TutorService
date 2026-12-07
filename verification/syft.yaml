@@ -1,0 +1,5 @@
+# Keep build-time JavaScript dependencies inside the source SBOM scope.
+check-for-app-update: false
+exclude: []
+javascript:
+  include-dev-dependencies: true

@@ -19,7 +19,7 @@ def count(s,table,where='true'):
 
 def main():
     student,other=auth.Client(),auth.Client();original=list(env.COMPOSE)
-    override=ROOT/'outputs/context-verification/compose.stub.yml';changed=False
+    override=env.OUTPUT_ROOT/'context-verification/compose.stub.yml';changed=False
     fault='context_fixture_'+uuid.uuid4().hex
     try:        env.command('stop','memory-worker')
 

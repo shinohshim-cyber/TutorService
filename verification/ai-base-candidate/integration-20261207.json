@@ -1,0 +1,425 @@
+{
+  "checked_on": "2026-12-07 Asia/Seoul",
+  "scope": "isolated synthetic integration with actual Linux PG/Redis/Neo4j/HTTP/WS; protocol model fixtures",
+  "functional_pass": true,
+  "original_restored": true,
+  "original_restored_at_utc": "2026-12-07T06:11:16.628367+00:00",
+  "original_matches_last_full_security_inventory": true,
+  "raw_reference": "verification/security-scan-20261207-r2.json",
+  "raw_reference_hash_scope": "repository_git_blob_lf",
+  "raw_reference_sha256": "b6a8e0a3205b4bc67412748928666fb30b914f73453348371871fe10a5a45519",
+  "security_pass": false,
+  "product_adopted": false,
+  "full_service_security_coverage": false,
+  "project": "tutorservice-candidate-6c2bf86dd927",
+  "candidate_runtime_image": "sha256:61c8b62743fc211752856bec84bc2db960de5ff92d671a6aac659d35c355687d",
+  "original_inventory": [
+    {
+      "service": "ai-worker",
+      "id": "77cf7c690a22a58f32b46a06c347faf2b9a348146229031a63653836f7f4ee3e",
+      "image": "sha256:dff5613fee61265071d91a3514f37fd9c6879c5f26f9ae49e831b39f70c57ead",
+      "volumes": [
+        "tutorservice_model-lock-data"
+      ]
+    },
+    {
+      "service": "ai-service",
+      "id": "2a14f98659a05b8b3f181595b4052f22cd605478e6701ccbd0fab235dad9eba5",
+      "image": "sha256:7b41298491138cb771c73838f97bef7b7e9c8f3399db5b37bcd31885b5a93c33",
+      "volumes": [
+        "tutorservice_model-lock-data"
+      ]
+    },
+    {
+      "service": "neo4j",
+      "id": "23973984a1ace702a6558ac740e4c583a13b2a2e4fbcfd59a687159aee69193b",
+      "image": "sha256:54512530d1a6a67dbcfca3f007869b296b88d193abffe13d8b2e9b42172cb0ed",
+      "volumes": [
+        "e92f6cf7e9070b71e8627573b45d6fa904f5e8287f616c4068a41a47e97ded66",
+        "tutorservice_neo4j-data"
+      ]
+    },
+    {
+      "service": "postgres",
+      "id": "d322e298e3f8a1581c2babbfc6777cc418287e94e0dbe61cf53c7aa8e3c2b17c",
+      "image": "sha256:6d43b49b19123e7a780378d61d2e9c93589c537b56b04d43425eaf0e067ac919",
+      "volumes": [
+        "tutorservice_postgres-data"
+      ]
+    },
+    {
+      "service": "checkpoint-redis",
+      "id": "78968ed4e25d133f6c07a7ed2a87fc1d84c0f35b68ce80173d70d596ccf064b1",
+      "image": "sha256:67410eabe156429ccddeb97ff85d7d5d171aefd5d3a0f97666e02cc4f96cf4d0",
+      "volumes": [
+        "tutorservice_checkpoint-data"
+      ]
+    },
+    {
+      "service": "redis",
+      "id": "3649ddbe661b56ba48301d71cc54c1de23a68d71d85ed016ede733998203f2bf",
+      "image": "sha256:67410eabe156429ccddeb97ff85d7d5d171aefd5d3a0f97666e02cc4f96cf4d0",
+      "volumes": [
+        "tutorservice_redis-data"
+      ]
+    },
+    {
+      "service": "backend",
+      "id": "4ed48d74c970a02f9df9201d90cf951c25c628546f9b10462330a601a579f809",
+      "image": "sha256:80122ab60fbedbff795548e758dcd912f75815e04cdf5021da730c4ed7064e87",
+      "volumes": []
+    },
+    {
+      "service": "memory-worker",
+      "id": "a361b899bee3b0fda9fa23fa013ddb04fe6a63d552589d2937d0e6a3938f1308",
+      "image": "sha256:8912f909f9d2773e3f3fa04dbc9c2f0adcf5c5131b2d260979bd031c9787bfcc",
+      "volumes": []
+    },
+    {
+      "service": "frontend",
+      "id": "f0cc4b21ff9299df2fd541e4da9fbd39c13cd26e5e0b7709ab37e895de36cc15",
+      "image": "sha256:3fea9a641fb02a8b5a70c24f7a0a05405d91961041b6087dc6631e78577d3a77",
+      "volumes": []
+    }
+  ],
+  "candidate_initial_inventory": [
+    {
+      "service": "frontend",
+      "id": "38a05a531bf8a1a8a86292ce32760418bcdbaeedde5f149f1376294b67581538",
+      "image": "sha256:3fea9a641fb02a8b5a70c24f7a0a05405d91961041b6087dc6631e78577d3a77",
+      "volumes": []
+    },
+    {
+      "service": "memory-worker",
+      "id": "9d991def4097f5bde30c4df84da7a321c69babcf9821984f8b996bc80c8926b7",
+      "image": "sha256:61c8b62743fc211752856bec84bc2db960de5ff92d671a6aac659d35c355687d",
+      "volumes": []
+    },
+    {
+      "service": "ai-worker",
+      "id": "52224a35ce0071c29a311cdfbd2550cfb9a370a24aeba8fffa924bb4d9e6cdfd",
+      "image": "sha256:61c8b62743fc211752856bec84bc2db960de5ff92d671a6aac659d35c355687d",
+      "volumes": [
+        "tutorservice-candidate-6c2bf86dd927_model-lock-data"
+      ]
+    },
+    {
+      "service": "backend",
+      "id": "d7d4ab315e004d7181c0b457453d0566e60afee39b06a943edb24349825305c8",
+      "image": "sha256:80122ab60fbedbff795548e758dcd912f75815e04cdf5021da730c4ed7064e87",
+      "volumes": []
+    },
+    {
+      "service": "ai-service",
+      "id": "a28c19c7737b0f0611a3397286fbc2f4561d5e357697a1852b9c682639210c92",
+      "image": "sha256:61c8b62743fc211752856bec84bc2db960de5ff92d671a6aac659d35c355687d",
+      "volumes": [
+        "tutorservice-candidate-6c2bf86dd927_model-lock-data"
+      ]
+    },
+    {
+      "service": "redis",
+      "id": "ebf5beeeabeba010ce04f92d243c1f4bc4c80ed8362952c27d9c942ee6d7236a",
+      "image": "sha256:67410eabe156429ccddeb97ff85d7d5d171aefd5d3a0f97666e02cc4f96cf4d0",
+      "volumes": [
+        "tutorservice-candidate-6c2bf86dd927_redis-data"
+      ]
+    },
+    {
+      "service": "postgres",
+      "id": "83e42f355cc5a3d6a399832bdbfd584f27d71383d354b49f2a9b2c3bd0a214a9",
+      "image": "sha256:6d43b49b19123e7a780378d61d2e9c93589c537b56b04d43425eaf0e067ac919",
+      "volumes": [
+        "tutorservice-candidate-6c2bf86dd927_postgres-data"
+      ]
+    },
+    {
+      "service": "checkpoint-redis",
+      "id": "f56d619fe0167a73a2de7bffe6b4e5904905bb107ff0e4f7d9563ca822c6a587",
+      "image": "sha256:67410eabe156429ccddeb97ff85d7d5d171aefd5d3a0f97666e02cc4f96cf4d0",
+      "volumes": [
+        "tutorservice-candidate-6c2bf86dd927_checkpoint-data"
+      ]
+    },
+    {
+      "service": "neo4j",
+      "id": "ac1c27facee93ad880076eaf707f6e0c2b703eea1352d72caaabe341e4be4a39",
+      "image": "sha256:54512530d1a6a67dbcfca3f007869b296b88d193abffe13d8b2e9b42172cb0ed",
+      "volumes": [
+        "tutorservice-candidate-6c2bf86dd927_neo4j-data",
+        "tutorservice-candidate-6c2bf86dd927_neo4j-logs"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "script": "verify-environment.py",
+      "exit_code": 0,
+      "seconds": 36.906
+    },
+    {
+      "script": "migrate-graph.py",
+      "exit_code": 0,
+      "seconds": 5.235
+    },
+    {
+      "script": "verify-ai.py",
+      "exit_code": 0,
+      "seconds": 123.296
+    },
+    {
+      "script": "verify-memory.py",
+      "exit_code": 0,
+      "seconds": 129.719
+    },
+    {
+      "script": "verify-context.py",
+      "exit_code": 0,
+      "seconds": 85.953
+    },
+    {
+      "script": "verify-long-memory.py",
+      "exit_code": 0,
+      "seconds": 66.922
+    },
+    {
+      "script": "verify-rag.py",
+      "exit_code": 0,
+      "seconds": 153.344
+    },
+    {
+      "script": "verify-model-slot.py",
+      "exit_code": 0,
+      "seconds": 2.203
+    },
+    {
+      "script": "verify-graph.py",
+      "exit_code": 0,
+      "seconds": 189.266
+    }
+  ],
+  "total_step_seconds": 792.844,
+  "log_sha256": {
+    "verify-environment.py": "ca576991041820ad1c2ada016079bb7095419a4888cfbcd136f832e96554575e",
+    "migrate-graph.py": "35cd132512a22e6db18d5d9f493c4fb03016557dfcc028a3280fc4dbbd088253",
+    "verify-ai.py": "80fea4fadd4c365e28fd16b66bcb4d18ab56c88e6502ee85924db3c2715f0242",
+    "verify-memory.py": "309b12dbe4e1d9860462cd245a73565d075ff1395f810bea90f66116adecfea7",
+    "verify-context.py": "a7c4bc900aad0144d2af079d4027e8d79a500616cc0c1ec0adb80ba51c151123",
+    "verify-long-memory.py": "bf4a100d8d2644c0874f42d6f0399e23128f3d7b3bd7ef286f5350c4c91454f7",
+    "verify-rag.py": "66042f02b5a90862e764385cfc2f4c1a2e19217b8af058e6e325c0ec791b8565",
+    "verify-model-slot.py": "54a44a6c6243b702388e86e2b9c7f98d5a259d7dffd69147f5366e31eb983019",
+    "verify-graph.py": "703d166e3ebbff4eb6988c40665c2b7596f5d52a3ea86a26a59c0005cd61c989"
+  },
+  "failed_first_attempt": {
+    "project": "tutorservice-candidate-b99b4d7bb96c",
+    "functional_pass": false,
+    "original_restored": true,
+    "steps": [
+      {
+        "script": "verify-environment.py",
+        "exit_code": 0,
+        "seconds": 29.36
+      },
+      {
+        "script": "migrate-graph.py",
+        "exit_code": 0,
+        "seconds": 4.968
+      },
+      {
+        "script": "verify-ai.py",
+        "exit_code": 1,
+        "seconds": 103.703
+      }
+    ],
+    "reason": "harness rejected kill/logs fault injection; recovery initially rejected Neo4j anonymous logs volume. Guard and explicit project log volume fixed; no product data deleted."
+  },
+  "linux_unit_tests": {
+    "passed": 125,
+    "seconds": 4.99,
+    "image": "tutorservice-verification-ai-trixie:integration-tests",
+    "runtime_layers": [
+      "sha256:54ae9782e24f4abba5eebc5cc388f983b590abb011b69f20e0e592240bb7a698",
+      "sha256:dc8af65e94dc68431087c659ec8fe872bd0554ddbfd8c82fdab7ce035d778857",
+      "sha256:e1beed03d15a898c7106b87ab2c37ddd392bd1f69b08600b6c886b5b80bc1ae6",
+      "sha256:7283aa26293991a17d79b1cdb1da7786e3242b5caa67439cec6964ee545ff2b8",
+      "sha256:e651a40bd909ac2a9ee64f83fef4430da3f370c4bed148a5bd5f04842a24d7fc",
+      "sha256:c1dd16309a4d2c2c76f3f053854ed90e0b445f1a96ca63e3605167b756ee01c6",
+      "sha256:3e6e0078bceb2f69d1d5ed9f94048da534310f68d5a7a8eb03048f9409a2aa33",
+      "sha256:d968d4fbfadbe9b2ce21841e04bccb95eabf2b7e3a433d32e5c788597a001bbd",
+      "sha256:f6f534bb3c703ce21e125082c4b6a87a230ce6261bbfbb4980cc8104622810a7",
+      "sha256:2e354a57202c24f9c08e825f810631ca6960eecaf6c8427ff56652d0283b2f6d"
+    ],
+    "test_layers": [
+      "sha256:54ae9782e24f4abba5eebc5cc388f983b590abb011b69f20e0e592240bb7a698",
+      "sha256:dc8af65e94dc68431087c659ec8fe872bd0554ddbfd8c82fdab7ce035d778857",
+      "sha256:e1beed03d15a898c7106b87ab2c37ddd392bd1f69b08600b6c886b5b80bc1ae6",
+      "sha256:7283aa26293991a17d79b1cdb1da7786e3242b5caa67439cec6964ee545ff2b8",
+      "sha256:e651a40bd909ac2a9ee64f83fef4430da3f370c4bed148a5bd5f04842a24d7fc",
+      "sha256:c1dd16309a4d2c2c76f3f053854ed90e0b445f1a96ca63e3605167b756ee01c6",
+      "sha256:3e6e0078bceb2f69d1d5ed9f94048da534310f68d5a7a8eb03048f9409a2aa33",
+      "sha256:d968d4fbfadbe9b2ce21841e04bccb95eabf2b7e3a433d32e5c788597a001bbd",
+      "sha256:f6f534bb3c703ce21e125082c4b6a87a230ce6261bbfbb4980cc8104622810a7",
+      "sha256:2e354a57202c24f9c08e825f810631ca6960eecaf6c8427ff56652d0283b2f6d",
+      "sha256:063d96f8c31c3b5c33aa994aac0bf0a01135d4c53b963b58c9172fa632fae734",
+      "sha256:bc1d6b0781f7102a7123133a85d032da4a5a327441e6fa5264ece8b1c16ace2c",
+      "sha256:ae4a8c4e773c1f87ecd0e6801c82036084033381f8f4cf9541f7da0c3affadc1"
+    ],
+    "runtime_filesystem_is_test_parent": true,
+    "image_id": "sha256:f686d3cd2adaa6c201f10a9534d27e27b9900449e3f3234f59fd0d920b6f9b3f"
+  },
+  "isolation_tests": 9,
+  "security_rejection_tests": 31,
+  "runtime_comparison": {
+    "bookworm": {
+      "image": "sha256:7b41298491138cb771c73838f97bef7b7e9c8f3399db5b37bcd31885b5a93c33",
+      "packages": 183,
+      "counts": {
+        "Negligible": 95,
+        "Critical": 4,
+        "Medium": 166,
+        "High": 91,
+        "Low": 26,
+        "Unknown": 27
+      },
+      "sbom_sha256": "dd8de2d079f6c886ea75148857089db5b35c99a11412c710c849f3b79df186d7",
+      "report_sha256": "5e238a338f100a6af0d76ad898fe6f5bd4d69fb8fd15d48803e4284b25a52459",
+      "security_pass": false,
+      "matcher_suppressions": 1,
+      "database": {
+        "schemaVersion": "v6.1.10",
+        "from": "https://grype.anchore.io/databases/v6/vulnerability-db_v6.1.10_2026-12-06T00:22:39Z_1796538004.tar.zst?checksum=sha256%3A0a1374c49ff7d19ba620501b73b6316fcac293a89651ed2dd2bd01dcf15c7e3c",
+        "built": "2026-12-06T06:20:04Z",
+        "path": ".tools\\security\\grype-db\\6\\vulnerability.db",
+        "valid": true
+      }
+    },
+    "trixie-runtime": {
+      "image": "sha256:61c8b62743fc211752856bec84bc2db960de5ff92d671a6aac659d35c355687d",
+      "packages": 167,
+      "counts": {
+        "Medium": 85,
+        "High": 62,
+        "Negligible": 62,
+        "Low": 17
+      },
+      "sbom_sha256": "653f25beef4862eef211188f980da538a764d12918ade58026b4d243f55560f3",
+      "report_sha256": "3de9984a4fcc7ac5b449d7dcff09c7106d33b76138377dc39f2219edcabe8ac4",
+      "security_pass": false,
+      "matcher_suppressions": 0,
+      "database": {
+        "schemaVersion": "v6.1.10",
+        "from": "https://grype.anchore.io/databases/v6/vulnerability-db_v6.1.10_2026-12-06T00:22:39Z_1796538004.tar.zst?checksum=sha256%3A0a1374c49ff7d19ba620501b73b6316fcac293a89651ed2dd2bd01dcf15c7e3c",
+        "built": "2026-12-06T06:20:04Z",
+        "path": ".tools\\security\\grype-db\\6\\vulnerability.db",
+        "valid": true
+      }
+    }
+  },
+  "raw_comparison_sha256": "ff2630e66cbfefed19ebf678f9112498f782b84262534938effa11636241d874",
+  "limitations": [
+    "protocol fixtures, not live LLM quality/load",
+    "no product image adoption",
+    "no operating-data migration/backup restoration",
+    "Critical/High security gate remains blocked"
+  ],
+  "input_sha256": {
+    "verification/ai-base-candidate/Dockerfile": "488f9c341ddcf45bc8044883cdd5deefb350b22a27bf88a9666a89dae2bc54d5",
+    "verification/grype.yaml": "80055325c4244f4807b65597f5b899d210c786eb876e4b5f3b6066a44f5bc979",
+    "verification/syft.yaml": "65ba1d68ecb7102e733637d4e4d07197b5441ab895b6ca592badac2a917200e8",
+    "verification/tools.lock.json": "d12f3896049fe3db4cf6d96c4dc4cd505fe8c4c72b81142dc5a3c5588c5c435e",
+    "ai-service/requirements.lock": "a0607a48e054d4323d6cd88df7f223e786888007d7b43a97f2672d66112ca91c",
+    "ai-service/requirements-dev.lock": "c61daeb978f140ee36faf2799fd26e45c2e505ed6d0ff836ab3d3b1a44b29ef1",
+    "infra/compose.yml": "058886b4ded6c156523759581893cab89f9b534aa704e0f36283bb1441e2dc8b",
+    "scripts/verify-ai-candidate.py": "a08b5561cabce0e7f2765787850f3dc308bb74121d7d53536a1a4a60f54e9b82",
+    "scripts/verification_scope.py": "007e7868dcb60164a5403bb72427b96cf53615e687876931a5d97677433abe1a",
+    "scripts/verify-environment.py": "7d33bb416ab953449c5c2daef6adb42b0ca8bfb730bf68181213374bdce1ba3d",
+    "scripts/verify-auth.py": "17bbd1c9df291c95946eb29815c013f610f12493b76e59f3eac16e5b10cc0bb8",
+    "scripts/verify-chat.py": "b5f70a7392bf8e5815663ab62f36421ecfa8714bdc4e359323d69c9836c26719",
+    "scripts/verify-ai.py": "79ea021b44854007a96b7f23a675e30eae708aca664ea561b8a8656c9085970f",
+    "scripts/verify-ai-async.py": "725c0e548e78cc804f96c6b6b90850075e5323b5602748255591de04e812979d",
+    "scripts/verify-memory.py": "691f3db20b1ab5ed9ae056e5c4c7646a5741795b70da9a58330a10fb2e8e7ab9",
+    "scripts/verify-context.py": "f5144cb54e7d246e1379122b269468fa716e6ab95753a08aa9cddb98b56216d5",
+    "scripts/verify-long-memory.py": "4ca8a69acb87c23135c0ce9de419d622cf1617d26ed537c535163528e181428b",
+    "scripts/verify-rag.py": "09ddb8d7523a2a5e81332d7948eafca3052d339a6ad96ebbcbc0c734c095e15a",
+    "scripts/verify-model-slot.py": "770a64d18080f65a3d81c32cbb608fa169b0d734c3280281a42dea4e3c95df66",
+    "scripts/verify-graph.py": "7a5ff3a40010e554c296d06b55d6d1674f820f4170adf0c1f0bf25df2b844995",
+    "scripts/migrate-graph.py": "863195687135b87a6766dd9d617bd999b8f58a7b019148ff38e57834897296d7",
+    "scripts/verify-security-evidence.py": "c6ff17a10b067539c6d5a16d323fa3ef988b659085384736570959b176c37af9",
+    "scripts/tests/test_candidate_isolation.py": "5b8ed41abf75cef6f20321403d54eedf4f4fa82775de4acf74ef7df6caabd776"
+  },
+  "repository_input_sha256": {
+    "verification/ai-base-candidate/Dockerfile": "488f9c341ddcf45bc8044883cdd5deefb350b22a27bf88a9666a89dae2bc54d5",
+    "verification/grype.yaml": "80055325c4244f4807b65597f5b899d210c786eb876e4b5f3b6066a44f5bc979",
+    "verification/syft.yaml": "65ba1d68ecb7102e733637d4e4d07197b5441ab895b6ca592badac2a917200e8",
+    "verification/tools.lock.json": "d12f3896049fe3db4cf6d96c4dc4cd505fe8c4c72b81142dc5a3c5588c5c435e",
+    "ai-service/requirements.lock": "b8fabb1ab2260e4e1508552187daedafb5afc64115898f5ea6a82703ec492c14",
+    "ai-service/requirements-dev.lock": "b4053667476ff558054dd37e0d88e44c0fb5d71f0142b1bc8b08c161132836c0",
+    "infra/compose.yml": "bc7d2486bac7661363fc84cd1a7e4b37c59ae345ae49682007113f0fc1598dad",
+    "scripts/verify-ai-candidate.py": "a08b5561cabce0e7f2765787850f3dc308bb74121d7d53536a1a4a60f54e9b82",
+    "scripts/verification_scope.py": "007e7868dcb60164a5403bb72427b96cf53615e687876931a5d97677433abe1a",
+    "scripts/verify-environment.py": "585764645e902e67e11b8f315689c2e0b98994def555834208df3afc6fe45caf",
+    "scripts/verify-auth.py": "0e137b84d8670d535d6902877f3c5da27cbcc69fbb29395e14f22e88c65ef1b0",
+    "scripts/verify-chat.py": "919aeb6955958a96ed164edcd5a8c0a3ce3299dcccf31443f68a8030fa61b716",
+    "scripts/verify-ai.py": "a72a1de0fece8500861ba4723a9d4f0cdbcecb349bafceda6bdd6f2a59c16db4",
+    "scripts/verify-ai-async.py": "725c0e548e78cc804f96c6b6b90850075e5323b5602748255591de04e812979d",
+    "scripts/verify-memory.py": "691f3db20b1ab5ed9ae056e5c4c7646a5741795b70da9a58330a10fb2e8e7ab9",
+    "scripts/verify-context.py": "f5144cb54e7d246e1379122b269468fa716e6ab95753a08aa9cddb98b56216d5",
+    "scripts/verify-long-memory.py": "d1b94f640021fb68de94f6a59913b816eb9c212a59254b642548ea6880fbd9ca",
+    "scripts/verify-rag.py": "186ad58abb258f2912c878319740bb11b32721be8a2dcb4166cebd200433e36e",
+    "scripts/verify-model-slot.py": "cecd938b80e5ded24ba8f6c6b845702907f5b565f0a8a561a5dff6dc4c2fe310",
+    "scripts/verify-graph.py": "323210ea702d0dba7169803beb45ed53309694564d6073a70da4e0177bf671b6",
+    "scripts/migrate-graph.py": "4fae81e9b35bc5ca523455e3012c2302a7da28117a44f19a7e12e633a26701c1",
+    "scripts/verify-security-evidence.py": "c6ff17a10b067539c6d5a16d323fa3ef988b659085384736570959b176c37af9",
+    "scripts/tests/test_candidate_isolation.py": "5b8ed41abf75cef6f20321403d54eedf4f4fa82775de4acf74ef7df6caabd776"
+  },
+  "repository_input_blob_ids": {
+    "verification/ai-base-candidate/Dockerfile": "9790eaf112ab450054254a5fb1bf9fa124b6edf7",
+    "verification/grype.yaml": "c7e10481cf2f9b9b51ec7cc1ca510593503e5a21",
+    "verification/syft.yaml": "d4ab1a5180810f994031586f8bd427835665d01d",
+    "verification/tools.lock.json": "90967f10a513269ee29e5997010c6f37cdf87c3c",
+    "ai-service/requirements.lock": "74854c7595e8bd69c73085f80d6863b48466ae4e",
+    "ai-service/requirements-dev.lock": "610751cf068af1c60cf89eb1f1c679dc21426da9",
+    "infra/compose.yml": "9a63d2c4a5843917714577843039bfddfd3eae71",
+    "scripts/verify-ai-candidate.py": "f866640af1b69e5ec90bfbb16d043274725b5e7d",
+    "scripts/verification_scope.py": "31ad03dccaa1c740c81bb04c12c6b26e640ac7b1",
+    "scripts/verify-environment.py": "be0afdc0e8b5bb9e25cd575a8c1185ef9b0e0ea7",
+    "scripts/verify-auth.py": "5116b6853b6e72be728a6f70d884b2aef2211cf9",
+    "scripts/verify-chat.py": "aa9db6656ad07c47461dd714391bc361fe200c7a",
+    "scripts/verify-ai.py": "63465df116666e04379b974866a7f9b2f26790b0",
+    "scripts/verify-ai-async.py": "01cd5bc1462bfe217be5da60ad7dc36b00a86986",
+    "scripts/verify-memory.py": "aa09f0417a207647d7e6f1eae6838e154665ed16",
+    "scripts/verify-context.py": "132948a7b747cb2676274af567a3c2428bbf5174",
+    "scripts/verify-long-memory.py": "fa23e6e0345f1dedba897a0c575dd9cda43fcc8a",
+    "scripts/verify-rag.py": "c31727d3cd2c577a43612e9811f7b4e815f24939",
+    "scripts/verify-model-slot.py": "f9627c2f1ceb1b695276a85b7c8a779072568673",
+    "scripts/verify-graph.py": "e52a4639eefca1a51b0598b97386f06169b6be29",
+    "scripts/migrate-graph.py": "9ad9df91198582e96db6203cd5565f74ea93c300",
+    "scripts/verify-security-evidence.py": "ab942160d261b350c8555da8c02dae7ee2637d98",
+    "scripts/tests/test_candidate_isolation.py": "fc25140dfd0b123b512d0430486a6afbaec116e0"
+  },
+  "input_serialization": {
+    "verification/ai-base-candidate/Dockerfile": "git",
+    "verification/grype.yaml": "git",
+    "verification/syft.yaml": "git",
+    "verification/tools.lock.json": "git",
+    "ai-service/requirements.lock": "crlf",
+    "ai-service/requirements-dev.lock": "crlf",
+    "infra/compose.yml": "crlf",
+    "scripts/verify-ai-candidate.py": "git",
+    "scripts/verification_scope.py": "git",
+    "scripts/verify-environment.py": "crlf",
+    "scripts/verify-auth.py": "crlf",
+    "scripts/verify-chat.py": "crlf",
+    "scripts/verify-ai.py": "crlf",
+    "scripts/verify-ai-async.py": "git",
+    "scripts/verify-memory.py": "git",
+    "scripts/verify-context.py": "git",
+    "scripts/verify-long-memory.py": "crlf",
+    "scripts/verify-rag.py": "crlf",
+    "scripts/verify-model-slot.py": "crlf",
+    "scripts/verify-graph.py": "crlf",
+    "scripts/migrate-graph.py": "crlf",
+    "scripts/verify-security-evidence.py": "git",
+    "scripts/tests/test_candidate_isolation.py": "git"
+  }
+}

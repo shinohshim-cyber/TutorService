@@ -52,7 +52,7 @@ def cleanup():
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--live',action='store_true');live=parser.parse_args().live
     original=list(env.COMPOSE);changed=False;stopped=False
-    override=ROOT/'outputs/graph-verification/compose.stub.yml';extra=str(uuid.uuid4());extra_key='DOCUMENT:'+extra
+    override=env.OUTPUT_ROOT/'graph-verification/compose.stub.yml';extra=str(uuid.uuid4());extra_key='DOCUMENT:'+extra
     c,other,teacher=auth.Client(),auth.Client(),auth.Client()
     try:
         env.command('stop','ai-worker','memory-worker')

@@ -20,6 +20,12 @@ enqueue는 session 잠금 아래 승인 head의 관련 키를 먼저 PERSIST한�
 
 ## 검증 게이트
 
+추가 주소 변경 재현에서 JVM HTTP 클라이언트의 이전 AI 주소 캐시로 memory/load503을 확인했다. backend/java-security.properties를 JDK 기본 보안 설정에 단일 `=` 방식으로 병합해 JVM 양성 DNS 캐시1초/음성0초를 적용한다. 기존 JDK 보안 제공자·알고리즘 정책을 덮어쓰지 않는다. 정식 verify-memory는 첫 기억 요청 전에 backend를 재시작하고, volume/공개 포트 없는 소유 임시 컨테이너로 AI의 이전 IP만 예약해 주소가 실제 바뀌었음을 확인한다. 준비 상태 후 기억 복원이 성공해야 통과하며 finally에서 소유 label을 확인한 예약 컨테이너를 삭제하고 서비스를 복구한다. Redis 클라이언트의 DNS 캐시 설정과 JVM HTTP DNS 설정은 별도로 관리한다.
+
+2026-12-07 장애 회귀 보완: DB 행 잠금을 잡은 Python Redis 호출에는 명시적으로 자동 재시도0회를 적용한다. 세션 sweep은5초 내 취소되어 트랜잭션을 rollback하고 다음 maintenance tick에서 재시도한다. 삭제 ledger는 모든 Redis 정리가 끝난 경우에만 DONE이다. Java 체크포인트 전용 클라이언트의 DNS 캐시는 최대1초, 재연결 간격은1초로 제한해 Compose 재시작의 IP 변경을 반영한다. 클라이언트 자원과 resolver는 종료 시 정리한다. Redis 장애 enqueue는10초 내503 및 새 작업 미등록을 실제 시험하며 Redis health 회복 이후 새 작업·기존 tombstone 처리를 다시 검증한다.
+
+근거: [Redis 재시도 정책](https://redis.io/docs/latest/develop/clients/redis-py/produsage/), [Netty DNS TTL 설정](https://netty.io/4.2/api/io/netty/resolver/dns/DnsNameResolverBuilder.html). 고정 redis-py7.4.1의 기본3회 backoff와 장애 중 DB 잠금 대기, 복구 후 이전 IP 재연결을 실제 로그로 확인했다. 재시작 직후 memory/load503은 이번 최초 재현에서는 발생하지 않았으며 전체 회귀 결과와 구분한다.
+
 실제 Redis JSON/Query와 고정 라이브러리의 checkpoint/pending-write/pointer/registry key를 확인한다. 재시작·승인 head 복구, 만료 후 빈 state, 읽기 TTL 비연장, 완료+24h, 활성 pin/완료 경합, 취소/삭제/탈퇴·stale saver 거절·전체 key 정리, Redis 장애/복원 차단과 기존 5단계 회귀를 검증한다. 실제 실행 전 통과로 기록하지 않는다.
 
 근거: [Redis Saver 0.6.0 TTL](https://redis-developer.github.io/langgraph-redis/v0.6.0/user_guide/ttl.html), [AsyncRedisSaver](https://redis-developer.github.io/langgraph-redis/v0.6.0/api/checkpoint_saver.html).

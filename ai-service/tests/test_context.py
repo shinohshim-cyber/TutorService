@@ -5,7 +5,8 @@ import httpx
 import pytest
 from pydantic import ValidationError
 from app.context import Budget,ContextLimit,SummaryFailure,empty,prepare,remember,flatten,render,estimate,compress
-from app.tutor import Tutor,TutorInput
+from app.services.tutor import Tutor
+from app.schemas.tutor import TutorInput
 from app.ollama_transport import NoTruncationTransport
 
 
