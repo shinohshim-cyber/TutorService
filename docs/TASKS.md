@@ -1,5 +1,7 @@
 # 단계별 구현 계획 및 현재 상태
 
+2026-12-07 후속 승인: [격리 AI 후보 실제 통합](AI_CANDIDATE_INTEGRATION.md)의9명령792.844초와 원래9서비스 ID/healthy 복구 PASS. Linux125·격리9·보안 거절31시험 PASS. production runtime 비교는 High91/Critical4→High62/Critical0으로 보안 차단이 남아 있다. 제품 AI·기존 데이터 유지, 실제 모델 부하·운영 이전/백업 복원 미실행이며 최신 CI는 PR16/Jira에서 확인한다.
+
 2026-12-07 사용자 승인으로 [TUT-99 보안 후속 검증](SECURITY_FOLLOWUP_20261207.md)을 진행한다. TUT-106 c72835c의 필수 Linux CI 성공/체크 이후 최신 실행 이미지의 SBOM과 공급자 근거를 재검증한다. 도구/DB 오류·누락된 로컬 이미지·만료된 근거는 fail-closed로 기록하며 기존 데이터를 유지한다. 선행 PR13/14/15 병합과 TUT-99 완료는 아직 허용하지 않는다.
 
 2026-12-04 사용자 승인으로 [TUT-106 AI MVC 역할 분리](AI_MVC_REFACTOR.md)를 진행한다. FastAPI Router/Schema/Service/Repository와 설정·수명주기를 정리하고 기존 import·API/JWT·기억/Graph 일관성·실제 회귀/최신 CI를 검증한다. 선행 PR14 미병합 상태를 명시하며 보안/부하/복원은 미완료로 유지한다.

@@ -1,5 +1,9 @@
 # 테스트 및 완료 기준
 
+## TUT-99 격리 AI 후보 실제 통합
+
+[격리 실행 계약](AI_CANDIDATE_INTEGRATION.md)을 따른다. `python -m unittest discover -s scripts/tests -p test_candidate_isolation.py -v`는 불완전 scope·원래 .env/다른 nonce·잘못된 manifest·상속된 비밀정보/Compose 설정·build/pull/delete·외부/기존 volume·임의 bind·변경된 원래 이미지/volume 복구를 거절한다. `verify-ai-candidate.py --image <로컬 runtime 이미지>`는 별도 가상 DB/Redis/Neo4j에서 기존9개 통합 명령을 실행하고 finally에서 원래 컨테이너/이미지/volume ID 및 healthy를 확인한다. 후보의 모델 응답은 프로토콜 fixture이며 실제 LLM 품질/부하·보안 통과를 주장하지 않는다.
+
 ## TUT-99 보안 차단 후속 검증
 
 [후속 계약](SECURITY_FOLLOWUP_20261207.md)에 따라 scanner 실패 exit code/오류 파일·프로젝트 scratch/cwd, 삭제되거나 다른 이미지 ID의 fail-closed 거절을 검사한다. 보안 검사/공급자 거절28개와 공개 근거 직렬화/무결성3개, 총31개를 실행한다. 공식 OpenSSL 세 패키지의 정확한 수정 버전·같은 OS/Neo4j5.26·기존 볼륨 보존과 환경/GraphRAG 장애 복구/UI4여정을 검증한다. 격리 Python3.12 후보의 해시 고정 의존성·Linux125시험은 network none/read-only/tmpfs/자원 제한으로 별도 실행한다. dev 포함 후보와 제품 이미지를 같은 범위처럼 비교하지 않는다. 최신 전체 raw의 범위/이미지·입력 hash/DB72시간을 다시 검사하며, 기능 CI 성공과 취약점 게이트·공급자 근거 만료는 구분한다.

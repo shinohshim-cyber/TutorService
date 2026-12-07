@@ -1,5 +1,11 @@
 # 12단계 진행 기록
 
+## 2026-12-07 TUT-99 격리 AI runtime 실제 통합
+
+[격리 검증 기록](AI_CANDIDATE_INTEGRATION.md)과 [공개 근거](../verification/ai-base-candidate/integration-20261207.json)대로 제품과 같은 production lock의 Trixie runtime을 새 프로젝트/자격정보/PG·Redis·Neo4j volume에서 검증했다. 환경/schema·비동기/스트리밍·단기/Context/장기 기억·Vector RAG·공유 모델 잠금·GraphRAG의9명령 모두exit0이며 원래9서비스의 컨테이너/이미지/volume ID·healthy 복구도 통과했다. Linux125 PASS(4.99초), 격리/복구9·기존 보안 거절31시험 PASS다. 첫 실행의 장애 주입 허용 목록 누락·Neo4j 익명 로그 volume에 의한 복구 중단은 실패로 보존하고 수정/복구 후 새 nonce 전체 재실행과 구분했다.
+
+같은 Syft/Grype/DB로 기존 AI runtime183 artefact의High91/Critical4, 후보 runtime167 artefact의High62/Critical0을 확인했다. 두 단일 이미지의 production 의존성 비교이며 이전 dev 포함171 artefact 또는 새9서비스 전체 검사와 혼동하지 않는다. 원래9이미지는 마지막 전체 raw r2와 같고 전체 High498/Critical26·공급자 근거 만료 차단은 남아 있다. 자동 예외·제품 OS 전환·volume 삭제는 없으며 후보는 정지 상태로 보존했다. 실제 모델 품질/AI 부하·운영 이전·삭제/백업 복원·arm64는 미실행이다. 최신 필수 CI는 PR16/Jira에서 확인한다. 개발·검증 가상 데이터 전용, TUT-99 진행 중·초안·develop 미병합을 유지한다.
+
 ## 2026-12-07 TUT-99 재검사 복구·Neo4j OpenSSL 수정
 
 [후속 상세 기록](SECURITY_FOLLOWUP_20261207.md)대로 만료 Grype DB와 조회 불가능한 PG/Redis 이미지 기록을 복구했다. 기존 볼륨을 유지하고 native/환경/기억3명령을 통과했다. 검사기는 D: 프로젝트 캐시·scratch/cwd 고정, 로컬 이미지 ID 가용성/일치 거절과 실제 exit code/오류 경로 기록을 추가했다. 공개 근거의 작업 파일/Git blob 해시 및 LF/CRLF 직렬화 검증까지 총31개 단위시험이 통과했다.

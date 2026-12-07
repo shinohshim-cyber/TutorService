@@ -38,7 +38,7 @@ def wait(work, timeout=35):
 
 def rpc(path,data=None,expected=200,changes=None,bearer=None):
     raw=json.dumps(data,ensure_ascii=False,separators=(',',':')).encode() if data is not None else b''
-    settings=dict(line.split('=',1) for line in (ROOT/'.env').read_text(encoding='utf-8').splitlines() if '=' in line and not line.startswith('#'))
+    settings=dict(line.split('=',1) for line in env.ENV_FILE.read_text(encoding='utf-8').splitlines() if '=' in line and not line.startswith('#'))
     now=int(time.time())
     claims={'iss':'tutor-worker','aud':['tutor-spring'],'sub':'ai-worker','scope':'ai:worker','jti':str(uuid.uuid4()),'iat':now,'nbf':now,'exp':now+30,'bodyHash':hashlib.sha256(raw).hexdigest()}
     claims.update(changes or {})
@@ -77,7 +77,7 @@ def control(action):
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--live',action='store_true');live=parser.parse_args().live
     student,twin,other,teacher=auth.Client(),auth.Client(),auth.Client(),auth.Client()
-    override=ROOT/'outputs/ai-async-verification/compose.stub.yml'
+    override=env.OUTPUT_ROOT/'ai-async-verification/compose.stub.yml'
     original=list(env.COMPOSE);changed=False;xadd_blocked=False;xack_blocked=False
     fault='job_fixture_'+uuid.uuid4().hex
     try:        env.command('stop','memory-worker')
@@ -99,7 +99,7 @@ def main():
             assert env.sql("SELECT config IS NOT NULL FROM aichat.ai_context_heads WHERE session_id='"+s+"'")=='t'
             usage=wait(lambda:json.loads(env.command('exec','-T','ai-worker','python','-c',"from pathlib import Path; print(Path('/tmp/tutor-context-metrics.json').read_text())")))
             assert usage['promptTokens']<=usage['estimatedTokens']<=2560 and usage['outputTokens']<=256 and usage['thinking'] is False
-            out=ROOT/'outputs/context-verification/live-result.json';out.parent.mkdir(parents=True,exist_ok=True)
+            out=env.OUTPUT_ROOT/'context-verification/live-result.json';out.parent.mkdir(parents=True,exist_ok=True)
             metrics={'elapsedSeconds':round(time.monotonic()-start,3),'attempt':final['attempt'],'answerBytes':len(answer.encode()),'qualityArithmetic':True,'usage':usage}
             out.write_text(json.dumps(metrics),encoding='utf-8');print('PASS LIVE: actual async worker/Ollama answer persisted '+json.dumps(metrics),flush=True);return
 

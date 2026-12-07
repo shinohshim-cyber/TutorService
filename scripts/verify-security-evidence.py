@@ -49,9 +49,10 @@ def verify_reference(data, read_file):
 def main():
     checked = 0
     # Earlier snapshots retain their original, platform-specific hash contract.
-    # These four records explicitly declare the new serialization contract.
+    # These records explicitly declare the new serialization contract.
     required = ('security-scan-20261207-r1.json', 'security-scan-20261207-r2.json',
-                'ai-base-candidate/result-20261207.json', 'security-review-20261207.json')
+                'ai-base-candidate/result-20261207.json', 'security-review-20261207.json',
+                'ai-base-candidate/integration-20261207.json')
     for name in required:
         path = ROOT / 'verification' / name
         data = json.loads(path.read_text('utf-8'))
@@ -61,9 +62,9 @@ def main():
         if 'raw_reference_sha256' in data:
             verify_reference(data, lambda name: subprocess.check_output(['git', 'show', 'HEAD:' + name], cwd=ROOT))
             checked += 1
-    if checked < 4:
+    if checked < 6:
         raise ValueError('Required published security evidence missing')
-    print(f'PASS published security evidence: {checked} records, Git and measured input hashes verified')
+    print(f'PASS published security evidence: {checked} input/reference checks, Git and measured input hashes verified')
 
 
 if __name__ == '__main__':

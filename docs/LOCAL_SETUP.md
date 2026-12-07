@@ -1,5 +1,7 @@
 # 로컬 개발 환경 준비
 
+AI 후보의 별도 실제 통합은 [격리 실행/복구 계약](AI_CANDIDATE_INTEGRATION.md)을 따른다. `docker build --target runtime -f verification/ai-base-candidate/Dockerfile -t tutorservice-verification-ai-trixie:runtime ai-service` 후 `python scripts/verify-ai-candidate.py --image tutorservice-verification-ai-trixie:runtime`을 실행한다. 새 자격정보/volume을 사용하며 기존9서비스를 잠시 중지했다가 같은 ID로 복구한다. 강제 종료 시 출력된 manifest로 `python scripts/verify-ai-candidate.py --recover outputs/ai-candidate/<nonce>/manifest.json`을 실행한다. 후보 자원은 정지 상태로 보존하며 제품 AI 전환/보안 통과로 해석하지 않는다. 공개 근거/입력 hash는 `python scripts/verify-security-evidence.py`로 확인한다.
+
 보안 검사 도구는 저장소 루트 기준 ignored .tools/security/grype-db에 advisory DB를 저장하고, 자식 프로세스 TEMP/TMP/TMPDIR만 .tools/security/tmp로 고정한다. 시스템 C: 캐시나 기존 보고서를 삭제하지 않는다. 도구 실패 시 해당 label 폴더의 scanner-error.log에서 도구 이름/exit code/상세 오류를 확인한다. 실행 이미지 ID를 로컬 저장소에서 조회할 수 없는 경우 컨테이너가 healthy여도 검사를 중단하며, 볼륨을 보존한 이미지 복구·환경/기억 검증 후 새 label로 재실행한다. DB72시간/업데이트·hash 검증과 제외 금지는 유지한다.
 
 TUT-99 실행 이미지 최소화에서는 backend의 curl/libcurl4와 PostgreSQL의 GPG/SQLite 다섯 패키지를 제거한다. 원본 데이터·JDK21/PG17/pgvector·AI Python SQLite는 유지한다. Compose `--build` 후 `python scripts/verify-runtime-minimal.py`로 베이스와 런타임 파일/의존성을 대조한다. 필요한 고정 베이스가 로컬에 없으면 해당 digest만 pull하므로 첫 검증에는 네트워크가 필요하다. 세부 범위·결과는 [보안 판정 계약](SECURITY_ASSESSMENT.md)과 [진행 기록](PHASE_12_REPORT.md)을 따른다.

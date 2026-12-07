@@ -57,6 +57,8 @@ jobs:
           python scripts/verify-security-evidence.py
       - name: Verify security inventory and vendor evidence rejection
         run: python -m unittest discover -s scripts/tests -p 'test_security_*.py' -v
+      - name: Reject unsafe candidate verification scope and recovery
+        run: python -m unittest discover -s scripts/tests -p test_candidate_isolation.py -v
       - name: Build and start all services
         run: docker compose --env-file .env -f infra/compose.yml up -d --build --wait --wait-timeout 240
       - name: Verify Redis image AOF/RDB, modules and Streams round-trip

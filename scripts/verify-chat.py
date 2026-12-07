@@ -241,7 +241,7 @@ def main():
         Stomp(student.access,origin='https://attacker.example',expect_open=False)
         Stomp(student.access,path='/ws?token=forbidden',expect_open=False)
         Stomp('invalid-token',expect_authenticated=False)
-        settings = dict(line.split('=',1) for line in (env.ROOT/'.env').read_text().splitlines() if line and not line.startswith('#') and '=' in line)
+        settings = dict(line.split('=',1) for line in env.ENV_FILE.read_text().splitlines() if line and not line.startswith('#') and '=' in line)
         stamp = int(time.time())
         encode = lambda data: base64.urlsafe_b64encode(json.dumps(data,separators=(',',':')).encode()).rstrip(b'=')
         header = encode({'alg':'HS256','kid':settings.get('AUTH_JWT_KID','local-v1')})

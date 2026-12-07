@@ -1,7 +1,9 @@
 """Readiness, migration replay and authorization checks against real local services."""
 
 import argparse
+import importlib.util
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -10,14 +12,22 @@ import uuid
 
 
 ROOT = Path(__file__).resolve().parents[1]
+scope_spec = importlib.util.spec_from_file_location('verification_scope', ROOT / 'scripts/verification_scope.py')
+scope = importlib.util.module_from_spec(scope_spec)
+scope_spec.loader.exec_module(scope)
 DOCKER = shutil.which("docker")
 if not DOCKER:
     raise SystemExit("Docker CLI is missing from PATH. Open a new terminal after installation.")
-COMPOSE = [DOCKER, "compose", "--env-file", str(ROOT / ".env"), "-f", str(ROOT / "infra/compose.yml")]
+PROJECT, ENV_FILE, OUTPUT_ROOT, OVERRIDE = scope.configuration(ROOT, os.environ)
+COMPOSE = [DOCKER, "compose", "-p", PROJECT, "--env-file", str(ENV_FILE), "-f", str(ROOT / "infra/compose.yml")]
+if OVERRIDE:
+    COMPOSE += ["-f", str(OVERRIDE)]
+COMPOSE_ENV = scope.compose_environment(ROOT, os.environ) if OVERRIDE else None
 
 
 def command(*args: str) -> str:
-    result = subprocess.run([*COMPOSE, *args], capture_output=True, text=True, encoding="utf-8", timeout=240)
+    args = scope.guarded_arguments(PROJECT, args)
+    result = subprocess.run([*COMPOSE, *args], capture_output=True, text=True, encoding="utf-8", timeout=240, env=COMPOSE_ENV)
     if result.returncode:
         raise RuntimeError(f"Command failed: docker compose {args[0]} (exit {result.returncode})")
     return result.stdout.strip()

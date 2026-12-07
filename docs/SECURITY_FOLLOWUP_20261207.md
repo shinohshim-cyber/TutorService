@@ -56,4 +56,6 @@ r2는 실행 중인 PG/Redis의 이전 이미지 ID가 Docker image inspect에�
 
 [검증·공급자 차단 요약](../verification/security-review-20261207.json)에 회귀·근거 receipt·잔여 Critical ID/대상과 범위를 보존했다. 현재 이미지의 전체 공급자 판정은 완료되지 않았고 assessed_security_pass=false다. 이전79개 허용/481개 잔여를 새 이미지에 그대로 적용하지 않는다. 후보 역시High62가 남아 미채택이다. 최신 커밋의 필수 Linux CI/초안 PR 결과는 TUT-99에 기록하며 기능 CI와 보안 실패를 구분한다.
 
-다음은 남은 Critical/High의 정확한 배포판·실제 파일/조건별 판정, 격리 AI 후보의 실제 Redis/PG/모델 프로토콜 통합·기억 호환성 검증이다. 제품 AI의 OS 전환·PG collation/인덱스·원본 데이터 복원·실제 LLM 부하는 이번 검증에서 수행하지 않았다. 모든 필수 근거가 충족되기 전 선행 PR13/14/15와 이번 후속 PR을 병합하거나 TUT-99/12단계를 완료하지 않는다.
+후속 승인으로 [격리 AI 실제 통합](AI_CANDIDATE_INTEGRATION.md)을 실행했다. production lock runtime의 새 PG/Redis/Neo4j 프로젝트에서9개 통합 명령·Linux125·격리 보호9·보안 거절31시험과 원래9개 컨테이너/이미지/volume ID·healthy 복구가 통과했다. 첫 실행의 검증기 결함/복구 중단은 실패로 보존하고 새 nonce 전체 재실행과 구분했다. 같은 DB의 production runtime 비교는 기존High91/Critical4→후보High62/Critical0으로, 여전히 보안 실패다. [추가 공개 근거](../verification/ai-base-candidate/integration-20261207.json)의 입력/참조를 포함해6개 무결성 검증을 수행한다. 이전 dev 포함 후보 및 전체9서비스 raw와 범위를 구분한다.
+
+다음은 남은 Critical/High의 정확한 배포판·실제 파일/조건별 판정이다. 제품 AI의 OS 전환·PG collation/인덱스·원본 데이터 복원·실제 LLM 부하는 수행하지 않았다. 모든 필수 근거가 충족되기 전 선행 PR13/14/15와 이번 후속 PR을 병합하거나 TUT-99/12단계를 완료하지 않는다.

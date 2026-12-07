@@ -24,7 +24,7 @@ def relocated_ai_service():
         if result.returncode:raise RuntimeError('AI restart fixture failed: '+args[0])
         return result.stdout.strip()
     identifier=env.command('ps','-q','ai-service')
-    assert docker('inspect','--format','{{index .Config.Labels "com.docker.compose.project"}}',identifier)=='tutorservice'
+    assert docker('inspect','--format','{{index .Config.Labels "com.docker.compose.project"}}',identifier)==env.PROJECT
     networks=json.loads(docker('inspect','--format','{{json .NetworkSettings.Networks}}',identifier))
     assert len(networks)==1
     network,details=next(iter(networks.items()));old_address=details['IPAddress']

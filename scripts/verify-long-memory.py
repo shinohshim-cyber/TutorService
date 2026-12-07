@@ -20,7 +20,7 @@ j,env,auth=m.j,m.env,m.auth
 
 def rpc(path,data,expected=200,bearer=None):
     raw=json.dumps(data,ensure_ascii=False,separators=(',',':')).encode();now=int(time.time())
-    settings=dict(line.split('=',1) for line in (ROOT/'.env').read_text().splitlines() if '=' in line and not line.startswith('#'))
+    settings=dict(line.split('=',1) for line in env.ENV_FILE.read_text().splitlines() if '=' in line and not line.startswith('#'))
     claims={'iss':'tutor-memory-worker','aud':'tutor-spring','sub':'memory-worker','scope':'memory:worker','iat':now,'nbf':now,'exp':now+30,'jti':str(uuid.uuid4()),'bodyHash':hashlib.sha256(raw).hexdigest()}
     enc=lambda b:base64.urlsafe_b64encode(b).decode().rstrip('=')
     unsigned=enc(b'{"alg":"HS256"}')+'.'+enc(json.dumps(claims).encode())
