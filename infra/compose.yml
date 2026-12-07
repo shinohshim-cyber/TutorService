@@ -113,6 +113,8 @@ services:
 
   ai-service:
     build: ../ai-service
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
     environment:
       AI_DB_URL: postgresql+psycopg://${AI_DB_USER:?Generate local environment}:${AI_DB_PASSWORD:?Generate local secrets}@postgres:5432/tutor
       CHECKPOINT_REDIS_PASSWORD: ${CHECKPOINT_REDIS_PASSWORD:?Generate local secrets}
@@ -138,6 +140,8 @@ services:
 
   ai-worker:
     build: ../ai-service
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
     command: [python, -m, app.worker]
     environment:
       REDIS_PASSWORD: ${REDIS_PASSWORD:?Generate local secrets}
@@ -163,6 +167,8 @@ services:
 
   memory-worker:
     build: ../ai-service
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
     command: [python, -m, app.memory_worker]
     environment:
       AI_MEMORY_WORKER_JWT_KEY: ${AI_MEMORY_WORKER_JWT_KEY:?Run Initialize-Environment.ps1}

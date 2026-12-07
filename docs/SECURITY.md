@@ -1,5 +1,7 @@
 # 보안 및 개인정보 설계
 
+AI3개 서비스는 [권한 제한 계약](AI_RUNTIME_HARDENING.md)에 따라 UID10001/read-only를 유지하고 capability ALL 제거 및 no-new-privileges를 명시한다. `verify-ai-hardening.py`로 실제 PID1/exec/child의 NoNewPrivs=1·5개 capability 집합=0·UID/GID와 root/raw socket 거절·필수 tmpfs 쓰기를 검증한다. 서비스/fixture 재생성 뒤에도 다시 검사한다. 이 조치는 CVE 수정이나 공급자 미수정 항목의 예외 근거가 아니며 raw/별도 보안 차단을 유지한다.
+
 TUT-99의 원본 SBOM/Grype 결과와 공급자 근거 판정은 [보안 패치 기록](SECURITY_REMEDIATION.md)과 [판정 계약](SECURITY_ASSESSMENT.md)을 따른다. 원본 finding은 삭제하지 않으며 별도 판정도 정확한 이미지·배포판/source package·CVE·파일 무결성·유효기간을 요구한다. no-dsa/비공개 네트워크/개발 전용이나 단순 코드 검색은 예외 근거가 아니다. 미지원·불일치·만료는 unresolved로 차단한다.
 
 12단계 개인정보 운영 범위는 사용자 확인된 **개발·검증 전용/가상 데이터만**이다. [정책 dev-only-v1](PRIVACY_POLICY.md)의 원본/백업 기한과 일반 채팅·교사 권한 기준을 적용한다. 실서비스/실제 학생 처리는 이번 승인에 포함되지 않는다.

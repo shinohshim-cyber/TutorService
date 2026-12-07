@@ -1,5 +1,7 @@
 # 로컬 개발 환경 준비
 
+AI3개 권한 적용/검증은 [실제 적용 계약](AI_RUNTIME_HARDENING.md)을 따른다. `python scripts/apply-ai-hardening.py --apply`는 기존9개 healthy·작업0·고정 image를 확인한 뒤 진입을 잠시 중지하고 AI3개만 재생성해9개 통합 명령을 실행한다. 기존6개 컨테이너·모든 image/volume을 보존한다. 강제 종료 시 출력된 manifest로 `python scripts/apply-ai-hardening.py --recover outputs/ai-hardening/<nonce>/manifest.json`을 실행하며 복구도 작업0과 리소스 일치를 요구한다. `python scripts/verify-ai-hardening.py`는 현재 실제 PID1/exec/child 권한을 읽고 자체 진단을 수행한다. 보안 단위시험44개, 공개 입력/참조10개와 필수 CI를 확인한다. volume 정리·OS/image 전환 명령은 포함하지 않는다.
+
 후보 raw High의 공급자/실제 파일 검토는 `python scripts/review-ai-candidate-high.py --label ai-high-review-<고유이름>`으로 실행한다. [범위/판정 계약](AI_CANDIDATE_HIGH_REVIEW.md)과 공개 단일 후보 참조·보존된 원본 SBOM/report를 요구한다. 새 label은 기존 결과를 덮어쓰지 않으며 공급자 자료를 조회하고 비밀값/프로젝트 volume/네트워크 없는 Probe에서 파일을 확인한다. 차단이 남으면 수집 완료 후에도 exit1이다. `python -m unittest discover -s scripts/tests -p 'test_security_*.py' -v`의38시험과 `python scripts/verify-security-evidence.py`의8개 입력/참조 검증을 구분한다.
 
 AI 후보의 별도 실제 통합은 [격리 실행/복구 계약](AI_CANDIDATE_INTEGRATION.md)을 따른다. `docker build --target runtime -f verification/ai-base-candidate/Dockerfile -t tutorservice-verification-ai-trixie:runtime ai-service` 후 `python scripts/verify-ai-candidate.py --image tutorservice-verification-ai-trixie:runtime`을 실행한다. 새 자격정보/volume을 사용하며 기존9서비스를 잠시 중지했다가 같은 ID로 복구한다. 강제 종료 시 출력된 manifest로 `python scripts/verify-ai-candidate.py --recover outputs/ai-candidate/<nonce>/manifest.json`을 실행한다. 후보 자원은 정지 상태로 보존하며 제품 AI 전환/보안 통과로 해석하지 않는다. 공개 근거/입력 hash는 `python scripts/verify-security-evidence.py`로 확인한다.

@@ -61,6 +61,8 @@ jobs:
         run: python -m unittest discover -s scripts/tests -p test_candidate_isolation.py -v
       - name: Build and start all services
         run: docker compose --env-file .env -f infra/compose.yml up -d --build --wait --wait-timeout 240
+      - name: Verify AI PID1 and child kernel privilege restrictions
+        run: python scripts/verify-ai-hardening.py
       - name: Verify Redis image AOF/RDB, modules and Streams round-trip
         run: python scripts/verify-redis-image-compat.py
       - name: Verify minimal runtime preserves Java and PostgreSQL native files
@@ -91,6 +93,8 @@ jobs:
         run: python scripts/verify-ui.py
       - name: Measure 50 synthetic users with durable chat and real WebSockets
         run: python scripts/verify-performance.py
+      - name: Verify final AI privilege state after fixture recreation
+        run: python scripts/verify-ai-hardening.py
       - name: Stop CI services
         if: always()
         run: docker compose --env-file .env -f infra/compose.yml down

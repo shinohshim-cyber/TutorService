@@ -1,5 +1,9 @@
 # 테스트 및 완료 기준
 
+## TUT-99 AI 프로세스 권한 제한
+
+[실제 적용/복구 계약](AI_RUNTIME_HARDENING.md)을 따른다. 보안 단위시험은44개(기존38+권한/커널/복구 경계6)다. 약한 config·추가 cap·NNP false/conflict·real/effective/saved/fs UID/GID·5개 cap 집합·누락/잘못된 커널 값·변경된 이미지/volume/비AI ID·불완전 data 서비스·잘못된 recovery path/override hash를 거절한다. `verify-ai-hardening.py`는 실제 AI3개 PID1/exec/child 상태와 권한 동작을 확인하며 CI 시작 및 fixture 복구/50명 시험 뒤 다시 실행한다. 로컬은 실제3개 적용 뒤9개 AI 통합 명령과 최종 권한·9서비스 healthy/리소스 보존을 확인한다. capability 제한은 CVE 수정·실제 모델 품질/부하 시험으로 취급하지 않는다.
+
 ## TUT-99 후보 High 공급자·실행 영향 검토
 
 [단일 후보 계약](AI_CANDIDATE_HIGH_REVIEW.md)을 따른다. `python -m unittest discover -s scripts/tests -p 'test_security_*.py' -v`의38개 시험은 기존31개에 단일 이미지/adoption/scope·raw/SBOM hash·플랫폼 ID/집계/빈 SBOM·DB 만료/불일치·OS/패키지 무결성·open/누락 거절·수정 binary의 source 계열 검증·source ELF 실제 소유권·정확한 GNU Info 누락만 허용하는7개를 더한다. `review-ai-candidate-high.py --label <고유이름>`은 raw62개 전부를 처리하고 차단이 남으면 exit1로 종료한다. 수집 완료와 보안 통과를 구분한다. 공개 근거는8개 입력/참조 무결성 검증으로 확인한다. runtime/앱/패키지가 동일하므로 기존 로컬9통합 명령을 반복하지 않으며 최신 head 필수 CI를 확인한다.

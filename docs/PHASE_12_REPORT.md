@@ -1,5 +1,11 @@
 # 12단계 진행 기록
 
+## 2026-12-07 TUT-99 AI3개 실제 권한 제한
+
+[적용/검증 기록](AI_RUNTIME_HARDENING.md)과 [공개 근거](../verification/ai-hardening-20261207.json)에 따라 기존 Bookworm AI3개에 cap_drop ALL/no-new-privileges를 실제 적용했다. PID1/exec/child의 NNP1·모든 cap집합0·UID/GID10001, root/raw socket 거절과 /tmp 쓰기를 적용 직후·fixture 재생성 뒤 각각 확인했다.9개 통합 명령과 최종9healthy·모든 image/volume·비AI6개 ID 보존 PASS다. AI3개 ID는 재생성돼 변경됐으며 모든 원래 ID를 유지했다고 주장하지 않는다. 보안44개 단위시험 PASS, 새 공개10입력/참조 검증과 최신 head CI는 PR16/Jira에 기록한다.
+
+작업0/진입 중지/재확인과 고정 image no-build/pull never, 비밀값 없는 manifest/rollback recipe·복구 경계 거절을 적용했다. 실제 실패 rollback은 실행하지 않았으며 recipe 파싱/거절 단위시험 수준을 구분한다. 데이터 서비스/원본 volume·패키지·DB schema·앱/모델 버전·실제 학생 정보는 변경하지 않았다. raw 후보High62/공급자 미수정61·마지막 전체High498/Critical26·만료 OVAL 차단은 그대로다. 실제 AI 부하/삭제·백업 복원/Trixie 채택은 미완료이며 TUT-99 진행 중·PR16 초안·develop 미병합을 유지한다.
+
 ## 2026-12-07 TUT-99 후보 High 실제 근거 검토
 
 [검토 기록](AI_CANDIDATE_HIGH_REVIEW.md)과 [공개 근거](../verification/ai-base-candidate/high-review-20261207.json)에 따라 단일 Trixie runtime의 raw High62/고유16CVE를 전부 처리했다. 별도 판정은 gzip1개 수정/무결성 검증,61개 공급자 미수정이며 raw/assessed 게이트는 실패다. GNU Info 문서 정확한 누락1개와 ELF source artefact의 실제 파일 소유권/MD5/SHA256·계열 검증을 보완했다. 최초 미확인3개는 이력으로 보존했고 최종 미확인0은 안전 판정이나 남은 차단 해소를 뜻하지 않는다.

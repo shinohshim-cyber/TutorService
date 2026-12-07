@@ -1,5 +1,7 @@
 # TUT-99 AI 후보 High 공급자·실행 영향 검토
 
+후속 [실제 권한 적용 기록](AI_RUNTIME_HARDENING.md)은 기존 Bookworm 개발 AI3개 대상이다. 아래 Trixie 후보와 당시 권한 관측은 변경하지 않은 이력이며 공급자 미수정61개 차단도 유지한다.
+
 2026-12-07. [후보 통합](AI_CANDIDATE_INTEGRATION.md) 후 사용자 승인으로 production runtime의 raw High62개/고유16 CVE를 검토한다. 대상은 `integration-20261207.json`에 고정된 단일 Trixie 이미지이며 전체9서비스/기존 Critical 평가로 확대하지 않는다. 개발·검증/가상 데이터 전용이다.
 
 ## 검토 계약

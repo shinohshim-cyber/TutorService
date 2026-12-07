@@ -1,6 +1,8 @@
 # AI 기반 개인 맞춤형 학습도우미 — TutorService
 
-[후보 High 검토](docs/AI_CANDIDATE_HIGH_REVIEW.md)에서 raw62개를 전부 대조했다. gzip 수정/무결성1개를 확인했고61개는 공급자 미수정으로 남았다. 서명 APT 조회21개 패키지의 설치/후보 버전이 같아 추가 패치는 적용하지 않았다. raw/별도 보안 게이트 실패·제품 미채택을 유지하며 다음은 AI 서비스 권한 제한 보완 검증이다.
+기존 Bookworm AI3개에 [권한 추가 획득 방지 설정](docs/AI_RUNTIME_HARDENING.md)을 실제 적용했다. PID1/exec/child의 NoNewPrivs=1·모든 capability=0,9개 통합 명령과9서비스 healthy·이미지/volume·비AI6개 ID 보존을 확인했다. 보안 단위44개 PASS이며 잔여 CVE/공급자 차단은 유지한다.
+
+[후보 High 검토](docs/AI_CANDIDATE_HIGH_REVIEW.md)에서 raw62개를 전부 대조했다. gzip 수정/무결성1개를 확인했고61개는 공급자 미수정으로 남았다. 서명 APT 조회21개 패키지의 설치/후보 버전이 같아 추가 패치는 적용하지 않았다. raw/별도 보안 게이트 실패·Trixie 미채택을 유지한다.
 
 현재 작업은 **TUT-99 보안 차단 재검증**(2026-12-07)이다. [후속 검증 기록](docs/SECURITY_FOLLOWUP_20261207.md)에 따라 최신 실행 이미지·취약점 DB·공급자 근거를 다시 확인한다. 잔여 Critical/High 근거가 충족되기 전 선행 PR을 병합하지 않는다.
 

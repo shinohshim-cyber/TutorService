@@ -1,5 +1,7 @@
 # 단계별 구현 계획 및 현재 상태
 
+2026-12-07 승인된 [AI3개 권한 제한](AI_RUNTIME_HARDENING.md) 실제 적용: 기존 Bookworm image/volume 유지, ALL drop/NNP 명시와 PID1/exec/child의 NNP1·cap0·root/raw socket 거절·tmpfs 쓰기 PASS.9개 실제 AI 통합 명령 및 최종9healthy·비AI6개 ID 보존 PASS. 보안44시험·공개10입력/참조 검증을 수행하며 최신 필수 CI는 PR16/Jira에 기록한다. CVE 수정·실제 AI 부하·백업 복원·Trixie 채택·12단계 완료로 확대하지 않는다.
+
 2026-12-07 승인된 [후보 High 수정판·실행 영향 검토](AI_CANDIDATE_HIGH_REVIEW.md): raw62/16CVE 전체 수집 완료, 별도 수정 검증1/공급자 미수정61, 보안 실패 유지. 서명 APT21개 설치=후보 버전·38개 보안 단위시험 PASS. 실제 이미지/Compose/서비스는 변경하지 않았다. 다음은 발견된 AI3개 서비스의 cap_drop/no-new-privileges 명시와 실제 통합 검증이며61개 미수정을 자동 면제하지 않는다. 최신 CI는 PR16/Jira에서 확인한다.
 
 2026-12-07 후속 승인: [격리 AI 후보 실제 통합](AI_CANDIDATE_INTEGRATION.md)의9명령792.844초와 원래9서비스 ID/healthy 복구 PASS. Linux125·격리9·보안 거절31시험 PASS. production runtime 비교는 High91/Critical4→High62/Critical0으로 보안 차단이 남아 있다. 제품 AI·기존 데이터 유지, 실제 모델 부하·운영 이전/백업 복원 미실행이며 최신 CI는 PR16/Jira에서 확인한다.
