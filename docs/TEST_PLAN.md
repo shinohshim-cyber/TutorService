@@ -1,5 +1,9 @@
 # 테스트 및 완료 기준
 
+## TUT-99 후보 High 공급자·실행 영향 검토
+
+[단일 후보 계약](AI_CANDIDATE_HIGH_REVIEW.md)을 따른다. `python -m unittest discover -s scripts/tests -p 'test_security_*.py' -v`의38개 시험은 기존31개에 단일 이미지/adoption/scope·raw/SBOM hash·플랫폼 ID/집계/빈 SBOM·DB 만료/불일치·OS/패키지 무결성·open/누락 거절·수정 binary의 source 계열 검증·source ELF 실제 소유권·정확한 GNU Info 누락만 허용하는7개를 더한다. `review-ai-candidate-high.py --label <고유이름>`은 raw62개 전부를 처리하고 차단이 남으면 exit1로 종료한다. 수집 완료와 보안 통과를 구분한다. 공개 근거는8개 입력/참조 무결성 검증으로 확인한다. runtime/앱/패키지가 동일하므로 기존 로컬9통합 명령을 반복하지 않으며 최신 head 필수 CI를 확인한다.
+
 ## TUT-99 격리 AI 후보 실제 통합
 
 [격리 실행 계약](AI_CANDIDATE_INTEGRATION.md)을 따른다. `python -m unittest discover -s scripts/tests -p test_candidate_isolation.py -v`는 불완전 scope·원래 .env/다른 nonce·잘못된 manifest·상속된 비밀정보/Compose 설정·build/pull/delete·외부/기존 volume·임의 bind·변경된 원래 이미지/volume 복구를 거절한다. `verify-ai-candidate.py --image <로컬 runtime 이미지>`는 별도 가상 DB/Redis/Neo4j에서 기존9개 통합 명령을 실행하고 finally에서 원래 컨테이너/이미지/volume ID 및 healthy를 확인한다. 후보의 모델 응답은 프로토콜 fixture이며 실제 LLM 품질/부하·보안 통과를 주장하지 않는다.

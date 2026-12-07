@@ -98,16 +98,20 @@ def parse_packages(text):
 def verify_lines(text, code):
     missing_docs = 0
     missing_lintian = 0
+    missing_info = 0
     issues = []
     for line in text.splitlines():
         parts = line.split(None, 1)
         if len(parts) == 2 and parts[0] == 'missing' and '..' not in Path(parts[1]).parts and parts[1].startswith(('/usr/share/doc/', '/usr/share/man/')):
             missing_docs += 1
+        elif len(parts) == 2 and parts[0] == 'missing' and parts[1] == '/usr/share/info/gzip.info.gz':
+            missing_info += 1
         elif len(parts) == 2 and parts[0] == 'missing' and re.fullmatch('/usr/share/lintian/overrides/[a-z0-9][a-z0-9+.-]*', parts[1]):
             missing_lintian += 1
         else:
             issues.append(line)
     return {'valid': code == 0 and not issues, 'missing_documentation_files': missing_docs,
+            'missing_gzip_info_files': missing_info,
             'missing_lintian_metadata': missing_lintian,
             'non_documentation_issues': issues, 'output_sha256': hashlib.sha256(text.encode()).hexdigest()}
 

@@ -1,5 +1,7 @@
 # TUT-99 보안 차단 후속 검증
 
+후속 승인한 [단일 후보 High 검토](AI_CANDIDATE_HIGH_REVIEW.md)는 raw62개/16CVE 전부를 처리했다. gzip1개는 실제 수정판/파일 무결성을 확인했고61개는 공급자 미수정으로 차단한다. raw 집계를 지우거나 전체9서비스 판정에 승계하지 않는다. 서명 APT21패키지의 installed/candidate가 같아 새 패치는 적용하지 않았다. GNU Info 정확한 누락·ELF source 소유권 연결 보완과38개 단위시험, [새 공개 근거](../verification/ai-base-candidate/high-review-20261207.json)의8입력/참조 검증을 수행한다. 다음은 실제 후보 AI3개 설정에 명시되지 않은 cap_drop/no-new-privileges의 별도 통합 검증이다. 현재 이미지/Compose/서비스는 바꾸지 않았으며 기존 Critical/High·OVAL 만료·미채택/미병합 상태는 남아 있다.
+
 2026-12-07 사용자 승인. c72835c의 AI MVC·DNS 복구 변경과 기존 보안 패치를 유지하고, fix/TUT-99-security-followup에서 최신 실행 이미지의 잔여 보안 차단을 재확인한다. 개발·검증 전용 가상 데이터 범위이며 Java21·기존9서비스·원본 볼륨·비밀값을 유지한다. 선행 PR13/14/15는 초안·미병합이며 기능 CI 성공으로 보안 실패를 대체하지 않는다.
 
 ## 수행 순서

@@ -1,0 +1,1542 @@
+{
+  "scope": "single verification-only Debian candidate High/Critical; not full-service assessment",
+  "image": "sha256:61c8b62743fc211752856bec84bc2db960de5ff92d671a6aac659d35c355687d",
+  "started_at": "2026-12-07T06:52:26.170630+00:00",
+  "finished_at": "2026-12-07T06:52:41.843189+00:00",
+  "raw_security_pass": false,
+  "assessment_complete": true,
+  "assessed_security_pass": false,
+  "counts": {
+    "vendor_fixed_verified": 1,
+    "vendor_affected_or_unfixed": 61
+  },
+  "remaining": 61,
+  "feed": {
+    "url": "https://security-tracker.debian.org/tracker/data/json",
+    "sha256": "6264c7dc10e642e3d592c26f4dd60ff4270e5a321a78dac8a257606f083db01a",
+    "fetched_at": "2026-12-07T06:52:26.170630+00:00",
+    "last_modified": "2026-12-07T06:07:32+00:00",
+    "expires_at": "2026-12-10T06:07:32+00:00"
+  },
+  "raw_report_sha256": "3de9984a4fcc7ac5b449d7dcff09c7106d33b76138377dc39f2219edcabe8ac4",
+  "raw_sbom_sha256": "653f25beef4862eef211188f980da538a764d12918ade58026b4d243f55560f3",
+  "runtime_observations": {
+    "probe": {
+      "uid": 10001,
+      "python": "3.12.16",
+      "sqlite": "3.46.1",
+      "fts5": true,
+      "sqlite_session_extension": true,
+      "probe_cap_eff": "0000000000000000",
+      "probe_no_new_privs": "0",
+      "loaded_native_files": [
+        "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+        "/usr/lib/x86_64-linux-gnu/libbz2.so.1.0.4",
+        "/usr/lib/x86_64-linux-gnu/libc.so.6",
+        "/usr/lib/x86_64-linux-gnu/libcrypto.so.3",
+        "/usr/lib/x86_64-linux-gnu/libdl.so.2",
+        "/usr/lib/x86_64-linux-gnu/libffi.so.8.1.4",
+        "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1",
+        "/usr/lib/x86_64-linux-gnu/liblzma.so.5.8.1",
+        "/usr/lib/x86_64-linux-gnu/libm.so.6",
+        "/usr/lib/x86_64-linux-gnu/libpthread.so.0",
+        "/usr/lib/x86_64-linux-gnu/libresolv.so.2",
+        "/usr/lib/x86_64-linux-gnu/libsqlite3.so.0.8.6",
+        "/usr/lib/x86_64-linux-gnu/libssl.so.3",
+        "/usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.33",
+        "/usr/lib/x86_64-linux-gnu/libz.so.1.3.1",
+        "/usr/lib/x86_64-linux-gnu/libzstd.so.1.5.7",
+        "/usr/local/lib/libpython3.12.so.1.0",
+        "/usr/local/lib/python3.12/lib-dynload/_asyncio.cpython-312-x86_64-linux-gnu.so",
+        "/usr/local/lib/python3.12/lib-dynload/_bisect.cpython-312-x86_64-linux-gnu.so",
+        "/usr/local/lib/python3.12/lib-dynload/_bz2.cpython-312-x86_64-linux-gnu.so",
+        "/usr/local/lib/python3.12/lib-dynload/_contextvars.cpython-312-x86_64-linux-gnu.so",
+        "/usr/local/lib/python3.12/lib-dynload/_csv.cpython-312-x86_64-linux-gnu.so",
+        "/usr/local/lib/python3.12/lib-dynload/_ctypes.cpython-312-x86_64-linux-gnu.so",
+        "/usr/local/lib/python3.12/lib-dynload/_datetime.cpython-312-x86_64-linux-gnu.so",
+        "/usr/local/lib/python3.12/lib-dynload/_decimal.cpython-312-x86_64-linux-gnu.so",
+        "/usr/local/lib/python3.12/lib-dynload/_heapq.cpython-312-x86_64-linux-gnu.so",
+        "/usr/local/lib/python3.12/lib-dynload/_json.cpython-312-x86_64-linux-gnu.so",
+        "/usr/local/lib/python3.12/lib-dynload/_lzma.cpython-312-x86_64-linux-gnu.so",
+        "/usr/local/lib/python3.12/lib-dynload/_opcode.cpython-312-x86_64-linux-gnu.so",
+        "/usr/local/lib/python3.12/lib-dynload/_pickle.cpython-312-x86_64-linux-gnu.so",
+        "/usr/local/lib/python3.12/lib-dynload/_posixsubprocess.cpython-312-x86_64-linux-gnu.so",
+        "/usr/local/lib/python3.12/lib-dynload/_queue.cpython-312-x86_64-linux-gnu.so",
+        "/usr/local/lib/python3.12/lib-dynload/_random.cpython-312-x86_64-linux-gnu.so",
+        "/usr/local/lib/python3.12/lib-dynload/_sha2.cpython-312-x86_64-linux-gnu.so",
+        "/usr/local/lib/python3.12/lib-dynload/_socket.cpython-312-x86_64-linux-gnu.so",
+        "/usr/local/lib/python3.12/lib-dynload/_sqlite3.cpython-312-x86_64-linux-gnu.so",
+        "/usr/local/lib/python3.12/lib-dynload/_ssl.cpython-312-x86_64-linux-gnu.so",
+        "/usr/local/lib/python3.12/lib-dynload/_struct.cpython-312-x86_64-linux-gnu.so",
+        "/usr/local/lib/python3.12/lib-dynload/_zoneinfo.cpython-312-x86_64-linux-gnu.so",
+        "/usr/local/lib/python3.12/lib-dynload/array.cpython-312-x86_64-linux-gnu.so",
+        "/usr/local/lib/python3.12/lib-dynload/binascii.cpython-312-x86_64-linux-gnu.so",
+        "/usr/local/lib/python3.12/lib-dynload/fcntl.cpython-312-x86_64-linux-gnu.so",
+        "/usr/local/lib/python3.12/lib-dynload/math.cpython-312-x86_64-linux-gnu.so",
+        "/usr/local/lib/python3.12/lib-dynload/select.cpython-312-x86_64-linux-gnu.so",
+        "/usr/local/lib/python3.12/lib-dynload/zlib.cpython-312-x86_64-linux-gnu.so",
+        "/usr/local/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-4b78795a.so",
+        "/usr/local/lib/python3.12/site-packages/numpy/_core/_multiarray_umath.cpython-312-x86_64-linux-gnu.so",
+        "/usr/local/lib/python3.12/site-packages/numpy/linalg/_umath_linalg.cpython-312-x86_64-linux-gnu.so",
+        "/usr/local/lib/python3.12/site-packages/psycopg_binary.libs/libcom_err-2abe824b.so.2.1",
+        "/usr/local/lib/python3.12/site-packages/psycopg_binary.libs/libcom_err-55c5739a.so.3.0",
+        "/usr/local/lib/python3.12/site-packages/psycopg_binary.libs/libcrypt-bc2db45e.so.1",
+        "/usr/local/lib/python3.12/site-packages/psycopg_binary.libs/libcrypto-3a0647ea.so.3",
+        "/usr/local/lib/python3.12/site-packages/psycopg_binary.libs/libgssapi_krb5-923083ce.so.2.2",
+        "/usr/local/lib/python3.12/site-packages/psycopg_binary.libs/libk5crypto-459efceb.so.3.1",
+        "/usr/local/lib/python3.12/site-packages/psycopg_binary.libs/libkeyutils-dfe70bd6.so.1.5",
+        "/usr/local/lib/python3.12/site-packages/psycopg_binary.libs/libkrb5-f18b4d11.so.3.3",
+        "/usr/local/lib/python3.12/site-packages/psycopg_binary.libs/libkrb5support-93fbab13.so.0.1",
+        "/usr/local/lib/python3.12/site-packages/psycopg_binary.libs/liblber-7b3e3cc5.so.2.0.200",
+        "/usr/local/lib/python3.12/site-packages/psycopg_binary.libs/libldap-fb847fea.so.2.0.200",
+        "/usr/local/lib/python3.12/site-packages/psycopg_binary.libs/libpq-e9b5c9ac.so.5.18",
+        "/usr/local/lib/python3.12/site-packages/psycopg_binary.libs/libsasl2-84219a89.so.3.0.0",
+        "/usr/local/lib/python3.12/site-packages/psycopg_binary.libs/libssl-6a9b88ec.so.3",
+        "/usr/local/lib/python3.12/site-packages/psycopg_binary/_psycopg.cpython-312-x86_64-linux-gnu.so",
+        "/usr/local/lib/python3.12/site-packages/psycopg_binary/pq.cpython-312-x86_64-linux-gnu.so"
+      ]
+    },
+    "candidate_config": {
+      "ai-service": {
+        "image": "sha256:61c8b62743fc211752856bec84bc2db960de5ff92d671a6aac659d35c355687d",
+        "user": "10001:10001",
+        "read_only": true,
+        "cap_drop": null,
+        "security_opt": null,
+        "privileged": false,
+        "project": "tutorservice-candidate-6c2bf86dd927"
+      },
+      "ai-worker": {
+        "image": "sha256:61c8b62743fc211752856bec84bc2db960de5ff92d671a6aac659d35c355687d",
+        "user": "10001:10001",
+        "read_only": true,
+        "cap_drop": null,
+        "security_opt": null,
+        "privileged": false,
+        "project": "tutorservice-candidate-6c2bf86dd927"
+      },
+      "memory-worker": {
+        "image": "sha256:61c8b62743fc211752856bec84bc2db960de5ff92d671a6aac659d35c355687d",
+        "user": "10001:10001",
+        "read_only": true,
+        "cap_drop": null,
+        "security_opt": null,
+        "privileged": false,
+        "project": "tutorservice-candidate-6c2bf86dd927"
+      }
+    },
+    "policy_effect": "informational only; no runtime observation waives vendor-open findings"
+  },
+  "package_proofs": {
+    "gzip": {
+      "version": "1.13-1+deb13u1",
+      "source": "gzip",
+      "source_version": "1.13-1+deb13u1",
+      "name": "gzip",
+      "integrity": {
+        "valid": true,
+        "missing_documentation_files": 19,
+        "missing_gzip_info_files": 1,
+        "missing_lintian_metadata": 0,
+        "non_documentation_issues": [],
+        "output_sha256": "1efa7ee83688bbddceaa05c6ecc0864535a7abb1346cc7d8744ce5ae49719160",
+        "manifest_sha256": "d5ab8b0cde53d87da7bfed08f55d585fa9f5e4c9e06d112795962b328834a57b"
+      }
+    },
+    "libgcc-s1:amd64": {
+      "version": "14.2.0-19",
+      "source": "gcc-14",
+      "source_version": "14.2.0-19",
+      "name": "libgcc-s1:amd64",
+      "integrity": {
+        "valid": true,
+        "missing_documentation_files": 0,
+        "missing_gzip_info_files": 0,
+        "missing_lintian_metadata": 1,
+        "non_documentation_issues": [],
+        "output_sha256": "42cbf9611b3c8f0fd93c04baada6eff0206ef46a4192775494583f263fb59b80",
+        "manifest_sha256": "fb30b61e483f6708ac4dcde252199d6def7a5a51424fa7696ec58bc3bc0e6f50"
+      }
+    },
+    "libstdc++6:amd64": {
+      "version": "14.2.0-19",
+      "source": "gcc-14",
+      "source_version": "14.2.0-19",
+      "name": "libstdc++6:amd64",
+      "integrity": {
+        "valid": true,
+        "missing_documentation_files": 0,
+        "missing_gzip_info_files": 0,
+        "missing_lintian_metadata": 0,
+        "non_documentation_issues": [],
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "manifest_sha256": "c7c45c299bb7518e497f1ffa86e69f61ca3e720768388efcd59815fc73517814"
+      }
+    },
+    "gcc-14-base:amd64": {
+      "version": "14.2.0-19",
+      "source": "gcc-14",
+      "source_version": "14.2.0-19",
+      "name": "gcc-14-base:amd64",
+      "integrity": {
+        "valid": true,
+        "missing_documentation_files": 3,
+        "missing_gzip_info_files": 0,
+        "missing_lintian_metadata": 0,
+        "non_documentation_issues": [],
+        "output_sha256": "663dba68d226c57d444a44c45484d317a3e6b49bdaf3d7c98fc0583fcee4dce2",
+        "manifest_sha256": "c5e0ca9bd308598e3cd36a9f8993c2e81f1771a00af7a9e914fdde7d306d53ba"
+      }
+    },
+    "libncursesw6:amd64": {
+      "version": "6.5+20250216-2",
+      "source": "ncurses",
+      "source_version": "6.5+20250216-2",
+      "name": "libncursesw6:amd64",
+      "integrity": {
+        "valid": true,
+        "missing_documentation_files": 0,
+        "missing_gzip_info_files": 0,
+        "missing_lintian_metadata": 0,
+        "non_documentation_issues": [],
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "manifest_sha256": "12ed9e0b006a08bb233226f82521926c4401443ec15d43cc470e0f9350db84ed"
+      }
+    },
+    "libtinfo6:amd64": {
+      "version": "6.5+20250216-2",
+      "source": "ncurses",
+      "source_version": "6.5+20250216-2",
+      "name": "libtinfo6:amd64",
+      "integrity": {
+        "valid": true,
+        "missing_documentation_files": 2,
+        "missing_gzip_info_files": 0,
+        "missing_lintian_metadata": 0,
+        "non_documentation_issues": [],
+        "output_sha256": "a71900a6a897f115df2338fc548ffd996a2c69cef63de8cbcf3c4b9ce7e7b910",
+        "manifest_sha256": "10fb78c0ea42c3195bcdeb6a16c6f34797735b1d5a54e337ed23090543130a60"
+      }
+    },
+    "ncurses-base": {
+      "version": "6.5+20250216-2",
+      "source": "ncurses",
+      "source_version": "6.5+20250216-2",
+      "name": "ncurses-base",
+      "integrity": {
+        "valid": true,
+        "missing_documentation_files": 4,
+        "missing_gzip_info_files": 0,
+        "missing_lintian_metadata": 1,
+        "non_documentation_issues": [],
+        "output_sha256": "565488fb0a188fa8c2e65babc88a622b8491417a579c0f775267ad94045c0b72",
+        "manifest_sha256": "dd5cdbd36008f5682fc5507be57491ae3048d3dd96148e7b826dfc339dd0cc1e"
+      }
+    },
+    "ncurses-bin": {
+      "version": "6.5+20250216-2",
+      "source": "ncurses",
+      "source_version": "6.5+20250216-2",
+      "name": "ncurses-bin",
+      "integrity": {
+        "valid": true,
+        "missing_documentation_files": 17,
+        "missing_gzip_info_files": 0,
+        "missing_lintian_metadata": 0,
+        "non_documentation_issues": [],
+        "output_sha256": "61391de97567f33ae9f1c640816ba533dfe829d63ef758bd604153d3bd3016b2",
+        "manifest_sha256": "a2da9f31b582da2f7a30adf87c02a72a1febb7d54ed127c29fc4358c407611cd"
+      }
+    },
+    "perl-base": {
+      "version": "5.40.1-6+deb13u1",
+      "source": "perl",
+      "source_version": "5.40.1-6+deb13u1",
+      "name": "perl-base",
+      "integrity": {
+        "valid": true,
+        "missing_documentation_files": 6,
+        "missing_gzip_info_files": 0,
+        "missing_lintian_metadata": 1,
+        "non_documentation_issues": [],
+        "output_sha256": "af37de3a977af5f43fc736b9fe8cb229f66af24206f066530b1ff80d73a0f2d5",
+        "manifest_sha256": "2c74e4e31dbff3121cae4a8d5c26b6b13eb8d2556f9665d6a80170f5fabade61"
+      }
+    },
+    "libsqlite3-0:amd64": {
+      "version": "3.46.1-7+deb13u2",
+      "source": "sqlite3",
+      "source_version": "3.46.1-7+deb13u2",
+      "name": "libsqlite3-0:amd64",
+      "integrity": {
+        "valid": true,
+        "missing_documentation_files": 4,
+        "missing_gzip_info_files": 0,
+        "missing_lintian_metadata": 0,
+        "non_documentation_issues": [],
+        "output_sha256": "9c68fd6b67d35544c0e611222aabbae10b7e385e7f8c4e736ea44296f74dbb30",
+        "manifest_sha256": "df4fbdcbc71b1f2c036be9e7d9ea67423fa356b673fffd99039eb6d05206e8e4"
+      }
+    },
+    "libc-bin": {
+      "version": "2.41-12+deb13u5",
+      "source": "glibc",
+      "source_version": "2.41-12+deb13u5",
+      "name": "libc-bin",
+      "integrity": {
+        "valid": true,
+        "missing_documentation_files": 4,
+        "missing_gzip_info_files": 0,
+        "missing_lintian_metadata": 1,
+        "non_documentation_issues": [],
+        "output_sha256": "11a9b3e20c6004d3d720529cb82b9b765ffc11c2cd8d85dfda8160b89ccdb886",
+        "manifest_sha256": "4d09cabcfd54ef30d7a547c3006e3f9cef6212761d5647ba975298828c95ebe7"
+      }
+    },
+    "libc6:amd64": {
+      "version": "2.41-12+deb13u5",
+      "source": "glibc",
+      "source_version": "2.41-12+deb13u5",
+      "name": "libc6:amd64",
+      "integrity": {
+        "valid": true,
+        "missing_documentation_files": 6,
+        "missing_gzip_info_files": 0,
+        "missing_lintian_metadata": 1,
+        "non_documentation_issues": [],
+        "output_sha256": "7e08f769792106fa22a130ab01ff8b701a3a3c331047779fe100820e6627494f",
+        "manifest_sha256": "b33d75408552ba24ffd63fda4296e2bf7b79b3e7f99ac9adfc691b26de96c2e4"
+      }
+    },
+    "bsdutils": {
+      "version": "1:2.41.5-0+deb13u1",
+      "source": "util-linux",
+      "source_version": "2.41.5-0+deb13u1",
+      "name": "bsdutils",
+      "integrity": {
+        "valid": true,
+        "missing_documentation_files": 9,
+        "missing_gzip_info_files": 0,
+        "missing_lintian_metadata": 1,
+        "non_documentation_issues": [],
+        "output_sha256": "29c9714d3ccd6a422c77fc4a1e78a7fdba3b263ea57939aacf0ad8b8bab8829b",
+        "manifest_sha256": "4ac2df5d1e08a14f87a931676cac451feba4395b2d5b027928b7298d69277bee"
+      }
+    },
+    "libblkid1:amd64": {
+      "version": "2.41.5-0+deb13u1",
+      "source": "util-linux",
+      "source_version": "2.41.5-0+deb13u1",
+      "name": "libblkid1:amd64",
+      "integrity": {
+        "valid": true,
+        "missing_documentation_files": 3,
+        "missing_gzip_info_files": 0,
+        "missing_lintian_metadata": 1,
+        "non_documentation_issues": [],
+        "output_sha256": "5346c865b942d4bf5855e83744b10ed8d68a58f815373867d7e74c22f67e8f92",
+        "manifest_sha256": "1aa64a5d5edb979a6ab2be9847bf754a18aa91cbe05b5993e5cb1b6d185e466b"
+      }
+    },
+    "liblastlog2-2:amd64": {
+      "version": "2.41.5-0+deb13u1",
+      "source": "util-linux",
+      "source_version": "2.41.5-0+deb13u1",
+      "name": "liblastlog2-2:amd64",
+      "integrity": {
+        "valid": true,
+        "missing_documentation_files": 3,
+        "missing_gzip_info_files": 0,
+        "missing_lintian_metadata": 0,
+        "non_documentation_issues": [],
+        "output_sha256": "ec3efc35e47790f712b362403c8b03f7892916f9351b85bc1c4c5804d49e30b9",
+        "manifest_sha256": "3da03a87f84805a45603bef758f8c17af81e90cff630d541c12ced582f4126c7"
+      }
+    },
+    "libmount1:amd64": {
+      "version": "2.41.5-0+deb13u1",
+      "source": "util-linux",
+      "source_version": "2.41.5-0+deb13u1",
+      "name": "libmount1:amd64",
+      "integrity": {
+        "valid": true,
+        "missing_documentation_files": 3,
+        "missing_gzip_info_files": 0,
+        "missing_lintian_metadata": 1,
+        "non_documentation_issues": [],
+        "output_sha256": "c59e43695921fdd3a6526ffd4b5f9a4670855e3241207daf90d91467364d8d70",
+        "manifest_sha256": "420e73fe061aeeea4e0e7ce7542f19b1aab3ec3c35af63ac2c6e758040b3a082"
+      }
+    },
+    "libsmartcols1:amd64": {
+      "version": "2.41.5-0+deb13u1",
+      "source": "util-linux",
+      "source_version": "2.41.5-0+deb13u1",
+      "name": "libsmartcols1:amd64",
+      "integrity": {
+        "valid": true,
+        "missing_documentation_files": 3,
+        "missing_gzip_info_files": 0,
+        "missing_lintian_metadata": 1,
+        "non_documentation_issues": [],
+        "output_sha256": "3c61c526f06fe2414e63c5118d73401294e5b54f059b724da219da1e5b890bbd",
+        "manifest_sha256": "4e05a7d2880f8fbd6d99f8667504adfa5b85380560cb55c5755b29769a76e58e"
+      }
+    },
+    "libuuid1:amd64": {
+      "version": "2.41.5-0+deb13u1",
+      "source": "util-linux",
+      "source_version": "2.41.5-0+deb13u1",
+      "name": "libuuid1:amd64",
+      "integrity": {
+        "valid": true,
+        "missing_documentation_files": 3,
+        "missing_gzip_info_files": 0,
+        "missing_lintian_metadata": 0,
+        "non_documentation_issues": [],
+        "output_sha256": "2eff0946057253f7846ece5b8daeabf54ed11a7676d5864fd93b3e8fdad92120",
+        "manifest_sha256": "3f76a6e4d996ac0f08850d3fcc4f3f538b5bbd17c53ff0ab9b395a378d22d2f5"
+      }
+    },
+    "login": {
+      "version": "1:4.16.0-2+really2.41.5-0+deb13u1",
+      "source": "util-linux",
+      "source_version": "2.41.5-0+deb13u1",
+      "name": "login",
+      "integrity": {
+        "valid": true,
+        "missing_documentation_files": 40,
+        "missing_gzip_info_files": 0,
+        "missing_lintian_metadata": 1,
+        "non_documentation_issues": [],
+        "output_sha256": "ce7147d7d72a9797c2ae44a085005e0ea58e8e1ca78b7e7a81112829338ded98",
+        "manifest_sha256": "433f0279fa257fe8c237485a4650166454d0d19bd8651733d87083df5ccad39f"
+      }
+    },
+    "mount": {
+      "version": "2.41.5-0+deb13u1",
+      "source": "util-linux",
+      "source_version": "2.41.5-0+deb13u1",
+      "name": "mount",
+      "integrity": {
+        "valid": true,
+        "missing_documentation_files": 14,
+        "missing_gzip_info_files": 0,
+        "missing_lintian_metadata": 1,
+        "non_documentation_issues": [],
+        "output_sha256": "48fbc8343ca7650bcd60788f889c42c5a42fe198ff033606eae1acabd38faff0",
+        "manifest_sha256": "17f78ade623b07a1e53e92d64b4148f0b758736b4a58586a3db2d1fb22d7b7a2"
+      }
+    },
+    "util-linux": {
+      "version": "2.41.5-0+deb13u1",
+      "source": "util-linux",
+      "source_version": "2.41.5-0+deb13u1",
+      "name": "util-linux",
+      "integrity": {
+        "valid": true,
+        "missing_documentation_files": 135,
+        "missing_gzip_info_files": 0,
+        "missing_lintian_metadata": 1,
+        "non_documentation_issues": [],
+        "output_sha256": "facf4f963afcb54fd0be9328571a58fbd99bf82885f44a16413fee08ddd4dd30",
+        "manifest_sha256": "9969fd72f708c2431d90d3482d1e90151689fd8aa221ccdc84a63cac8857d16c"
+      }
+    },
+    "libacl1:amd64": {
+      "version": "2.3.2-2+b1",
+      "source": "acl",
+      "source_version": "2.3.2-2",
+      "name": "libacl1:amd64",
+      "integrity": {
+        "valid": true,
+        "missing_documentation_files": 3,
+        "missing_gzip_info_files": 0,
+        "missing_lintian_metadata": 1,
+        "non_documentation_issues": [],
+        "output_sha256": "fc0a287d8ca1bc5fcc3d5c79c6ecf27ab77cdb5b5864efe154893a8f019c8506",
+        "manifest_sha256": "b58215073c52a684a00ea45ffc34be7286dc3169a695d0c4e040a621e94fb4c2"
+      }
+    }
+  },
+  "checked_on": "2026-12-07 Asia/Seoul",
+  "raw_high": 62,
+  "raw_critical": 0,
+  "unique_cves": 16,
+  "raw_reference": "verification/ai-base-candidate/integration-20261207.json",
+  "raw_reference_hash_scope": "repository_git_blob_lf",
+  "raw_reference_sha256": "a93ce03b1ec5e88e4c9f052329493b89ffd0a3758d53f3b26becbe89b4f4db2f",
+  "raw_assessment_sha256": "1091fe5eae5e15f56e3f39b747431f837f82a5c78146b35306b4de809359585e",
+  "apt_policy": {
+    "image": "sha256:61c8b62743fc211752856bec84bc2db960de5ff92d671a6aac659d35c355687d",
+    "checked_at": "2026-12-07T06:55:14.318241+00:00",
+    "no_packages_installed": true,
+    "packages": {
+      "gzip": {
+        "installed": "1.13-1+deb13u1",
+        "candidate": "1.13-1+deb13u1"
+      },
+      "util-linux": {
+        "installed": "2.41.5-0+deb13u1",
+        "candidate": "2.41.5-0+deb13u1"
+      },
+      "bsdutils": {
+        "installed": "1:2.41.5-0+deb13u1",
+        "candidate": "1:2.41.5-0+deb13u1"
+      },
+      "mount": {
+        "installed": "2.41.5-0+deb13u1",
+        "candidate": "2.41.5-0+deb13u1"
+      },
+      "login": {
+        "installed": "1:4.16.0-2+really2.41.5-0+deb13u1",
+        "candidate": "1:4.16.0-2+really2.41.5-0+deb13u1"
+      },
+      "libblkid1": {
+        "installed": "2.41.5-0+deb13u1",
+        "candidate": "2.41.5-0+deb13u1"
+      },
+      "libmount1": {
+        "installed": "2.41.5-0+deb13u1",
+        "candidate": "2.41.5-0+deb13u1"
+      },
+      "libsmartcols1": {
+        "installed": "2.41.5-0+deb13u1",
+        "candidate": "2.41.5-0+deb13u1"
+      },
+      "libuuid1": {
+        "installed": "2.41.5-0+deb13u1",
+        "candidate": "2.41.5-0+deb13u1"
+      },
+      "liblastlog2-2": {
+        "installed": "2.41.5-0+deb13u1",
+        "candidate": "2.41.5-0+deb13u1"
+      },
+      "gcc-14-base": {
+        "installed": "14.2.0-19",
+        "candidate": "14.2.0-19"
+      },
+      "libgcc-s1": {
+        "installed": "14.2.0-19",
+        "candidate": "14.2.0-19"
+      },
+      "libstdc++6": {
+        "installed": "14.2.0-19",
+        "candidate": "14.2.0-19"
+      },
+      "libc6": {
+        "installed": "2.41-12+deb13u5",
+        "candidate": "2.41-12+deb13u5"
+      },
+      "libc-bin": {
+        "installed": "2.41-12+deb13u5",
+        "candidate": "2.41-12+deb13u5"
+      },
+      "libacl1": {
+        "installed": "2.3.2-2+b1",
+        "candidate": "2.3.2-2+b1"
+      },
+      "libsqlite3-0": {
+        "installed": "3.46.1-7+deb13u2",
+        "candidate": "3.46.1-7+deb13u2"
+      },
+      "ncurses-bin": {
+        "installed": "6.5+20250216-2",
+        "candidate": "6.5+20250216-2"
+      },
+      "libncursesw6": {
+        "installed": "6.5+20250216-2",
+        "candidate": "6.5+20250216-2"
+      },
+      "libtinfo6": {
+        "installed": "6.5+20250216-2",
+        "candidate": "6.5+20250216-2"
+      },
+      "perl-base": {
+        "installed": "5.40.1-6+deb13u1",
+        "candidate": "5.40.1-6+deb13u1"
+      }
+    },
+    "raw_sha256": {
+      "apt-policy.txt": "ff36f52c0300f46839e0679a3fdfec7c8555fa0f524787dd5f09f15ffa601396",
+      "apt-update.log": "6b841227d38202275da17ca99149f464bd5f1b8075d880fac21a7c2b5cc9bc1a",
+      "release-sha256.txt": "0c1ec99b6065927051f3dec334e78c7bffae07787f7e74ba0909bebd6ea9829c",
+      "sources.txt": "69219fb40604a50d5bf8eb0bcec72347133c69654892a79b784dbfeb1d6e70e7"
+    }
+  },
+  "apt_result_sha256": "887f98ecd1c2aaeca0d4879b7e6fc7baa1f85ec8fc50c00d694dbc3508a1baa7",
+  "collection_exit_code": 1,
+  "exit_reason": "61 vendor-open matches keep gate blocked; collection itself complete",
+  "first_attempt": {
+    "counts": {
+      "unresolved": 3,
+      "vendor_affected_or_unfixed": 59
+    },
+    "reason": "GNU Info documentation missing; ELF source artifacts need exact file ownership mapping; raw unchanged",
+    "sha256": "8fa56d29c57e6acf77dc0472672fe3d5229c1199f9341fc6258ca006f5ccdb5c"
+  },
+  "first_party_process_review": {
+    "file": "ai-service/app/services/rag.py",
+    "line": 22,
+    "call": "asyncio.create_subprocess_exec",
+    "arguments": [
+      "sys.executable",
+      "-X",
+      "utf8",
+      "-m",
+      "app.rag_parser"
+    ],
+    "input": "DTO serialized to JSON stdin",
+    "scope": "static first-party observation only; no complete dependency call graph or non-exploitability proof"
+  },
+  "runtime_hardening_gap": {
+    "services": [
+      "ai-service",
+      "ai-worker",
+      "memory-worker"
+    ],
+    "observed": "No explicit cap_drop or security_opt in retained candidate container configs",
+    "status": "unresolved follow-up; non-root/read-only alone is not a waiver",
+    "changed_in_this_review": false
+  },
+  "limitations": [
+    "single candidate only; no new full-service vendor assessment",
+    "native probe flags are probe isolation, not observed live service process flags",
+    "no exploitation attempts, product image/config adoption or package installation",
+    "all vendor-open findings remain blocking; no raw ignore/VEX or severity edits"
+  ],
+  "security_unit_tests": 38,
+  "groups": [
+    {
+      "source_package": "acl",
+      "id": "CVE-2026-54369",
+      "status": "vendor_affected_or_unfixed",
+      "installed_source_version": "2.3.2-2",
+      "vendor_record": {
+        "status": "open",
+        "repositories": {
+          "trixie": "2.3.2-2"
+        },
+        "urgency": "not yet assigned",
+        "nodsa": "Will be fixed first in unstable, then point release update; not to be backported by individual patches",
+        "nodsa_reason": ""
+      },
+      "vendor_url": "https://security-tracker.debian.org/tracker/CVE-2026-54369",
+      "reason": "Vendor source package open; runtime exploitability unproven",
+      "artifacts": [
+        {
+          "artifact_id": "a0c5cfd432ac282a",
+          "type": "deb",
+          "package": "libacl1",
+          "version": "2.3.2-2+b1"
+        }
+      ]
+    },
+    {
+      "source_package": "acl",
+      "id": "CVE-2026-54370",
+      "status": "vendor_affected_or_unfixed",
+      "installed_source_version": "2.3.2-2",
+      "vendor_record": {
+        "status": "open",
+        "repositories": {
+          "trixie": "2.3.2-2"
+        },
+        "urgency": "not yet assigned",
+        "nodsa": "Will be fixed first in unstable, then point release update; not to be backported by individual patches",
+        "nodsa_reason": ""
+      },
+      "vendor_url": "https://security-tracker.debian.org/tracker/CVE-2026-54370",
+      "reason": "Vendor source package open; runtime exploitability unproven",
+      "artifacts": [
+        {
+          "artifact_id": "a0c5cfd432ac282a",
+          "type": "deb",
+          "package": "libacl1",
+          "version": "2.3.2-2+b1"
+        }
+      ]
+    },
+    {
+      "source_package": "gcc-14",
+      "id": "CVE-2026-102010",
+      "status": "vendor_affected_or_unfixed",
+      "installed_source_version": "14.2.0-19",
+      "vendor_record": {
+        "status": "open",
+        "repositories": {
+          "trixie": "14.2.0-19"
+        },
+        "urgency": "not yet assigned",
+        "nodsa": "Minor issue",
+        "nodsa_reason": ""
+      },
+      "vendor_url": "https://security-tracker.debian.org/tracker/CVE-2026-102010",
+      "reason": "Vendor source package open; runtime exploitability unproven",
+      "artifacts": [
+        {
+          "artifact_id": "07fa1a0b8a548c80",
+          "type": "deb",
+          "package": "gcc-14",
+          "version": "14.2.0-19",
+          "files": [
+            {
+              "path": "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1",
+              "canonical": "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1",
+              "sha256": "30c61ab012a4241bed033725a09b61f5fdd3bb7df95ee852d0b096520524c7af",
+              "owner": "libgcc-s1:amd64",
+              "source": "gcc-14",
+              "source_version": "14.2.0-19"
+            },
+            {
+              "path": "/usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.33",
+              "canonical": "/usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.33",
+              "sha256": "972bb2a18b71140dab0240f8a1f68ab3fb1d56bcd4c4f824a91b70888faf5a00",
+              "owner": "libstdc++6:amd64",
+              "source": "gcc-14",
+              "source_version": "14.2.0-19"
+            }
+          ],
+          "identity_method": "verified files mapped to exact dpkg source/version"
+        },
+        {
+          "artifact_id": "71dae45f7ecf2e3f",
+          "type": "deb",
+          "package": "gcc-14-base",
+          "version": "14.2.0-19"
+        },
+        {
+          "artifact_id": "68c3d280092e75ee",
+          "type": "deb",
+          "package": "libgcc-s1",
+          "version": "14.2.0-19"
+        },
+        {
+          "artifact_id": "bd3fabf2ddddf6c7",
+          "type": "deb",
+          "package": "libstdc++6",
+          "version": "14.2.0-19"
+        }
+      ]
+    },
+    {
+      "source_package": "gcc-14",
+      "id": "CVE-2026-95619",
+      "status": "vendor_affected_or_unfixed",
+      "installed_source_version": "14.2.0-19",
+      "vendor_record": {
+        "status": "open",
+        "repositories": {
+          "trixie": "14.2.0-19"
+        },
+        "urgency": "not yet assigned",
+        "nodsa": "Minor issue",
+        "nodsa_reason": ""
+      },
+      "vendor_url": "https://security-tracker.debian.org/tracker/CVE-2026-95619",
+      "reason": "Vendor source package open; runtime exploitability unproven",
+      "artifacts": [
+        {
+          "artifact_id": "07fa1a0b8a548c80",
+          "type": "deb",
+          "package": "gcc-14",
+          "version": "14.2.0-19",
+          "files": [
+            {
+              "path": "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1",
+              "canonical": "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1",
+              "sha256": "30c61ab012a4241bed033725a09b61f5fdd3bb7df95ee852d0b096520524c7af",
+              "owner": "libgcc-s1:amd64",
+              "source": "gcc-14",
+              "source_version": "14.2.0-19"
+            },
+            {
+              "path": "/usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.33",
+              "canonical": "/usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.33",
+              "sha256": "972bb2a18b71140dab0240f8a1f68ab3fb1d56bcd4c4f824a91b70888faf5a00",
+              "owner": "libstdc++6:amd64",
+              "source": "gcc-14",
+              "source_version": "14.2.0-19"
+            }
+          ],
+          "identity_method": "verified files mapped to exact dpkg source/version"
+        },
+        {
+          "artifact_id": "71dae45f7ecf2e3f",
+          "type": "deb",
+          "package": "gcc-14-base",
+          "version": "14.2.0-19"
+        },
+        {
+          "artifact_id": "68c3d280092e75ee",
+          "type": "deb",
+          "package": "libgcc-s1",
+          "version": "14.2.0-19"
+        },
+        {
+          "artifact_id": "bd3fabf2ddddf6c7",
+          "type": "deb",
+          "package": "libstdc++6",
+          "version": "14.2.0-19"
+        }
+      ]
+    },
+    {
+      "source_package": "glibc",
+      "id": "CVE-2026-84243",
+      "status": "vendor_affected_or_unfixed",
+      "installed_source_version": "2.41-12+deb13u5",
+      "vendor_record": {
+        "status": "open",
+        "repositories": {
+          "trixie": "2.41-12+deb13u5"
+        },
+        "urgency": "not yet assigned",
+        "nodsa": "Minor issue",
+        "nodsa_reason": ""
+      },
+      "vendor_url": "https://security-tracker.debian.org/tracker/CVE-2026-84243",
+      "reason": "Vendor source package open; runtime exploitability unproven",
+      "artifacts": [
+        {
+          "artifact_id": "06a1046e60e4541e",
+          "type": "deb",
+          "package": "libc-bin",
+          "version": "2.41-12+deb13u5"
+        },
+        {
+          "artifact_id": "dddd144329c2cd1d",
+          "type": "deb",
+          "package": "libc6",
+          "version": "2.41-12+deb13u5"
+        }
+      ]
+    },
+    {
+      "source_package": "gzip",
+      "id": "CVE-2026-41992",
+      "status": "vendor_fixed_verified",
+      "installed_source_version": "1.13-1+deb13u1",
+      "vendor_record": {
+        "status": "resolved",
+        "repositories": {
+          "trixie": "1.13-1+deb13u1"
+        },
+        "fixed_version": "1.13-1+deb13u1",
+        "urgency": "not yet assigned"
+      },
+      "vendor_url": "https://security-tracker.debian.org/tracker/CVE-2026-41992",
+      "reason": "Installed source version meets vendor fix",
+      "artifacts": [
+        {
+          "artifact_id": "eef0b3f513ce2444",
+          "type": "binary",
+          "package": "gzip",
+          "version": "1.13",
+          "files": [
+            {
+              "path": "/usr/bin/gzip",
+              "canonical": "/usr/bin/gzip",
+              "sha256": "748e292cdaae29c1dbd3b6407086a27d5062331deb48d2da613d3912347cea5b",
+              "owner": "gzip",
+              "source": "gzip",
+              "source_version": "1.13-1+deb13u1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "source_package": "ncurses",
+      "id": "CVE-2025-69720",
+      "status": "vendor_affected_or_unfixed",
+      "installed_source_version": "6.5+20250216-2",
+      "vendor_record": {
+        "status": "open",
+        "repositories": {
+          "trixie": "6.5+20250216-2"
+        },
+        "urgency": "not yet assigned",
+        "nodsa": "Minor issue",
+        "nodsa_reason": ""
+      },
+      "vendor_url": "https://security-tracker.debian.org/tracker/CVE-2025-69720",
+      "reason": "Vendor source package open; runtime exploitability unproven",
+      "artifacts": [
+        {
+          "artifact_id": "9bb69ca41dad08ec",
+          "type": "deb",
+          "package": "libncursesw6",
+          "version": "6.5+20250216-2"
+        },
+        {
+          "artifact_id": "076e63135e5dbf84",
+          "type": "deb",
+          "package": "libtinfo6",
+          "version": "6.5+20250216-2"
+        },
+        {
+          "artifact_id": "b0dfabdefd117dcf",
+          "type": "deb",
+          "package": "ncurses-base",
+          "version": "6.5+20250216-2"
+        },
+        {
+          "artifact_id": "7c3e53c4b6846ac5",
+          "type": "deb",
+          "package": "ncurses-bin",
+          "version": "6.5+20250216-2"
+        }
+      ]
+    },
+    {
+      "source_package": "perl",
+      "id": "CVE-2026-82560",
+      "status": "vendor_affected_or_unfixed",
+      "installed_source_version": "5.40.1-6+deb13u1",
+      "vendor_record": {
+        "status": "open",
+        "repositories": {
+          "trixie": "5.40.1-6+deb13u1"
+        },
+        "urgency": "not yet assigned",
+        "nodsa": "Minor issue",
+        "nodsa_reason": ""
+      },
+      "vendor_url": "https://security-tracker.debian.org/tracker/CVE-2026-82560",
+      "reason": "Vendor source package open; runtime exploitability unproven",
+      "artifacts": [
+        {
+          "artifact_id": "0c5a8fb36bf6095e",
+          "type": "deb",
+          "package": "perl-base",
+          "version": "5.40.1-6+deb13u1"
+        }
+      ]
+    },
+    {
+      "source_package": "perl",
+      "id": "CVE-2026-9538",
+      "status": "vendor_affected_or_unfixed",
+      "installed_source_version": "5.40.1-6+deb13u1",
+      "vendor_record": {
+        "status": "open",
+        "repositories": {
+          "trixie": "5.40.1-6+deb13u1"
+        },
+        "urgency": "not yet assigned",
+        "nodsa": "Minor issue; wait for regressions upstream sorted out",
+        "nodsa_reason": "postponed"
+      },
+      "vendor_url": "https://security-tracker.debian.org/tracker/CVE-2026-9538",
+      "reason": "Vendor source package open; runtime exploitability unproven",
+      "artifacts": [
+        {
+          "artifact_id": "0c5a8fb36bf6095e",
+          "type": "deb",
+          "package": "perl-base",
+          "version": "5.40.1-6+deb13u1"
+        }
+      ]
+    },
+    {
+      "source_package": "sqlite3",
+      "id": "CVE-2026-119373",
+      "status": "vendor_affected_or_unfixed",
+      "installed_source_version": "3.46.1-7+deb13u2",
+      "vendor_record": {
+        "status": "open",
+        "repositories": {
+          "trixie": "3.46.1-7+deb13u2"
+        },
+        "urgency": "not yet assigned",
+        "nodsa": "Minor issue",
+        "nodsa_reason": ""
+      },
+      "vendor_url": "https://security-tracker.debian.org/tracker/CVE-2026-119373",
+      "reason": "Vendor source package open; runtime exploitability unproven",
+      "artifacts": [
+        {
+          "artifact_id": "0102d1756bff05cc",
+          "type": "deb",
+          "package": "libsqlite3-0",
+          "version": "3.46.1-7+deb13u2"
+        }
+      ]
+    },
+    {
+      "source_package": "sqlite3",
+      "id": "CVE-2026-119374",
+      "status": "vendor_affected_or_unfixed",
+      "installed_source_version": "3.46.1-7+deb13u2",
+      "vendor_record": {
+        "status": "open",
+        "repositories": {
+          "trixie": "3.46.1-7+deb13u2"
+        },
+        "urgency": "not yet assigned",
+        "nodsa": "Minor issue",
+        "nodsa_reason": ""
+      },
+      "vendor_url": "https://security-tracker.debian.org/tracker/CVE-2026-119374",
+      "reason": "Vendor source package open; runtime exploitability unproven",
+      "artifacts": [
+        {
+          "artifact_id": "0102d1756bff05cc",
+          "type": "deb",
+          "package": "libsqlite3-0",
+          "version": "3.46.1-7+deb13u2"
+        }
+      ]
+    },
+    {
+      "source_package": "sqlite3",
+      "id": "CVE-2026-119379",
+      "status": "vendor_affected_or_unfixed",
+      "installed_source_version": "3.46.1-7+deb13u2",
+      "vendor_record": {
+        "status": "open",
+        "repositories": {
+          "trixie": "3.46.1-7+deb13u2"
+        },
+        "urgency": "not yet assigned",
+        "nodsa": "Minor issue",
+        "nodsa_reason": ""
+      },
+      "vendor_url": "https://security-tracker.debian.org/tracker/CVE-2026-119379",
+      "reason": "Vendor source package open; runtime exploitability unproven",
+      "artifacts": [
+        {
+          "artifact_id": "0102d1756bff05cc",
+          "type": "deb",
+          "package": "libsqlite3-0",
+          "version": "3.46.1-7+deb13u2"
+        }
+      ]
+    },
+    {
+      "source_package": "util-linux",
+      "id": "CVE-2026-76642",
+      "status": "vendor_affected_or_unfixed",
+      "installed_source_version": "2.41.5-0+deb13u1",
+      "vendor_record": {
+        "status": "open",
+        "repositories": {
+          "trixie": "2.41.5-0+deb13u1",
+          "trixie-security": "2.41.5-0+deb13u1"
+        },
+        "urgency": "not yet assigned",
+        "nodsa": "Minor issue",
+        "nodsa_reason": "",
+        "next_point_update": true
+      },
+      "vendor_url": "https://security-tracker.debian.org/tracker/CVE-2026-76642",
+      "reason": "Vendor source package open; runtime exploitability unproven",
+      "artifacts": [
+        {
+          "artifact_id": "bd0f5906c2cf2008",
+          "type": "deb",
+          "package": "bsdutils",
+          "version": "1:2.41.5-0+deb13u1"
+        },
+        {
+          "artifact_id": "084ac9a8422e78a0",
+          "type": "deb",
+          "package": "libblkid1",
+          "version": "2.41.5-0+deb13u1"
+        },
+        {
+          "artifact_id": "3b32116e730ebb4b",
+          "type": "deb",
+          "package": "liblastlog2-2",
+          "version": "2.41.5-0+deb13u1"
+        },
+        {
+          "artifact_id": "1b934f13fecfebbf",
+          "type": "deb",
+          "package": "libmount1",
+          "version": "2.41.5-0+deb13u1"
+        },
+        {
+          "artifact_id": "1dfefc0c232c6f60",
+          "type": "deb",
+          "package": "libsmartcols1",
+          "version": "2.41.5-0+deb13u1"
+        },
+        {
+          "artifact_id": "5ede0af0aaa5024b",
+          "type": "deb",
+          "package": "libuuid1",
+          "version": "2.41.5-0+deb13u1"
+        },
+        {
+          "artifact_id": "25c8a3cf57c26fb7",
+          "type": "deb",
+          "package": "login",
+          "version": "1:4.16.0-2+really2.41.5-0+deb13u1"
+        },
+        {
+          "artifact_id": "92aa0996a2c3048e",
+          "type": "deb",
+          "package": "mount",
+          "version": "2.41.5-0+deb13u1"
+        },
+        {
+          "artifact_id": "19d2976e90ab7ebf",
+          "type": "deb",
+          "package": "util-linux",
+          "version": "2.41.5-0+deb13u1"
+        },
+        {
+          "artifact_id": "da4e684f38ec5118",
+          "type": "deb",
+          "package": "util-linux",
+          "version": "2.41.5-0+deb13u1"
+        }
+      ]
+    },
+    {
+      "source_package": "util-linux",
+      "id": "CVE-2026-78408",
+      "status": "vendor_affected_or_unfixed",
+      "installed_source_version": "2.41.5-0+deb13u1",
+      "vendor_record": {
+        "status": "open",
+        "repositories": {
+          "trixie": "2.41.5-0+deb13u1",
+          "trixie-security": "2.41.5-0+deb13u1"
+        },
+        "urgency": "not yet assigned",
+        "nodsa": "Minor issue",
+        "nodsa_reason": "",
+        "next_point_update": true
+      },
+      "vendor_url": "https://security-tracker.debian.org/tracker/CVE-2026-78408",
+      "reason": "Vendor source package open; runtime exploitability unproven",
+      "artifacts": [
+        {
+          "artifact_id": "bd0f5906c2cf2008",
+          "type": "deb",
+          "package": "bsdutils",
+          "version": "1:2.41.5-0+deb13u1"
+        },
+        {
+          "artifact_id": "084ac9a8422e78a0",
+          "type": "deb",
+          "package": "libblkid1",
+          "version": "2.41.5-0+deb13u1"
+        },
+        {
+          "artifact_id": "3b32116e730ebb4b",
+          "type": "deb",
+          "package": "liblastlog2-2",
+          "version": "2.41.5-0+deb13u1"
+        },
+        {
+          "artifact_id": "1b934f13fecfebbf",
+          "type": "deb",
+          "package": "libmount1",
+          "version": "2.41.5-0+deb13u1"
+        },
+        {
+          "artifact_id": "1dfefc0c232c6f60",
+          "type": "deb",
+          "package": "libsmartcols1",
+          "version": "2.41.5-0+deb13u1"
+        },
+        {
+          "artifact_id": "5ede0af0aaa5024b",
+          "type": "deb",
+          "package": "libuuid1",
+          "version": "2.41.5-0+deb13u1"
+        },
+        {
+          "artifact_id": "25c8a3cf57c26fb7",
+          "type": "deb",
+          "package": "login",
+          "version": "1:4.16.0-2+really2.41.5-0+deb13u1"
+        },
+        {
+          "artifact_id": "92aa0996a2c3048e",
+          "type": "deb",
+          "package": "mount",
+          "version": "2.41.5-0+deb13u1"
+        },
+        {
+          "artifact_id": "19d2976e90ab7ebf",
+          "type": "deb",
+          "package": "util-linux",
+          "version": "2.41.5-0+deb13u1"
+        },
+        {
+          "artifact_id": "da4e684f38ec5118",
+          "type": "deb",
+          "package": "util-linux",
+          "version": "2.41.5-0+deb13u1"
+        }
+      ]
+    },
+    {
+      "source_package": "util-linux",
+      "id": "CVE-2026-78409",
+      "status": "vendor_affected_or_unfixed",
+      "installed_source_version": "2.41.5-0+deb13u1",
+      "vendor_record": {
+        "status": "open",
+        "repositories": {
+          "trixie": "2.41.5-0+deb13u1",
+          "trixie-security": "2.41.5-0+deb13u1"
+        },
+        "urgency": "not yet assigned",
+        "nodsa": "Minor issue",
+        "nodsa_reason": "",
+        "next_point_update": true
+      },
+      "vendor_url": "https://security-tracker.debian.org/tracker/CVE-2026-78409",
+      "reason": "Vendor source package open; runtime exploitability unproven",
+      "artifacts": [
+        {
+          "artifact_id": "bd0f5906c2cf2008",
+          "type": "deb",
+          "package": "bsdutils",
+          "version": "1:2.41.5-0+deb13u1"
+        },
+        {
+          "artifact_id": "084ac9a8422e78a0",
+          "type": "deb",
+          "package": "libblkid1",
+          "version": "2.41.5-0+deb13u1"
+        },
+        {
+          "artifact_id": "3b32116e730ebb4b",
+          "type": "deb",
+          "package": "liblastlog2-2",
+          "version": "2.41.5-0+deb13u1"
+        },
+        {
+          "artifact_id": "1b934f13fecfebbf",
+          "type": "deb",
+          "package": "libmount1",
+          "version": "2.41.5-0+deb13u1"
+        },
+        {
+          "artifact_id": "1dfefc0c232c6f60",
+          "type": "deb",
+          "package": "libsmartcols1",
+          "version": "2.41.5-0+deb13u1"
+        },
+        {
+          "artifact_id": "5ede0af0aaa5024b",
+          "type": "deb",
+          "package": "libuuid1",
+          "version": "2.41.5-0+deb13u1"
+        },
+        {
+          "artifact_id": "25c8a3cf57c26fb7",
+          "type": "deb",
+          "package": "login",
+          "version": "1:4.16.0-2+really2.41.5-0+deb13u1"
+        },
+        {
+          "artifact_id": "92aa0996a2c3048e",
+          "type": "deb",
+          "package": "mount",
+          "version": "2.41.5-0+deb13u1"
+        },
+        {
+          "artifact_id": "19d2976e90ab7ebf",
+          "type": "deb",
+          "package": "util-linux",
+          "version": "2.41.5-0+deb13u1"
+        },
+        {
+          "artifact_id": "da4e684f38ec5118",
+          "type": "deb",
+          "package": "util-linux",
+          "version": "2.41.5-0+deb13u1"
+        }
+      ]
+    },
+    {
+      "source_package": "util-linux",
+      "id": "CVE-2026-78410",
+      "status": "vendor_affected_or_unfixed",
+      "installed_source_version": "2.41.5-0+deb13u1",
+      "vendor_record": {
+        "status": "open",
+        "repositories": {
+          "trixie": "2.41.5-0+deb13u1",
+          "trixie-security": "2.41.5-0+deb13u1"
+        },
+        "urgency": "not yet assigned",
+        "nodsa": "Minor issue",
+        "nodsa_reason": "",
+        "next_point_update": true
+      },
+      "vendor_url": "https://security-tracker.debian.org/tracker/CVE-2026-78410",
+      "reason": "Vendor source package open; runtime exploitability unproven",
+      "artifacts": [
+        {
+          "artifact_id": "bd0f5906c2cf2008",
+          "type": "deb",
+          "package": "bsdutils",
+          "version": "1:2.41.5-0+deb13u1"
+        },
+        {
+          "artifact_id": "084ac9a8422e78a0",
+          "type": "deb",
+          "package": "libblkid1",
+          "version": "2.41.5-0+deb13u1"
+        },
+        {
+          "artifact_id": "3b32116e730ebb4b",
+          "type": "deb",
+          "package": "liblastlog2-2",
+          "version": "2.41.5-0+deb13u1"
+        },
+        {
+          "artifact_id": "1b934f13fecfebbf",
+          "type": "deb",
+          "package": "libmount1",
+          "version": "2.41.5-0+deb13u1"
+        },
+        {
+          "artifact_id": "1dfefc0c232c6f60",
+          "type": "deb",
+          "package": "libsmartcols1",
+          "version": "2.41.5-0+deb13u1"
+        },
+        {
+          "artifact_id": "5ede0af0aaa5024b",
+          "type": "deb",
+          "package": "libuuid1",
+          "version": "2.41.5-0+deb13u1"
+        },
+        {
+          "artifact_id": "25c8a3cf57c26fb7",
+          "type": "deb",
+          "package": "login",
+          "version": "1:4.16.0-2+really2.41.5-0+deb13u1"
+        },
+        {
+          "artifact_id": "92aa0996a2c3048e",
+          "type": "deb",
+          "package": "mount",
+          "version": "2.41.5-0+deb13u1"
+        },
+        {
+          "artifact_id": "da4e684f38ec5118",
+          "type": "deb",
+          "package": "util-linux",
+          "version": "2.41.5-0+deb13u1"
+        },
+        {
+          "artifact_id": "19d2976e90ab7ebf",
+          "type": "deb",
+          "package": "util-linux",
+          "version": "2.41.5-0+deb13u1"
+        }
+      ]
+    }
+  ],
+  "input_sha256": {
+    "verification/ai-base-candidate/integration-20261207.json": "a93ce03b1ec5e88e4c9f052329493b89ffd0a3758d53f3b26becbe89b4f4db2f",
+    "scripts/review-ai-candidate-high.py": "0dc06a5b710ebb3149f38faf77eebf1fa81e4bb3335c47f437b8dfa17ab5df38",
+    "scripts/assess-security.py": "aa55ed20116a2a7d17d2a6da462f5035083bdf145a6ff467d4a5c760c7e13eb1",
+    "scripts/scan-dependencies.py": "d5b2f33d2aba3ffcdf7424ec3d457e29ae843c4b7f793ca768a6c82b2e95c2b5",
+    "infra/compose.yml": "058886b4ded6c156523759581893cab89f9b534aa704e0f36283bb1441e2dc8b",
+    "verification/grype.yaml": "80055325c4244f4807b65597f5b899d210c786eb876e4b5f3b6066a44f5bc979",
+    "verification/syft.yaml": "65ba1d68ecb7102e733637d4e4d07197b5441ab895b6ca592badac2a917200e8",
+    "ai-service/app/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ai-service/app/checkpoint_schema_v1.py": "c15f28ffb72856d7bd6474729766799cbdfb0e1143600709a0a7f34aedf62868",
+    "ai-service/app/context.py": "406844908dde6d9cfaf4a34bb9efc9bbed4271da2bf61989e97e2833e5602d99",
+    "ai-service/app/core/__init__.py": "77ea8c4590ccdfdb0346a02eebad3123ab55c6dfbf505f6dbbf4791bbb670f99",
+    "ai-service/app/core/config.py": "1ebf364183baa046aa9a97fa4d7d6839740860f47e8960eab426f1f7672fee20",
+    "ai-service/app/core/errors.py": "327124baec6ac1e8635e054e840003a872c0e2f686660ba1da296bc3ff71cbcd",
+    "ai-service/app/core/lifespan.py": "678328ee3ae1515f390687369cc14896b4970266b007d6c04b114842d31455bd",
+    "ai-service/app/core/security.py": "dbf1f26abb1ad08a424d8c1b307af421c596762b5c4cf9972d49f3827fe71c75",
+    "ai-service/app/extractor.py": "f348f812ede1bd699260246a645150eba953ab4bb3495c37ad3c2ebb00c08737",
+    "ai-service/app/main.py": "36eb260031542ac63c450173db3f87568d990b809dc4eba3e6b82d1c1b82b9ca",
+    "ai-service/app/memory_worker.py": "3f2b0d7c185789fb91d03aa4430293aad33c7d3f40fdc4a3a773f2adfbeba998",
+    "ai-service/app/model_slot.py": "32015040ed6c88c653e31a2edc66514df8c8a244d4d8d145d80ab3a0446f1309",
+    "ai-service/app/ollama_transport.py": "c2af24fe4145f50b119bfe276efd61f2b1dd331e64331aeca8779796f88185e9",
+    "ai-service/app/privacy.py": "1874cff8144e6939eea477cae57ef0abf4d06c459901f5996297e7bcbb1e4ffd",
+    "ai-service/app/rag_parser.py": "5292b8c829ddeacde43263af8d493a5e064115af8374ade69eeb24b0284c857c",
+    "ai-service/app/repositories/__init__.py": "20e735721503c16bc45b1acee12443019a470349ad55d130a6dbe7c386899647",
+    "ai-service/app/repositories/checkpoint.py": "d17835e315c14a131c04b0f2418088bbe8ddc8a1c98426b07c58ec5571d9464a",
+    "ai-service/app/repositories/graph.py": "6648eb453757e6db10e7fadeb2cf82735c0024ac43fc8835dc7362cd16e3e7ce",
+    "ai-service/app/repositories/health.py": "795c29647ead5fe817e9347d58a79d8de6da49e963acdbfb8b0dde0813c80291",
+    "ai-service/app/routers/__init__.py": "4ee28b3defdcf3e98c9faf8e65afcb698ed121d2f6666b5f84fa427e8cff4c42",
+    "ai-service/app/routers/dependencies.py": "b436d3549a75bd330537456118b798d1527aee36f689876cf6deda815d0b2836",
+    "ai-service/app/routers/graph.py": "4a1cf132b90d5f0bcd39f118ed79566a547d9e1923b1ac2636222ac05ea3414b",
+    "ai-service/app/routers/health.py": "68aa05dceeef160ef1ad5e8b1c82f599f56aee56f9f60111f3bbfdf0163dc708",
+    "ai-service/app/routers/memory.py": "be6b5b306b9daed6cb066231c3b063b211f2d9d08df04ac6ebb1d8a3c8a1888d",
+    "ai-service/app/routers/rag.py": "fb475035dc0e6eb8c010de06d6c49314b3f81d3d81adea2e9db17b4738ee3e38",
+    "ai-service/app/routers/tutor.py": "22041aeaeb1fb426932818d381be55f7e5cb1730e930704b02061a13b9d549cf",
+    "ai-service/app/schemas/__init__.py": "f0394638a83ed790684c33a352f329b91c1331ceb5529870470ac7480d3af3c0",
+    "ai-service/app/schemas/graph.py": "e75878bcfcc53c8a6d3b6245593c1ab7fb08559066dfb25bf0bebebff8ceff4e",
+    "ai-service/app/schemas/memory.py": "841e2efda621360bd01aa5a5f75521d7b1ed7e0bd53815b85f945c6a226b8556",
+    "ai-service/app/schemas/rag.py": "bdfd2393fbed1049f2c59b669071d105b85a65111c782448a85bd5d7d62af136",
+    "ai-service/app/schemas/responses.py": "3cd66f3f4b063fe08dfa5a11d5bfd7618c7e608041e3ce94379967f0a0f7012e",
+    "ai-service/app/schemas/tutor.py": "15ff1a2e40e336cf7cc9cab0a2f9b24838590a1aa759734b9b41583fdeb80d3d",
+    "ai-service/app/services/__init__.py": "0933a37e711b1e403dd6da75dc73e23facd34a106f3116ccc50339d9a54dc01a",
+    "ai-service/app/services/graph.py": "c3a01fea1875e49f3781ac1149a524477622589011bf06142faec5c35b496822",
+    "ai-service/app/services/health.py": "e503d6a9e4819ad6eacecad3f9ecb74284ad7d11ac6dcb7422d38ec3439fe4ef",
+    "ai-service/app/services/memory.py": "43b0d7ff35fb932ac86107e5166baddfb4e74037dbd4582722d34bcce586b5ec",
+    "ai-service/app/services/rag.py": "8eb8ac34d6a14636beb7919230c8f9eb5cf16e50468ee7f45661980bab049866",
+    "ai-service/app/services/tutor.py": "492392dfbd9c54d6f11683d4da99a601d62c4de5d3035993ccef4ff329dbf508",
+    "ai-service/app/worker.py": "2c8fd6d61e29ef315906ba9393c9082be457e3fd931df4a66b3949aa1b109a1c",
+    "scripts/verify-security-evidence.py": "02a177b422c32a4e469e7ca86d75c3a492e9a724799dea069a22c1771363bac6",
+    "scripts/tests/test_security_candidate_review.py": "75266d3be8229fb0ad296ce199ff779e8ea7fd1b1c22e66731370e3191e4e90e"
+  },
+  "repository_input_sha256": {
+    "verification/ai-base-candidate/integration-20261207.json": "a93ce03b1ec5e88e4c9f052329493b89ffd0a3758d53f3b26becbe89b4f4db2f",
+    "scripts/review-ai-candidate-high.py": "0dc06a5b710ebb3149f38faf77eebf1fa81e4bb3335c47f437b8dfa17ab5df38",
+    "scripts/assess-security.py": "aa55ed20116a2a7d17d2a6da462f5035083bdf145a6ff467d4a5c760c7e13eb1",
+    "scripts/scan-dependencies.py": "d5b2f33d2aba3ffcdf7424ec3d457e29ae843c4b7f793ca768a6c82b2e95c2b5",
+    "infra/compose.yml": "bc7d2486bac7661363fc84cd1a7e4b37c59ae345ae49682007113f0fc1598dad",
+    "verification/grype.yaml": "80055325c4244f4807b65597f5b899d210c786eb876e4b5f3b6066a44f5bc979",
+    "verification/syft.yaml": "65ba1d68ecb7102e733637d4e4d07197b5441ab895b6ca592badac2a917200e8",
+    "ai-service/app/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ai-service/app/checkpoint_schema_v1.py": "c7d855a59b65759579af64e5ba98bda7a722969c3297454ad82f20f356a97426",
+    "ai-service/app/context.py": "45301a5c85950d553c8a59dd601bf47a919be1015abb169286a7222bd80dceb4",
+    "ai-service/app/core/__init__.py": "6fe595edd38d3cbdc9200e0f260450a8752a5328309697c7c690889d98cb94bf",
+    "ai-service/app/core/config.py": "1ebf364183baa046aa9a97fa4d7d6839740860f47e8960eab426f1f7672fee20",
+    "ai-service/app/core/errors.py": "327124baec6ac1e8635e054e840003a872c0e2f686660ba1da296bc3ff71cbcd",
+    "ai-service/app/core/lifespan.py": "678328ee3ae1515f390687369cc14896b4970266b007d6c04b114842d31455bd",
+    "ai-service/app/core/security.py": "dbf1f26abb1ad08a424d8c1b307af421c596762b5c4cf9972d49f3827fe71c75",
+    "ai-service/app/extractor.py": "1e40b738bb374caf5851486ce31c4a4490d00484d65452c5f417e0aeb5742de1",
+    "ai-service/app/main.py": "5d75f9c4b2b56838bb8cdeecd584025b46f9d4772f944ebd41f0e21e949a69c5",
+    "ai-service/app/memory_worker.py": "f0bde5a0f62480e276f7973fdcc7579671541678d54d8697d339fcdef6d48870",
+    "ai-service/app/model_slot.py": "0180462574a5706e5e4b5ab0ffaae1382fea90f7e3f0e9f67103eb8ff72136a2",
+    "ai-service/app/ollama_transport.py": "ba2d5772873bcf3e310e4feeae4c6b8f34129a8addeee91df474af1769a035eb",
+    "ai-service/app/privacy.py": "80e1882a7e6b46aaa3f738f6421d99c09d907a2b12ab8353b23ededfb98deb93",
+    "ai-service/app/rag_parser.py": "13640dd206a604057baffc5bceb3c57e23951020793e5498a1464e9f06346614",
+    "ai-service/app/repositories/__init__.py": "887f678ca71b5d402965d938c05bb0fee880ccda326347da64780dcc6a34f75d",
+    "ai-service/app/repositories/checkpoint.py": "d17835e315c14a131c04b0f2418088bbe8ddc8a1c98426b07c58ec5571d9464a",
+    "ai-service/app/repositories/graph.py": "c9a71313c31b0ddf4e0e69a7f00b590da751bbdecadc75583a9e52eb38acaca5",
+    "ai-service/app/repositories/health.py": "795c29647ead5fe817e9347d58a79d8de6da49e963acdbfb8b0dde0813c80291",
+    "ai-service/app/routers/__init__.py": "c7df2407c5f978680be766a1b02900d4c895549ad6d7312c3af7711331b684e7",
+    "ai-service/app/routers/dependencies.py": "b436d3549a75bd330537456118b798d1527aee36f689876cf6deda815d0b2836",
+    "ai-service/app/routers/graph.py": "4a1cf132b90d5f0bcd39f118ed79566a547d9e1923b1ac2636222ac05ea3414b",
+    "ai-service/app/routers/health.py": "68aa05dceeef160ef1ad5e8b1c82f599f56aee56f9f60111f3bbfdf0163dc708",
+    "ai-service/app/routers/memory.py": "be6b5b306b9daed6cb066231c3b063b211f2d9d08df04ac6ebb1d8a3c8a1888d",
+    "ai-service/app/routers/rag.py": "fb475035dc0e6eb8c010de06d6c49314b3f81d3d81adea2e9db17b4738ee3e38",
+    "ai-service/app/routers/tutor.py": "22041aeaeb1fb426932818d381be55f7e5cb1730e930704b02061a13b9d549cf",
+    "ai-service/app/schemas/__init__.py": "53a8c1e64d84f080a6e4f7b87cddb687476388491dc261018e98303ca02b0939",
+    "ai-service/app/schemas/graph.py": "e75878bcfcc53c8a6d3b6245593c1ab7fb08559066dfb25bf0bebebff8ceff4e",
+    "ai-service/app/schemas/memory.py": "841e2efda621360bd01aa5a5f75521d7b1ed7e0bd53815b85f945c6a226b8556",
+    "ai-service/app/schemas/rag.py": "bdfd2393fbed1049f2c59b669071d105b85a65111c782448a85bd5d7d62af136",
+    "ai-service/app/schemas/responses.py": "3cd66f3f4b063fe08dfa5a11d5bfd7618c7e608041e3ce94379967f0a0f7012e",
+    "ai-service/app/schemas/tutor.py": "15ff1a2e40e336cf7cc9cab0a2f9b24838590a1aa759734b9b41583fdeb80d3d",
+    "ai-service/app/services/__init__.py": "2057a7265a9f9a2ddb891223ac08eb26295d8407e43c5d9d27cf48483056d2c3",
+    "ai-service/app/services/graph.py": "ffb45bcb25189f42b62b53e231dc66372b0ff68122f6b202799b353db32c570e",
+    "ai-service/app/services/health.py": "e503d6a9e4819ad6eacecad3f9ecb74284ad7d11ac6dcb7422d38ec3439fe4ef",
+    "ai-service/app/services/memory.py": "c95523b54a2c60c206dee910bb8869a24451c4cbdd7e9a3bec1c26d942c3d244",
+    "ai-service/app/services/rag.py": "78a71f07c787b0b16adfc94200920eb1a9b8ad27d5bf64d7535d074ed2e19dc5",
+    "ai-service/app/services/tutor.py": "a76025e8afb3fccf0a2b0668d10d9986aca85cff2b8a43068426246b8e512874",
+    "ai-service/app/worker.py": "8c43160fa197f88fee9022b32fa04d8df4859c22b4dd3f0be7d0710c634ca3f3",
+    "scripts/verify-security-evidence.py": "02a177b422c32a4e469e7ca86d75c3a492e9a724799dea069a22c1771363bac6",
+    "scripts/tests/test_security_candidate_review.py": "75266d3be8229fb0ad296ce199ff779e8ea7fd1b1c22e66731370e3191e4e90e"
+  },
+  "repository_input_blob_ids": {
+    "verification/ai-base-candidate/integration-20261207.json": "5069ef50047735e20773e47fc5efdb8260bb1590",
+    "scripts/review-ai-candidate-high.py": "4d3a75bc420addad6957529ed4016235c834233e",
+    "scripts/assess-security.py": "07c485f698f8103c575f6efb00da83da69056393",
+    "scripts/scan-dependencies.py": "7f2c2303482f8635ae702f0a52635c36dd66b924",
+    "infra/compose.yml": "9a63d2c4a5843917714577843039bfddfd3eae71",
+    "verification/grype.yaml": "c7e10481cf2f9b9b51ec7cc1ca510593503e5a21",
+    "verification/syft.yaml": "d4ab1a5180810f994031586f8bd427835665d01d",
+    "ai-service/app/__init__.py": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "ai-service/app/checkpoint_schema_v1.py": "e9b09f34db85441a09391dd61f2d96c673e53f12",
+    "ai-service/app/context.py": "2133042972f8ece3dea84acbb41dddca913e3e1f",
+    "ai-service/app/core/__init__.py": "56fae884263ab80c57eb8ffe90392dac5c61b32e",
+    "ai-service/app/core/config.py": "c58007300d40201f1cf1161406af3be383a6a6a7",
+    "ai-service/app/core/errors.py": "bfd407c4d94a300228b39469c47f392dbf5fc639",
+    "ai-service/app/core/lifespan.py": "10a142b802f1e90283d433f62eb97cd5b30398e8",
+    "ai-service/app/core/security.py": "1d06c766d26590fa0fb82c14031861d7d6c93623",
+    "ai-service/app/extractor.py": "8f7d9feb092e83c8adb33d0ea31c75c250f66661",
+    "ai-service/app/main.py": "4314b68fe563ccc96fa52c4a93a2e31e8e0c3a26",
+    "ai-service/app/memory_worker.py": "86b1d2b13c5c1e5b555476db0e89778818a4979b",
+    "ai-service/app/model_slot.py": "c647609c3a551d17836eef111d3d3a04274e8f5b",
+    "ai-service/app/ollama_transport.py": "4b56229f58b185efabed7c443e0f0e2ab4417c7b",
+    "ai-service/app/privacy.py": "e3154fd9ea7f1f672d2cd24072b2784088770e9f",
+    "ai-service/app/rag_parser.py": "a0fc545197c2c2a85d4fa6f0c7dc479cd301841a",
+    "ai-service/app/repositories/__init__.py": "7cef87233b2d4eee1b21c83d172d97d6078b9af8",
+    "ai-service/app/repositories/checkpoint.py": "4f1346a76d64092d3647ad1c90ed8089dd4b18b6",
+    "ai-service/app/repositories/graph.py": "e6e3c84402a2ca7d536384bb49de540d61c2ae44",
+    "ai-service/app/repositories/health.py": "f780d5378494b9927d8db5397e6fc379340a5730",
+    "ai-service/app/routers/__init__.py": "580cab1cff357ff39d0551de5fbd5377d7b843ec",
+    "ai-service/app/routers/dependencies.py": "e077f35b0b77241bf9163eb3f05060eca77f1928",
+    "ai-service/app/routers/graph.py": "4d66fb4d70374cc0dce92806866b8eb3ab003a96",
+    "ai-service/app/routers/health.py": "ba1136d14f51b9786a4ce55aee53a358630b0145",
+    "ai-service/app/routers/memory.py": "99a1d6c7780559e21c5a041c58ff9f95d5cfe259",
+    "ai-service/app/routers/rag.py": "8494587b17ed40f15aaa3a387ef558e71870a88c",
+    "ai-service/app/routers/tutor.py": "a0d45742b3343df26821a7c1e5979c839fc4e65a",
+    "ai-service/app/schemas/__init__.py": "6a7139a48344b583399da04ef575668151f13f05",
+    "ai-service/app/schemas/graph.py": "c55d39f6fa9df0241bf4e8e6af7e67338333c962",
+    "ai-service/app/schemas/memory.py": "015edd6e3b8a16fe4ca4bd0063d93d248032b1dc",
+    "ai-service/app/schemas/rag.py": "fe071571599e7998a0009155d9f5e15aa1046d50",
+    "ai-service/app/schemas/responses.py": "3dd38e8e5bdb2e14390e1fe5db476139693fd187",
+    "ai-service/app/schemas/tutor.py": "3fc5a3f564d5d304e4a3865320765eb127b4fe29",
+    "ai-service/app/services/__init__.py": "70e741c7d115e7b0d37efcddca933f639018947a",
+    "ai-service/app/services/graph.py": "8f046b2c319dd9cbd600637c2903664bbd692d45",
+    "ai-service/app/services/health.py": "fda1b4c046a32d22744fcd034b773977733946c0",
+    "ai-service/app/services/memory.py": "417f59b989cda39473b73d6581a3014b2e34d5b1",
+    "ai-service/app/services/rag.py": "1d84fca7de2bad9c3d3a570295660b19452c0415",
+    "ai-service/app/services/tutor.py": "293682445f2efe1daa75ffbad1c310fbb8f983f4",
+    "ai-service/app/worker.py": "a137181673caaf2c0e988bdda2bd75698e608538",
+    "scripts/verify-security-evidence.py": "12ad80a22b81c6752b59bfe3f9d9c574f7212b4a",
+    "scripts/tests/test_security_candidate_review.py": "bbfef0e697dc6328bd2783b4d8c9f179e4e2ed23"
+  },
+  "input_serialization": {
+    "verification/ai-base-candidate/integration-20261207.json": "git",
+    "scripts/review-ai-candidate-high.py": "git",
+    "scripts/assess-security.py": "git",
+    "scripts/scan-dependencies.py": "git",
+    "infra/compose.yml": "crlf",
+    "verification/grype.yaml": "git",
+    "verification/syft.yaml": "git",
+    "ai-service/app/__init__.py": "git",
+    "ai-service/app/checkpoint_schema_v1.py": "crlf",
+    "ai-service/app/context.py": "crlf",
+    "ai-service/app/core/__init__.py": "crlf",
+    "ai-service/app/core/config.py": "git",
+    "ai-service/app/core/errors.py": "git",
+    "ai-service/app/core/lifespan.py": "git",
+    "ai-service/app/core/security.py": "git",
+    "ai-service/app/extractor.py": "crlf",
+    "ai-service/app/main.py": "crlf",
+    "ai-service/app/memory_worker.py": "crlf",
+    "ai-service/app/model_slot.py": "crlf",
+    "ai-service/app/ollama_transport.py": "crlf",
+    "ai-service/app/privacy.py": "crlf",
+    "ai-service/app/rag_parser.py": "crlf",
+    "ai-service/app/repositories/__init__.py": "crlf",
+    "ai-service/app/repositories/checkpoint.py": "git",
+    "ai-service/app/repositories/graph.py": "crlf",
+    "ai-service/app/repositories/health.py": "git",
+    "ai-service/app/routers/__init__.py": "crlf",
+    "ai-service/app/routers/dependencies.py": "git",
+    "ai-service/app/routers/graph.py": "git",
+    "ai-service/app/routers/health.py": "git",
+    "ai-service/app/routers/memory.py": "git",
+    "ai-service/app/routers/rag.py": "git",
+    "ai-service/app/routers/tutor.py": "git",
+    "ai-service/app/schemas/__init__.py": "crlf",
+    "ai-service/app/schemas/graph.py": "git",
+    "ai-service/app/schemas/memory.py": "git",
+    "ai-service/app/schemas/rag.py": "git",
+    "ai-service/app/schemas/responses.py": "git",
+    "ai-service/app/schemas/tutor.py": "git",
+    "ai-service/app/services/__init__.py": "crlf",
+    "ai-service/app/services/graph.py": "crlf",
+    "ai-service/app/services/health.py": "git",
+    "ai-service/app/services/memory.py": "crlf",
+    "ai-service/app/services/rag.py": "crlf",
+    "ai-service/app/services/tutor.py": "crlf",
+    "ai-service/app/worker.py": "crlf",
+    "scripts/verify-security-evidence.py": "git",
+    "scripts/tests/test_security_candidate_review.py": "git"
+  }
+}

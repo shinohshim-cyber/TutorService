@@ -1,5 +1,7 @@
 # AI 기반 개인 맞춤형 학습도우미 — TutorService
 
+[후보 High 검토](docs/AI_CANDIDATE_HIGH_REVIEW.md)에서 raw62개를 전부 대조했다. gzip 수정/무결성1개를 확인했고61개는 공급자 미수정으로 남았다. 서명 APT 조회21개 패키지의 설치/후보 버전이 같아 추가 패치는 적용하지 않았다. raw/별도 보안 게이트 실패·제품 미채택을 유지하며 다음은 AI 서비스 권한 제한 보완 검증이다.
+
 현재 작업은 **TUT-99 보안 차단 재검증**(2026-12-07)이다. [후속 검증 기록](docs/SECURITY_FOLLOWUP_20261207.md)에 따라 최신 실행 이미지·취약점 DB·공급자 근거를 다시 확인한다. 잔여 Critical/High 근거가 충족되기 전 선행 PR을 병합하지 않는다.
 
 AI Trixie 후보는 [격리 검증 기록](docs/AI_CANDIDATE_INTEGRATION.md)에 따라 새 자격정보·새 volume에서9개 실제 통합 명령과 기존9서비스 복구를 통과했다. production runtime 비교는 High91/Critical4→High62/Critical0이며 후보도 보안 실패다. 제품 AI 이미지 전환은 보류한다.

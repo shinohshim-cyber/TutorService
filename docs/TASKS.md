@@ -1,5 +1,7 @@
 # 단계별 구현 계획 및 현재 상태
 
+2026-12-07 승인된 [후보 High 수정판·실행 영향 검토](AI_CANDIDATE_HIGH_REVIEW.md): raw62/16CVE 전체 수집 완료, 별도 수정 검증1/공급자 미수정61, 보안 실패 유지. 서명 APT21개 설치=후보 버전·38개 보안 단위시험 PASS. 실제 이미지/Compose/서비스는 변경하지 않았다. 다음은 발견된 AI3개 서비스의 cap_drop/no-new-privileges 명시와 실제 통합 검증이며61개 미수정을 자동 면제하지 않는다. 최신 CI는 PR16/Jira에서 확인한다.
+
 2026-12-07 후속 승인: [격리 AI 후보 실제 통합](AI_CANDIDATE_INTEGRATION.md)의9명령792.844초와 원래9서비스 ID/healthy 복구 PASS. Linux125·격리9·보안 거절31시험 PASS. production runtime 비교는 High91/Critical4→High62/Critical0으로 보안 차단이 남아 있다. 제품 AI·기존 데이터 유지, 실제 모델 부하·운영 이전/백업 복원 미실행이며 최신 CI는 PR16/Jira에서 확인한다.
 
 2026-12-07 사용자 승인으로 [TUT-99 보안 후속 검증](SECURITY_FOLLOWUP_20261207.md)을 진행한다. TUT-106 c72835c의 필수 Linux CI 성공/체크 이후 최신 실행 이미지의 SBOM과 공급자 근거를 재검증한다. 도구/DB 오류·누락된 로컬 이미지·만료된 근거는 fail-closed로 기록하며 기존 데이터를 유지한다. 선행 PR13/14/15 병합과 TUT-99 완료는 아직 허용하지 않는다.

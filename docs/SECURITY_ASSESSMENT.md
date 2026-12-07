@@ -16,6 +16,10 @@ Canonical jammy CVE OVAL을 보존하고 공식 OpenSCAP의 offline root 평가�
 
 ## Debian
 
+2026-12-07 [후보 High 검토](AI_CANDIDATE_HIGH_REVIEW.md)에서 GNU Info 문서 `/usr/share/info/gzip.info.gz`의 **누락만** 문서 누락으로 별도 집계한다. [Debian gzip 파일 목록](https://packages.debian.org/trixie/amd64/gzip/filelist)과 실제 dpkg manifest를 연결한다. 변경된 Info 파일·다른 Info 경로·gzip 실행 파일/라이브러리의 누락·변경은 거절하며 binary MD5/SHA256·source version·계열 무결성을 계속 요구한다. `/usr/share/info` 전체 제외나 raw Grype ignore가 아니다.
+
+같은 검토기의 ELF 기반 deb source artefact는 설치 binary package명이 없더라도 보고된 모든 파일의 실제 dpkg 소유권·MD5/SHA256과 동일 source/version·전체 source 계열 무결성을 검증한 경우만 source metadata에 연결한다. source/version이 다르거나 파일/계열 근거가 부족하면 unresolved이며 공급자 open 상태를 비적용으로 바꾸지 않는다.
+
 Debian Security Tracker JSON의 정확한 source package/CVE/release 항목을 실제 dpkg source:Version과 대조한다. epoch/tilde/배포판 suffix 비교는 해당 불변 이미지의 dpkg --compare-versions가 수행한다. resolved와 검증 가능한 fixed_version만 version-fixed 후보로 인정한다. open/undetermined/no-dsa/wont-fix는 자동 예외가 아니다. 공급자가 취약으로 기록한 경우 affected-package이며 현재 앱에서의 악용 가능성을 별도로 입증하지 않은 상태다.
 
 binary CPE는 정확한 실제 파일의 dpkg 소유 package/source와 무결성이 연결돼야 한다. package DB 버전만 확인하거나 binary라는 이유로 전체를 제외하지 않는다. .deb 항목도 실제 package/source version이 일치해야 한다. 패키지 무결성은 누락된 man/doc만 별도로 집계하고, 실행 파일/라이브러리/설정 변경·그 외 누락은 unresolved다. 파일 내용은 수집하지 않고 경로·hash·패키지 메타데이터만 남긴다.

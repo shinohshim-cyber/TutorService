@@ -1,5 +1,11 @@
 # 12단계 진행 기록
 
+## 2026-12-07 TUT-99 후보 High 실제 근거 검토
+
+[검토 기록](AI_CANDIDATE_HIGH_REVIEW.md)과 [공개 근거](../verification/ai-base-candidate/high-review-20261207.json)에 따라 단일 Trixie runtime의 raw High62/고유16CVE를 전부 처리했다. 별도 판정은 gzip1개 수정/무결성 검증,61개 공급자 미수정이며 raw/assessed 게이트는 실패다. GNU Info 문서 정확한 누락1개와 ELF source artefact의 실제 파일 소유권/MD5/SHA256·계열 검증을 보완했다. 최초 미확인3개는 이력으로 보존했고 최종 미확인0은 안전 판정이나 남은 차단 해소를 뜻하지 않는다.
+
+서명 APT의21개 관련 package 설치/후보 버전이 같아 추가 패치는 하지 않았다. UID10001/read-only·native SQLite FTS5/session/libc/C++ 로드와 고정 Python parser 호출을 관측했다. 실제 후보 AI3개 서비스에 cap_drop/security_opt 명시가 없어 별도 권한 제한 검증이 다음 작업이다. Probe의 권한 제거 조건을 실제 서비스 설정과 혼동하지 않는다. 보안 단위38시험 PASS, 공개8입력/참조 검증 및 최신 head CI는 PR16/Jira에 기록한다. 이미지/앱/Compose/서비스/원본 volume은 변경하지 않았으며 전체 High498/Critical26·만료 OVAL·실제 AI 부하/백업 복원·제품 후보 채택은 미완료다.
+
 ## 2026-12-07 TUT-99 격리 AI runtime 실제 통합
 
 [격리 검증 기록](AI_CANDIDATE_INTEGRATION.md)과 [공개 근거](../verification/ai-base-candidate/integration-20261207.json)대로 제품과 같은 production lock의 Trixie runtime을 새 프로젝트/자격정보/PG·Redis·Neo4j volume에서 검증했다. 환경/schema·비동기/스트리밍·단기/Context/장기 기억·Vector RAG·공유 모델 잠금·GraphRAG의9명령 모두exit0이며 원래9서비스의 컨테이너/이미지/volume ID·healthy 복구도 통과했다. Linux125 PASS(4.99초), 격리/복구9·기존 보안 거절31시험 PASS다. 첫 실행의 장애 주입 허용 목록 누락·Neo4j 익명 로그 volume에 의한 복구 중단은 실패로 보존하고 수정/복구 후 새 nonce 전체 재실행과 구분했다.

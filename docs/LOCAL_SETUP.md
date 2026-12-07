@@ -1,5 +1,7 @@
 # 로컬 개발 환경 준비
 
+후보 raw High의 공급자/실제 파일 검토는 `python scripts/review-ai-candidate-high.py --label ai-high-review-<고유이름>`으로 실행한다. [범위/판정 계약](AI_CANDIDATE_HIGH_REVIEW.md)과 공개 단일 후보 참조·보존된 원본 SBOM/report를 요구한다. 새 label은 기존 결과를 덮어쓰지 않으며 공급자 자료를 조회하고 비밀값/프로젝트 volume/네트워크 없는 Probe에서 파일을 확인한다. 차단이 남으면 수집 완료 후에도 exit1이다. `python -m unittest discover -s scripts/tests -p 'test_security_*.py' -v`의38시험과 `python scripts/verify-security-evidence.py`의8개 입력/참조 검증을 구분한다.
+
 AI 후보의 별도 실제 통합은 [격리 실행/복구 계약](AI_CANDIDATE_INTEGRATION.md)을 따른다. `docker build --target runtime -f verification/ai-base-candidate/Dockerfile -t tutorservice-verification-ai-trixie:runtime ai-service` 후 `python scripts/verify-ai-candidate.py --image tutorservice-verification-ai-trixie:runtime`을 실행한다. 새 자격정보/volume을 사용하며 기존9서비스를 잠시 중지했다가 같은 ID로 복구한다. 강제 종료 시 출력된 manifest로 `python scripts/verify-ai-candidate.py --recover outputs/ai-candidate/<nonce>/manifest.json`을 실행한다. 후보 자원은 정지 상태로 보존하며 제품 AI 전환/보안 통과로 해석하지 않는다. 공개 근거/입력 hash는 `python scripts/verify-security-evidence.py`로 확인한다.
 
 보안 검사 도구는 저장소 루트 기준 ignored .tools/security/grype-db에 advisory DB를 저장하고, 자식 프로세스 TEMP/TMP/TMPDIR만 .tools/security/tmp로 고정한다. 시스템 C: 캐시나 기존 보고서를 삭제하지 않는다. 도구 실패 시 해당 label 폴더의 scanner-error.log에서 도구 이름/exit code/상세 오류를 확인한다. 실행 이미지 ID를 로컬 저장소에서 조회할 수 없는 경우 컨테이너가 healthy여도 검사를 중단하며, 볼륨을 보존한 이미지 복구·환경/기억 검증 후 새 label로 재실행한다. DB72시간/업데이트·hash 검증과 제외 금지는 유지한다.
