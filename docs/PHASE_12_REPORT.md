@@ -2,7 +2,7 @@
 
 ## 2026-12-07 TUT-99 재검사 복구·Neo4j OpenSSL 수정
 
-[후속 상세 기록](SECURITY_FOLLOWUP_20261207.md)대로 만료 Grype DB와 조회 불가능한 PG/Redis 이미지 기록을 복구했다. 기존 볼륨을 유지하고 native/환경/기억3명령을 통과했다. 검사기는 D: 프로젝트 캐시·scratch/cwd 고정, 로컬 이미지 ID 가용성/일치 거절과 실제 exit code/오류 경로 기록을 추가했고 단위시험28개가 통과했다.
+[후속 상세 기록](SECURITY_FOLLOWUP_20261207.md)대로 만료 Grype DB와 조회 불가능한 PG/Redis 이미지 기록을 복구했다. 기존 볼륨을 유지하고 native/환경/기억3명령을 통과했다. 검사기는 D: 프로젝트 캐시·scratch/cwd 고정, 로컬 이미지 ID 가용성/일치 거절과 실제 exit code/오류 경로 기록을 추가했다. 공개 근거의 작업 파일/Git blob 해시 및 LF/CRLF 직렬화 검증까지 총31개 단위시험이 통과했다.
 
 공식 Trixie security의3.5.10-1~deb13u1로 Neo4j의 libssl3t64/openssl/openssl-provider-legacy 세 패키지만 올렸다. Neo4j5.26/JRE/OS major/데이터를 유지했다. 실제 환경/GraphRAG 장애 복구/UI3명령408.282초·브라우저4여정과 fixture/모델 복구가 통과했다. 새 전체 raw는9서비스/고유8이미지+frontend source, coverage_complete=true·security_pass=false다. [패치 전](../verification/security-scan-20261207-r1.json) High534/Critical26에서 [패치 후](../verification/security-scan-20261207-r2.json) High498/Critical26으로36 High 일치 항목이 줄었다. 중복/CPE를 포함한 수이며 고유 취약점 수가 아니다.
 

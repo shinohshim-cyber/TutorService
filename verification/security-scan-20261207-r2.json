@@ -267,5 +267,24 @@
       "counts": {},
       "matcher_suppressions": 0
     }
-  ]
+  ],
+  "repository_input_sha256": {
+    "verification\\grype.yaml": "80055325c4244f4807b65597f5b899d210c786eb876e4b5f3b6066a44f5bc979",
+    "verification\\syft.yaml": "65ba1d68ecb7102e733637d4e4d07197b5441ab895b6ca592badac2a917200e8",
+    "frontend\\package-lock.json": "28e346841ba71f3919904043c96542d01cdbfbc83c4288ac4d9912735aab8449",
+    "verification\\tools.lock.json": "d12f3896049fe3db4cf6d96c4dc4cd505fe8c4c72b81142dc5a3c5588c5c435e"
+  },
+  "repository_input_blob_ids": {
+    "verification\\grype.yaml": "c7e10481cf2f9b9b51ec7cc1ca510593503e5a21",
+    "verification\\syft.yaml": "d4ab1a5180810f994031586f8bd427835665d01d",
+    "frontend\\package-lock.json": "c6f91625321de9c500af365111e51262f44f3cb4",
+    "verification\\tools.lock.json": "90967f10a513269ee29e5997010c6f37cdf87c3c"
+  },
+  "input_serialization": {
+    "verification\\grype.yaml": "git",
+    "verification\\syft.yaml": "git",
+    "frontend\\package-lock.json": "crlf",
+    "verification\\tools.lock.json": "git"
+  },
+  "input_hash_scope": "Measured Windows worktree bytes are preserved; repository Git blob hashes and serialization are recorded separately."
 }

@@ -303,5 +303,21 @@
     "verification\\ai-base-candidate\\Dockerfile": "fa6b046381b46511e36988240b9ad0ec283657aeb79f40d56c388ac4d6bb7538",
     "ai-service\\requirements.lock": "a0607a48e054d4323d6cd88df7f223e786888007d7b43a97f2672d66112ca91c",
     "ai-service\\requirements-dev.lock": "c61daeb978f140ee36faf2799fd26e45c2e505ed6d0ff836ab3d3b1a44b29ef1"
-  }
+  },
+  "repository_input_sha256": {
+    "verification\\ai-base-candidate\\Dockerfile": "fa6b046381b46511e36988240b9ad0ec283657aeb79f40d56c388ac4d6bb7538",
+    "ai-service\\requirements.lock": "b8fabb1ab2260e4e1508552187daedafb5afc64115898f5ea6a82703ec492c14",
+    "ai-service\\requirements-dev.lock": "b4053667476ff558054dd37e0d88e44c0fb5d71f0142b1bc8b08c161132836c0"
+  },
+  "repository_input_blob_ids": {
+    "verification\\ai-base-candidate\\Dockerfile": "fd45f8eafe473e7b488fa241055ca28f2324b8c1",
+    "ai-service\\requirements.lock": "74854c7595e8bd69c73085f80d6863b48466ae4e",
+    "ai-service\\requirements-dev.lock": "610751cf068af1c60cf89eb1f1c679dc21426da9"
+  },
+  "input_serialization": {
+    "verification\\ai-base-candidate\\Dockerfile": "git",
+    "ai-service\\requirements.lock": "crlf",
+    "ai-service\\requirements-dev.lock": "crlf"
+  },
+  "input_hash_scope": "Measured Windows worktree bytes are preserved; repository Git blob hashes and serialization are recorded separately."
 }

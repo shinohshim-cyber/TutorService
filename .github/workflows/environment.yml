@@ -51,8 +51,10 @@ jobs:
       - name: Generate temporary local environment
         shell: pwsh
         run: ./scripts/Initialize-Environment.ps1
-      - name: Verify source and reachable Git history exclude secrets
-        run: python scripts/verify-source-security.py
+      - name: Verify source history and published security evidence
+        run: |
+          python scripts/verify-source-security.py
+          python scripts/verify-security-evidence.py
       - name: Verify security inventory and vendor evidence rejection
         run: python -m unittest discover -s scripts/tests -p 'test_security_*.py' -v
       - name: Build and start all services

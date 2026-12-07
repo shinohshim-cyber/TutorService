@@ -1,7 +1,7 @@
 {
   "checked_on": "2026-12-07 Asia/Seoul",
   "raw_reference": "verification/security-scan-20261207-r2.json",
-  "raw_reference_sha256": "9046647b41d75036999c28fba5a33bd3b8b166a0862084c1b35853217560ddd0",
+  "raw_reference_sha256": "b6a8e0a3205b4bc67412748928666fb30b914f73453348371871fe10a5a45519",
   "raw_security_pass": false,
   "before_counts": {
     "High": 534,
@@ -120,9 +120,14 @@
       "seconds": 167.938
     }
   ],
-  "security_unit_tests": 28,
+  "security_unit_tests": 31,
   "candidate_reference": "verification/ai-base-candidate/result-20261207.json",
   "product_ai_migrated": false,
   "phase12_complete": false,
-  "development_only_synthetic_data": true
+  "development_only_synthetic_data": true,
+  "raw_reference_hash_scope": "repository_git_blob_lf",
+  "security_unit_test_split": {
+    "scanner_vendor_rejection": 28,
+    "published_evidence_serialization": 3
+  }
 }

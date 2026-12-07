@@ -39,6 +39,8 @@ r2는 실행 중인 PG/Redis의 이전 이미지 ID가 Docker image inspect에�
 
 ## 최종 로컬 검증과 잔여
 
+공개 근거 점검에서 Windows 작업 파일의 CRLF와 Git LF 정규화에 따른 해시 차이를 확인했다. 원본 raw의 input_sha256은 실제 검사/빌드에 사용한 바이트 값으로 보존한다. 공개 JSON은 LF로 직렬화하고 저장소 입력의 Git blob ID/SHA256 및 실제 입력 직렬화(git/crlf)를 별도로 기록한다. verify-security-evidence.py는 해당 Git blob에서 공개·실제 입력 해시를 재검증하고 보고서가 참조하는 공개 JSON의 해시도 확인한다. 다른 내용 차이·잘못된 ID/직렬화·해시 불일치는 거절한다. 원본 SBOM/취약점 보고서나 severity/판정은 수정하지 않는다. 새 형식을 선언한4개 공개 기록만 이 계약으로 검증하고 이전 이력의 바이트 계약은 보존한다. 추가 직렬화/무결성3시험을 포함해 보안 거절 시험은 총31개 PASS다.
+
 변경 전 [원본 r1](../verification/security-scan-20261207-r1.json)은 실제 raw label r3, 패치 후 [원본 r2](../verification/security-scan-20261207-r2.json)는 실제 raw label r4다. 두 번 모두9서비스/고유8실행 이미지+Windows frontend dev59개 전체를 검사했다. 검사 전후 이미지/입력 hash가 일치하고 coverage_complete=true다. Grype DB는2026-12-06T06:20:04Z 생성/72시간 이내·hash/업데이트 확인을 통과했다. 원본 보고서는 모두 ignored outputs/security의 label별 폴더에 보존한다.
 
 | 대상 | 패치 전 High/Critical | 패치 후 High/Critical |

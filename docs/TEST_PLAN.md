@@ -2,7 +2,7 @@
 
 ## TUT-99 보안 차단 후속 검증
 
-[후속 계약](SECURITY_FOLLOWUP_20261207.md)에 따라 scanner 실패 exit code/오류 파일·프로젝트 scratch/cwd, 삭제되거나 다른 이미지 ID의 fail-closed 거절을 검사한다. 보안 검사/공급자 거절 단위시험은28개다. 공식 OpenSSL 세 패키지의 정확한 수정 버전·같은 OS/Neo4j5.26·기존 볼륨 보존과 환경/GraphRAG 장애 복구/UI4여정을 검증한다. 격리 Python3.12 후보의 해시 고정 의존성·Linux125시험은 network none/read-only/tmpfs/자원 제한으로 별도 실행한다. dev 포함 후보와 제품 이미지를 같은 범위처럼 비교하지 않는다. 최신 전체 raw의 범위/이미지·입력 hash/DB72시간을 다시 검사하며, 기능 CI 성공과 취약점 게이트·공급자 근거 만료는 구분한다.
+[후속 계약](SECURITY_FOLLOWUP_20261207.md)에 따라 scanner 실패 exit code/오류 파일·프로젝트 scratch/cwd, 삭제되거나 다른 이미지 ID의 fail-closed 거절을 검사한다. 보안 검사/공급자 거절28개와 공개 근거 직렬화/무결성3개, 총31개를 실행한다. 공식 OpenSSL 세 패키지의 정확한 수정 버전·같은 OS/Neo4j5.26·기존 볼륨 보존과 환경/GraphRAG 장애 복구/UI4여정을 검증한다. 격리 Python3.12 후보의 해시 고정 의존성·Linux125시험은 network none/read-only/tmpfs/자원 제한으로 별도 실행한다. dev 포함 후보와 제품 이미지를 같은 범위처럼 비교하지 않는다. 최신 전체 raw의 범위/이미지·입력 hash/DB72시간을 다시 검사하며, 기능 CI 성공과 취약점 게이트·공급자 근거 만료는 구분한다.
 
 ## AI MVC 역할 분리(TUT-106)
 
